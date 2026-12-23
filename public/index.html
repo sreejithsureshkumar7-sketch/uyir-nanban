@@ -2,55 +2,126 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uyir Nanban by CodeQor — Emergency, Women Safe, Blood, Manasu Help</title>
-<meta name="description" content="Orey app: emergency call, road accident first help, women safe trip, blood donor help, student stress and loneliness support. Emergency help-ku login thevai illa.">
-<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Orey app: emergency call 112, road accident first help, women safe trip, nearby help, blood donor help, student manasu support. Emergency help-ku login thevai illa.">
+<meta name="theme-color" content="#F6F5FB">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skip-link" href="tel:112" id="skipLink">112-ku po — Skip to emergency call</a>
+
 <header class="topbar">
-  <div class="brand"><span class="brand-icon" aria-hidden="true">💙</span>
-    <div><strong>Uyir Nanban</strong><small>by CodeQor</small></div>
-  </div>
+  <a class="brand" href="#/home" aria-label="Uyir Nanban — Home">
+    <span class="brand-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5L12 3z"/><path d="M12 17s-3.4-2.2-3.4-4.4c0-1.2.9-2.1 2-2.1.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8 1.1 0 2 .9 2 2.1C15.4 14.8 12 17 12 17z"/></svg></span>
+    <span class="brand-text"><strong>Uyir Nanban</strong><small>by CodeQor</small></span>
+  </a>
   <div class="top-actions">
-    <button id="langToggle" class="chip-btn" type="button">English</button>
-    <button id="accountBtn" class="chip-btn" type="button">Login</button>
+    <button id="langToggle" class="chip-btn" type="button" aria-label="Language / Mozhi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+      <span id="langLabel">English</span>
+    </button>
+    <button id="themeToggle" class="chip-btn" type="button" aria-label="Dark mode">
+      <span id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></span>
+      <span id="themeLabel">Dark</span>
+    </button>
+    <a id="accountChip" class="chip-btn" href="#/account">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
+      <span id="accountLabel">Login</span>
+    </a>
   </div>
 </header>
 
-<main id="app" class="wrap">
-  <noscript>
-    <section class="card">
-      <h1>Emergency numbers</h1>
-      <p><a href="tel:112">112 — Police / Fire / Ambulance</a></p>
-      <p><a href="tel:108">108 — Ambulance</a></p>
-      <p><a href="tel:181">181 — Women Helpline</a></p>
-      <p><a href="tel:1098">1098 — Child Helpline</a></p>
-      <p><a href="tel:1930">1930 — Cyber fraud</a></p>
-      <p><a href="tel:14416">14416 — Tele-MANAS (manasu help)</a></p>
-    </section>
-  </noscript>
-  <div id="view"><p class="muted center">Loading… Emergency-na <a href="tel:112"><strong>112 call pannunga</strong></a></p></div>
-</main>
-
-<nav class="bottomnav" aria-label="Main">
-  <button type="button" data-nav="emergency" class="nav-btn active"><span>🚨</span><small data-i18n="nav_emergency">Emergency</small></button>
-  <button type="button" data-nav="accident" class="nav-btn"><span>🚑</span><small data-i18n="nav_accident">Accident</small></button>
-  <button type="button" data-nav="women" class="nav-btn"><span>🛡️</span><small data-i18n="nav_women">Women Safe</small></button>
-  <button type="button" data-nav="blood" class="nav-btn"><span>🩸</span><small data-i18n="nav_blood">Blood</small></button>
-  <button type="button" data-nav="manasu" class="nav-btn"><span>💙</span><small data-i18n="nav_manasu">Manasu</small></button>
-  <button type="button" data-nav="account" class="nav-btn"><span>👤</span><small data-i18n="nav_account">Account</small></button>
+<nav class="desktopnav" aria-label="Main">
+  <a href="#/home" data-route="home">Home</a>
+  <a href="#/accident" data-route="accident">Accident</a>
+  <a href="#/women" data-route="women">Women Safe</a>
+  <a href="#/nearby" data-route="nearby">Nearby Help</a>
+  <a href="#/blood" data-route="blood">Blood</a>
+  <a href="#/manasu" data-route="manasu">Manasu</a>
+  <a href="#/account" data-route="account">Account</a>
+  <a class="desktop-sos" href="tel:112">112 — Call now</a>
 </nav>
 
-<div id="fakeCall" class="fakecall hidden" role="dialog" aria-label="Fake call safety tool"></div>
-<div id="toast" class="toast hidden" role="status"></div>
+<div id="offlineBanner" class="offline-banner hidden" role="status">
+  <span id="offlineText">Offline irukinga. Emergency numbers &amp; accident steps work aagum.</span>
+  <button id="offlineDismiss" type="button" aria-label="Close / Moodu">×</button>
+</div>
+
+<main id="app" class="wrap">
+  <!-- Static emergency home: works before JS, with JS disabled, and offline. JS enhances/replaces it. -->
+  <section id="staticHome" aria-label="Emergency">
+    <p class="guest-strip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5L12 3z"/><path d="M9 11.5l2 2 4-4.5"/></svg>
+      <span>Login thevai illa. Emergency help ellarukum, eppovum.</span>
+    </p>
+    <a class="sos-hero" href="tel:112" aria-label="112 call pannunga — Police, Fire, Ambulance">
+      <span class="sos-hero-main">
+        <span class="sos-eyebrow">AABATHU-NA</span>
+        <span class="sos-number">112</span>
+        <span class="sos-label">Police / Fire / Ambulance — tap panni call pannunga</span>
+      </span>
+      <span class="sos-phone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg></span>
+    </a>
+    <p class="sos-micro">112 dhaan mudhal number. Call free, 24 hours.</p>
+    <div class="call-grid">
+      <a class="call-card" href="tel:108"><span class="call-num">108</span><span class="call-label">Ambulance (accident / uyir aabathu)</span></a>
+      <a class="call-card" href="tel:181"><span class="call-num">181</span><span class="call-label">Women Helpline — pengaluku aabathu</span></a>
+      <a class="call-card" href="tel:1098"><span class="call-num">1098</span><span class="call-label">Child Helpline — kuzhandhaiku aabathu</span></a>
+      <a class="call-card" href="tel:1930"><span class="call-num">1930</span><span class="call-label">Cyber fraud — panam poachuna udane</span></a>
+      <a class="call-card" href="tel:14416"><span class="call-num">14416</span><span class="call-label">Tele-MANAS — manasu kashtam, stress</span></a>
+    </div>
+    <noscript><p class="card">Full app-ku JavaScript venum. Aana emergency numbers mela iruku — tap panni call pannunga. Aabathu-na mudhal-la 112.</p></noscript>
+  </section>
+  <div id="view"></div>
+</main>
 
 <footer class="footer wrap">
-  <p>Uyir Nanban by CodeQor — general information &amp; help tool. Aabathu-na mudhal-la <a href="tel:112">112</a> call pannunga. Idhu medical / legal advice illa, government app-um illa.</p>
+  <nav class="footer-links" aria-label="Trust">
+    <a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/about">About CodeQor</a><a href="#/feedback">Feedback</a><a href="#/install">Install app</a>
+  </nav>
+  <p id="footerDisclaimer">Uyir Nanban by CodeQor — help tool. Government app illa. Aabathu-na mudhal-la <a href="tel:112">112</a> call pannunga. Idhu medical / legal advice illa.</p>
 </footer>
-<script src="/app.js"></script>
+
+<a id="checkinPill" class="checkin-pill hidden" href="#/women" aria-label="Check-in timer"></a>
+<a id="sosPill" class="sos-pill hidden" href="tel:112" aria-label="112 call pannunga">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+  <span>112 Call</span>
+</a>
+
+<nav class="bottomnav" aria-label="Main">
+  <a href="#/home" data-route="home" class="nav-item">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+    <span class="nav-label" data-nav-label="home">Home</span>
+  </a>
+  <a href="#/nearby" data-route="nearby" class="nav-item">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.3-6.5-10.3A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.7C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span>
+    <span class="nav-label" data-nav-label="nearby">Nearby</span>
+  </a>
+  <a href="#/blood" data-route="blood" class="nav-item">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></span>
+    <span class="nav-label" data-nav-label="blood">Blood</span>
+  </a>
+  <a href="#/manasu" data-route="manasu" class="nav-item">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8C4 7 6 5 8.4 5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2C18 5 20 7 20 9.8c0 5.7-8 10.7-8 10.7z"/><path d="M6.5 12h3l1.3-2.6 2 4.4 1.3-1.8h3.4"/></svg></span>
+    <span class="nav-label" data-nav-label="manasu">Manasu</span>
+  </a>
+  <a href="#/account" data-route="account" class="nav-item">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>
+    <span class="nav-label" data-nav-label="account">Account</span>
+  </a>
+</nav>
+
+<div id="sheetRoot"></div>
+<div id="fakeCall" class="fakecall hidden" role="dialog" aria-modal="true" aria-label="Fake call safety tool"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="/app.js" defer></script>
 </body>
 </html>

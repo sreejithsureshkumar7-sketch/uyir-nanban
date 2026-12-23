@@ -1,101 +1,457 @@
 # Uyir Nanban by CodeQor — DESIGN.md
 
-UI/UX Designer + Project Manager spec, written before frontend code.
-Owner: Sreejith. Nothing publishes/deploys without his approval.
+**Real-world upgrade design system + screen-by-screen specification**
+Owner: Sreejith · Department: UI/UX Designer · Status: ready for Frontend implementation
+Scope of this document: design only. No publish / deploy / spend / login-setting change is authorised by this file.
 
-## 1. Product promise
+> **One-line promise:** Aabathu-na mudhal-la **112**. Uyir Nanban helps a person call, tell someone, and take the next safe step — without login, without waiting, without pretending to do things it cannot do.
 
-Orey app, uyir help ellame: women safety, road accident first help,
-emergency call, blood help, student stress / depression support /
-loneliness. Guest-first: emergency help-ku login eppovum thevai illa.
-Account features (contacts, donor, mood, trips) mattum login kekkum.
+---
 
-## 2. Scope & priorities
+## 0. Non-negotiable product rules (Frontend must not break these)
 
-P0 (life safety, guest, offline): emergency numbers one-tap call,
-situation picker, accident first-10-minutes guide + CPR timer.
-P1 (safety): women safe trip share, fake call, SOS, emergency contacts.
-P2 (community): blood donor search (consent phone), request board.
-P3 (wellbeing): mood check-in, breathing, trusted-person message.
-Admin: stats, remove blood requests, deactivate donors.
+1. **112 is the main emergency route, always.** Every emergency surface leads with 112. Other numbers (108, 181, 1098, 1930, 14416) are secondary and labelled by use.
+2. **Emergency is never blocked.** No login wall, no splash delay, no loading spinner, no permission prompt, no update prompt, no install prompt may sit between opening the app and tapping 112. The 112 control is static HTML (`<a href="tel:112">`) rendered before any JS/API work, and must work with JS disabled, offline, and on a cold PWA start.
+3. **Guest-first, said out loud.** Home states plainly: “Login thevai illa — emergency help ellarukum.” Login is asked only at the moment a feature truly needs an account (contacts, donor listing, blood request, mood history, saved trips), with the reason in one line and a “continue as guest” path back.
+4. **Tap-to-send, never auto-send.** The app never claims to send SMS/WhatsApp automatically. Every share is a user-tapped link that opens WhatsApp/SMS with prefilled text the user reviews and sends. Wording: “Neenga tap panna dhaan message pogum.”
+5. **No live-tracking claim.** Location is a one-time point the user attaches by tapping. Never write “live location”, “tracking”, or show a moving-map promise. Wording: “Indha nimisham location mattum.”
+6. **Honest identity.** Not a government app, not medical/legal advice, not a hospital/blood bank. Disclaimers sit where the decision is made (see §11), not only in the footer.
+7. **No emoji as icons.** All UI icons are inline SVG stroke icons (§5). Emoji may appear only inside user-generated/share message text, never as navigation, button, status, or decorative UI iconography.
+8. **Panic usability beats beauty.** If a choice trades speed/clarity in an emergency against visual flair, speed wins. One primary action per screen section; destructive/irreversible actions are never the biggest target.
 
-## 3. User flows
+---
 
-- Panic flow (<=2 taps): open app -> periya red 112 button -> call.
-  Illa situation select -> correct number + "enna pesanum" + first steps.
-- Accident flow: Accident tab -> steps checklist -> CPR timer start.
-- Women trip flow: form (from/to/vehicle) -> WhatsApp share link ->
-  optional location attach (tap panna mattum permission) -> fake call
-  thevai na orey tap.
-- Blood flow: group+area search -> compatible donors (phone consent
-  irundha mattum) -> request create -> WhatsApp share card.
-- Manasu flow: mood score tap -> note/sleep -> history chart ->
-  breathing timer / trusted person message. Mood romba low na
-  Tele-MANAS 14416 + 112 guidance perusa kaattum.
+## 1. What changed vs. the previous design (summary for reviewers)
 
-## 4. Screens (single-page, bottom nav mobile / top nav desktop)
+| Area | Before | Now |
+|---|---|---|
+| Identity | Teal `#0F766E` + red on pale mint `#F7FAF9`, emoji icons (🚨🚑🛡️🩸💙👤) | “Uyir Night & Dawn”: deep indigo-navy + dawn amber accent + crimson reserved for SOS; inline SVG line icons only |
+| Theme | Light only | Light + dark (system default, manual toggle, persisted), both AA-checked |
+| Navigation | 6-item bottom nav incl. Account, emoji + label | 5-item bottom nav (Home, Nearby, Blood, Manasu, Account) + persistent SOS pill; Accident & Women Safe as first-class home action tiles; full labelled top nav on desktop |
+| Home | SOS hero + number grid + situation chips | Emergency-first stack: static 112 hero → situation picker → 4 action tiles → other numbers → trust strip. Guest note above the fold |
+| Screens | 6 views | 12 surfaces: Home, Situation result, Accident/CPR, Women Safe Trip (+check-in/overdue/fake call/silent SOS), SOS Builder, Nearby Help, Blood, Manasu, Account/Contacts, Admin, Trust (Privacy/Terms/About/Feedback), PWA install guidance |
+| Trust & safety | Footer disclaimer, blood/manasu warnings | Donor badges (self-declared vs admin-verified), request expiry, report-fake flow, admin reports queue, per-screen disclaimers, honest capability copy |
+| States | “Loading…” text, toast | Specified loading / empty / error / offline state for every screen (§10) |
+| Tokens | 11 ad-hoc variables | Full token set (§3) Frontend must use verbatim; no hard-coded colours in components |
 
-1. Emergency (home): SOS 112 hero, number grid, situation picker.
-2. Accident: steps, CPR timer/metronome, Good Samaritan rights.
-3. Women Safe: trip form, share, fake-call overlay, SOS.
-4. Blood: donor search, donor opt-in, request board, create request.
-5. Manasu: mood check-in, chart, streak, breathing, message generator,
-   exam tips.
-6. Account: login/register, profile, emergency contacts CRUD.
-7. Admin (admin mattum): stats, requests remove, donors deactivate.
+---
 
-## 5. Colours (accessible contrast, WCAG AA text)
+## 2. Design principles
 
-- Emergency red #B91C1C (white text) — SOS/call buttons mattum.
-- Primary teal #0F766E (white text) — main actions.
-- Ink #17202A on background #F7FAF9; card white #FFFFFF, border #D7E3E0.
-- Amber #92400E on #FEF3C7 — warnings/disclaimers.
-- Blood accent #9F1239; Manasu accent #5B21B6 (headings/icons mattum,
-  body text ink dhaan).
-Red overuse panna koodadhu: panic time-la red = call nu puriyanum.
+1. **One tap to a human.** The fastest path to 112 / a trusted contact is always visible, thumb-reachable, and ≥52px.
+2. **Calm, not alarming.** Only SOS is red. Everything else is deep indigo, warm neutrals, and amber highlights, so red keeps its meaning under stress.
+3. **Tanglish first, dignity always.** Short, spoken-style Tanglish; English toggle mirrors it. No blame, no fear copy, no “you are in danger!!!” theatrics.
+4. **Show the next step, not a wall of text.** Numbered steps, one decision at a time, progress where a flow has stages.
+5. **Works on a ₹8,000 phone at 2% battery in sunlight.** System fonts, no webfont download, no heavy imagery, high contrast, large targets, offline shell.
+6. **Private by default.** Location, phone visibility, reminders, and notifications are opt-in per action, revocable, and explained before the permission prompt.
 
-## 6. Typography & layout
+---
 
-System font stack (low-end phone fast): system-ui, "Segoe UI", Roboto,
-"Noto Sans Tamil", sans-serif. Base 17px, headings 22-30px, emergency
-number 28px+ bold. Tap target min 52px height, buttons full-width
-mobile. Max content width 880px, cards 14px radius, 16px padding.
-No horizontal scroll at 360px.
+## 3. Design tokens (CSS variables — use these names exactly)
 
-## 7. Language
+Frontend: define all tokens on `:root`, override under `[data-theme="dark"]`, and reference tokens everywhere. **No raw hex values in component CSS** except inside the token definitions and the fake-call overlay (which mimics a phone call screen).
 
-Tanglish primary (Sreejith oda makkal pesura maari simple words).
-English toggle main labels/headings/buttons-ku; choice localStorage-la
-save. Emergency "enna pesanum" script rendu language-layum.
+### 3.1 Colour — light theme (default)
 
-## 8. Components
+| Token | Value | Use |
+|---|---|---|
+| `--color-bg` | `#F6F5FB` | Page background (soft lavender-grey, not mint) |
+| `--color-surface` | `#FFFFFF` | Cards, sheets, nav |
+| `--color-surface-2` | `#EEECF7` | Inset panels, chip fill, skeleton base |
+| `--color-ink` | `#14122B` | Primary text |
+| `--color-ink-2` | `#45415F` | Secondary text |
+| `--color-ink-3` | `#6B6785` | Tertiary/meta text (large or bold only) |
+| `--color-border` | `#D9D5EA` | Card/input borders |
+| `--color-border-strong` | `#8B86AD` | Input borders, dividers needing visibility |
+| `--color-primary` | `#3730A3` | Primary buttons, links, active nav (deep indigo) |
+| `--color-primary-hover` | `#2E2787` | Primary hover/active |
+| `--color-primary-soft` | `#E4E1FA` | Selected chip/tile fill, info panels |
+| `--color-on-primary` | `#FFFFFF` | Text/icons on primary |
+| `--color-accent` | `#B45309` | Dawn amber for highlights, streaks, “new” markers (text-safe) |
+| `--color-accent-soft` | `#FEF3C7` | Warning/accent panel fill |
+| `--color-sos` | `#B42318` | **SOS / call-now only** |
+| `--color-sos-hover` | `#912018` | SOS pressed |
+| `--color-on-sos` | `#FFFFFF` | Text/icons on SOS |
+| `--color-sos-soft` | `#FEF0EF` | SOS-adjacent soft panel (never a button fill) |
+| `--color-success` | `#067647` | Success text/icons, verified badge |
+| `--color-success-soft` | `#E6F4EA` | Success/verified panel fill |
+| `--color-warning-ink` | `#93370D` | Warning text on `--color-accent-soft` |
+| `--color-danger-ink` | `#912018` | Error text, destructive labels |
+| `--color-focus` | `#F59E0B` | Focus ring (amber, visible on indigo, white, and crimson) |
+| `--color-blood` | `#9F1239` | Blood group badge text/border (headings/badges only) |
+| `--color-manasu` | `#6D28D9` | Manasu accents (headings/icons only, body stays ink) |
+| `--color-women` | `#0E7490` | Women Safe accents (headings/icons only) |
+| `--color-nearby` | `#065F46` | Nearby Help accents (headings/icons only) |
 
-- Call card: periya number + label + tel: link, whole card tappable.
-- Situation chip grid -> result card (number, script, steps).
-- Step checklist: numbered, tick panna progress.
-- CPR timer: periya count, 110/min beat flash + vibrate (optional),
-  30-compression cycle counter, start/stop periya button.
-- Fake call overlay: full-screen incoming call UI, accept -> timer,
-  end -> close. "Idhu safety tool" nu settings-la clear note.
-- Mood chart: CSS bars (no library), score 1-5, streak flame text.
-- Breathing: circle scale animation, 4-4-4-4 phase text + countdown.
-- Toast for success/error; form errors field keezha Tanglish-la.
+### 3.2 Colour — dark theme (`[data-theme="dark"]`, also `prefers-color-scheme: dark` when user has not chosen)
 
-## 9. Offline / PWA
+| Token | Value | Notes |
+|---|---|---|
+| `--color-bg` | `#0D0B1E` | Deep indigo-night, not pure black (less glare, OLED-friendly) |
+| `--color-surface` | `#1A1733` | Cards |
+| `--color-surface-2` | `#262142` | Insets/chips |
+| `--color-ink` | `#F4F2FF` | Primary text |
+| `--color-ink-2` | `#C9C4E6` | Secondary text |
+| `--color-ink-3` | `#A49EC4` | Meta text |
+| `--color-border` | `#37315E` | Borders |
+| `--color-border-strong` | `#6B64A3` | Strong borders |
+| `--color-primary` | `#A5B4FC` | Primary becomes light indigo; pair with dark text |
+| `--color-primary-hover` | `#C7D2FE` | |
+| `--color-primary-soft` | `#2A2660` | Selected fill |
+| `--color-on-primary` | `#171233` | Text on primary in dark |
+| `--color-accent` | `#FBBF24` | Dawn amber, brighter at night |
+| `--color-accent-soft` | `#3A2E10` | |
+| `--color-sos` | `#D92D20` | Slightly brighter crimson for dark surfaces |
+| `--color-sos-hover` | `#B42318` | |
+| `--color-on-sos` | `#FFFFFF` | |
+| `--color-sos-soft` | `#3D1712` | |
+| `--color-success` | `#32D583` | |
+| `--color-success-soft` | `#0E2E1F` | |
+| `--color-warning-ink` | `#FCD34D` | |
+| `--color-danger-ink` | `#FDA29B` | |
+| `--color-focus` | `#FBBF24` | |
+| `--color-blood` | `#FDA4AF` | |
+| `--color-manasu` | `#C4B5FD` | |
+| `--color-women` | `#67E8F9` | |
+| `--color-nearby` | `#6EE7B7` | |
 
-Manifest + service worker: app shell (HTML/CSS/JS/icon) cache.
-Emergency numbers + accident steps JS-la embedded, so offline-layum
-open aagum. API data offline-la "internet venum" message kaattum,
-emergency call buttons eppovum work aagum (tel: link).
+Theme behaviour: default follows OS; toggle in header (sun/moon line icon + text label “Dark”/“Light”) and in Account → Settings; choice persists in `localStorage` (`uyir_theme`); `<meta name="theme-color">` updates per theme (`#F6F5FB` / `#0D0B1E`). Never flash the wrong theme: inline a tiny pre-paint script that sets `data-theme` before CSS paints (this script must not delay the static 112 link).
 
-## 10. Accessibility & safety rules
+### 3.3 Contrast (WCAG 2.2 AA — verify in implementation, do not regress)
 
-- Labels ella form field-kum; focus visible; colour mattum signal illa
-  (icon + text).
-- Disclaimer placement: accident guide top ("112 first, medical advice
-  illa"), blood board top (verify pannunga, blood-ku panam kudukkadhinga,
-  licensed blood bank mattum), manasu top (diagnosis illa, help numbers).
-- Phone numbers: donor consent illama API-laye varadhu.
-- Location: user tap panna mattum, permission ketkum; live tracking
-  claim panna koodadhu.
-- No OTP/PIN/password kekka koodadhu emergency flow-la. Ever.
+| Pair | Ratio (approx.) | Verdict |
+|---|---|---|
+| `--color-ink` on `--color-bg` (light) | ~15.5:1 | AAA |
+| `--color-ink-2` on `--color-surface` (light) | ~8.9:1 | AAA |
+| `--color-ink-3` on `--color-surface` (light) | ~5.4:1 | AA (normal text OK, prefer ≥14px semibold) |
+| White on `--color-primary` `#3730A3` | ~9.3:1 | AAA |
+| White on `--color-sos` `#B42318` | ~6.6:1 | AA+ (large bold SOS text is AAA) |
+| `--color-warning-ink` on `--color-accent-soft` | ~7.0:1 | AAA |
+| `--color-success` on `--color-success-soft` | ~5.6:1 | AA |
+| `--color-ink` on `--color-bg` (dark) | ~15.8:1 | AAA |
+| `--color-ink-2` on `--color-surface` (dark) | ~9.6:1 | AAA |
+| `--color-on-primary` on `--color-primary` (dark) | ~8.7:1 | AAA |
+| White on `--color-sos` (dark) `#D92D20` | ~5.0:1 | AA |
+| `--color-focus` ring vs. adjacent surfaces | ≥3:1 | AA non-text; ring is 3px + 2px offset so it reads on every fill |
+
+Rules: body text is always `--color-ink`/`--color-ink-2`; section accent colours (`blood`, `manasu`, `women`, `nearby`) are for headings, icons, and badges only. Colour is never the only signal — pair with icon + text label (e.g. urgency badge shows icon + word, verified badge shows shield-check + “Verified”).
+
+### 3.4 Typography
+
+System stack only (fast, Tamil-capable, zero download):
+`--font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans Tamil", "Noto Sans", sans-serif;`
+Numeric/timer: `--font-num: ui-monospace, "SF Mono", "Roboto Mono", monospace;` with `font-variant-numeric: tabular-nums` so timers do not jitter.
+
+| Token | Size / line-height / weight | Use |
+|---|---|---|
+| `--text-display` | 56px / 1.0 / 900 | “112” in SOS hero (64px ≥480px wide) |
+| `--text-h1` | 28px / 1.2 / 800 | Screen title (one per screen) |
+| `--text-h2` | 21px / 1.3 / 800 | Section title |
+| `--text-h3` | 18px / 1.35 / 700 | Card title |
+| `--text-body` | 17px / 1.55 / 400 | Body (never below 16px for primary copy) |
+| `--text-body-strong` | 17px / 1.55 / 700 | Emphasis, button labels |
+| `--text-small` | 15px / 1.5 / 400–600 | Secondary copy, helper text |
+| `--text-caption` | 13px / 1.45 / 600 | Meta, timestamps, badges (min size anywhere) |
+| `--text-number` | 34px / 1.1 / 900 | Helpline numbers on call cards |
+| `--text-timer` | 64px / 1.0 / 900, tabular | CPR / check-in / breathing countdowns |
+
+Headings use `letter-spacing: -0.01em`; the SOS number uses `letter-spacing: 0.04em`. No justified text; left-aligned always (Tanglish/English). Respect user font scaling: layout must survive 200% text zoom without horizontal scroll or clipped buttons (buttons wrap to two lines rather than truncate).
+
+### 3.5 Spacing, radius, shadow, layout
+
+- Spacing scale (4px base): `--space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;`
+- Radius: `--radius-sm:10px` (inputs, chips), `--radius-md:16px` (cards, buttons), `--radius-lg:22px` (SOS hero, sheets), `--radius-full:999px` (pills, badges, nav indicator).
+- Shadows (light): `--shadow-card: 0 1px 2px rgba(20,18,43,.06), 0 4px 16px rgba(20,18,43,.05);` `--shadow-raised: 0 8px 28px rgba(20,18,43,.16);` `--shadow-sos: 0 10px 28px rgba(180,35,24,.32);`
+  Dark: shadows deepen to `rgba(0,0,0,.45)` equivalents; cards rely more on `--color-border` (1px) for separation.
+- Content width: `--content-max: 920px` centred; page padding 16px mobile / 24px ≥720px. Reading columns (Trust pages) max 680px.
+- Breakpoints: `≤559px` single column; `560–899px` two-column grids; `≥900px` desktop nav + two/three-column grids. No horizontal scroll at 320px.
+- Safe areas: bottom nav and SOS pill respect `env(safe-area-inset-bottom)`; content bottom padding = nav height + inset + 24px.
+
+### 3.6 Motion
+
+- `--motion-fast: 120ms; --motion-base: 220ms; --motion-slow: 420ms; --ease-out: cubic-bezier(.2,.8,.25,1);`
+- Allowed: button press (scale .99 / darken), card entrance (fade+4px rise, staggered ≤60ms), sheet slide-up, CPR beat pulse, breathing circle scale, skeleton shimmer.
+- **`prefers-reduced-motion: reduce`:** disable entrance, shimmer, smooth-scroll, and breathing scale animation (show phase text + countdown numbers instead); CPR beat becomes a colour/opacity flash without scale, and vibration stays opt-in. Also honour an in-app “Reduce motion” toggle in Account → Settings that mirrors the media query.
+- Nothing auto-plays sound. Vibration only on CPR beat (toggleable, default on during CPR only) and fake-call ring (user-initiated).
+
+---
+
+## 4. Navigation & chrome
+
+### 4.1 Header (all screens, sticky)
+Left: brand mark — inline SVG shield-heart line icon in a `--radius-md` indigo tile + “Uyir Nanban” (800) / “by CodeQor” (caption, `--color-ink-2`). Tapping brand → Home.
+Right, in order: language toggle (pill, globe icon + “English”/“Tanglish”), theme toggle (icon + sr-only label), account chip (person icon + “Login” or first name). All ≥44px tall, 52px preferred; on ≤380px the account chip shows icon only with `aria-label`.
+Offline banner (when offline): slim bar under header, wifi-off icon + “Offline irukinga. Emergency numbers & accident steps work aagum.” Amber-soft fill; never covers the SOS hero; dismissible, reappears on next offline transition.
+
+### 4.2 Bottom nav (mobile <900px) — 5 items, fixed
+**Home · Nearby · Blood · Manasu · Account.** Each item: SVG line icon (24px) + label (12px, 700), min height 64px, full-width tap cell. Active item: `--color-primary`, filled-soft pill behind icon, label underlined offset 3px (not colour-only). Inactive: `--color-ink-2`.
+Accident and Women Safe are **not** buried: they are the first two action tiles on Home (§6.1) and also reachable from the SOS Builder / situation results. Rationale to keep: 5 items max for thumb accuracy; emergency actions live on Home where panic users land.
+**Persistent SOS pill:** above the bottom nav, right-aligned floating pill “112 Call” (phone icon + text, `--color-sos`, 56px tall) on every screen **except** Home (where the hero is the SOS), fake-call overlay, and when the keyboard is open. It must never overlap a primary submit button: add bottom padding to scroll content and lift the pill above sticky action bars.
+
+### 4.3 Desktop nav (≥900px)
+Top bar under header (or merged into header if space allows): Home, Accident, Women Safe, Nearby Help, Blood, Manasu, Account — text links with icons, active = primary + 3px bottom indicator. Bottom nav and SOS pill hidden; instead a compact red “112 — Call now” button sits at the right end of the desktop nav, always visible. Content grids widen per §3.5; cards do not stretch beyond readable measure.
+
+### 4.4 Routing & back behaviour
+Hash routes (shareable, back-button friendly): `#/home #/situation/:id #/accident #/women #/sos-builder #/nearby #/blood #/manasu #/account #/admin #/privacy #/terms #/about #/feedback #/install`.
+Route change: move focus to the screen `<h1>` (`tabindex="-1"`), update `document.title` (“Women Safe — Uyir Nanban”), restore scroll for back navigation, reset to top for new navigation. Timers (CPR, check-in, breathing, fake call) keep running only where specified; leaving Accident stops CPR with a toast (“CPR timer niruthitten”); check-in timer persists across screens (§6.4).
+
+---
+
+## 5. Icon system (inline SVG line icons — NO emoji icons)
+
+- Style: 24×24 viewBox, `fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round`. Sizes: 20px inline, 24px nav/buttons, 28px tiles, 40px empty states. Decorative icons `aria-hidden="true"`; icon-only buttons get `aria-label` + visible tooltip on desktop hover/focus.
+- Implement as a single `<symbol>` sprite or a JS icon map returning inline SVG strings. No icon font, no external request (offline-safe).
+- Required icon set (name → use): `shield-heart` (brand), `phone`, `phone-call`, `siren` (SOS), `car-crash`/`ambulance` (accident), `shield` (women safe), `map-pin`, `navigation`, `hospital` (building+cross), `police` (badge/shield-star), `droplet` (blood), `pill`/`pharmacy` (cross in rounded square), `heart-pulse` (CPR/manasu), `moon`/`sun` (theme), `globe` (language), `user`, `users` (contacts), `message` (WhatsApp/SMS share — generic chat bubble, no brand glyph redraw), `share`, `copy`, `check`, `check-shield` (verified), `alert-triangle`, `info`, `clock`, `timer`, `bell`, `bell-off`, `wifi-off`, `download`/`install` (arrow into tray), `flag` (report), `search`, `filter`, `x`, `chevron-right`, `chevron-down`, `arrow-left`, `plus`, `trash`, `edit`, `lock`, `eye`, `eye-off`, `wind` (breathing), `calendar`, `flame` (streak — line flame, not emoji), `star` (mood history marker if needed), `settings` (sliders), `log-out`, `file-text` (trust pages), `thumbs-up` (feedback).
+- Mood faces: draw five simple line faces (mouth arc varies) as SVG — **not** emoji. Each mood button also has a text label, so the face is never the only signal.
+- Fake-call accept/decline: phone icons rotated appropriately (decline = phone rotated 135°), inside 76px circles.
+
+---
+
+## 6. Screens & flows
+
+Conventions for every screen: H1 + one-line purpose → primary action → content → disclaimer/trust note → footer links. Sticky bottom action bar on long forms (primary button full-width, 56px) above the bottom nav. All forms: label above field, helper text below label, error below field in `--color-danger-ink` with alert icon, `aria-describedby` wired, first error focused on submit.
+
+### 6.1 Home / Emergency (`#/home`) — the panic screen
+Order top→bottom, above-the-fold priority strict:
+1. **Guest strip** (small, calm): check-shield icon + “Login thevai illa. Emergency help ellarukum, eppovum.” (EN: “No login needed. Emergency help is for everyone, always.”)
+2. **SOS hero** (static HTML, works pre-JS): full-width `--color-sos` card, `--radius-lg`, `--shadow-sos`, min-height 148px. Contents: siren icon + “AABATHU-NA” eyebrow, `--text-display` “112”, label “Police / Fire / Ambulance — tap panni call pannunga”, phone icon in a white-soft circle at right. Whole card is one `<a href="tel:112">`. Pressed state darkens; focus ring amber 3px. Directly under: microcopy “112 dhaan mudhal number. Call free, 24 hours.”
+3. **Situation picker** (§6.2): heading “Enna problem? Select pannunga” + 6 tiles (2-col mobile, 3-col ≥560px): Road accident, Women danger/harassment, Fire, Child in danger, Cyber fraud (panam poachu), Manasu romba kashtam. Tile: icon 28px + label 17px/700 + sublabel (number it leads to), min-height 84px, `--color-surface`, 2px border; selected/hover border `--color-primary`, fill `--color-primary-soft`.
+4. **Action tiles** (2×2 grid, then list on desktop): Accident First Help (→`#/accident`), Women Safe Trip (→`#/women`), Nearby Help (→`#/nearby`), SOS Message Builder (→`#/sos-builder`). Each tile: section-accent icon in soft tile, title, one-line description, chevron. Min-height 96px.
+5. **Other helplines** grid (2-col): call cards for 108 Ambulance, 181 Women, 1098 Child, 1930 Cyber fraud, 14416 Tele-MANAS, + “Ellaa numbers-um” link if list grows. Call card: number `--text-number` in `--color-sos` (dark: `--color-danger-ink` for contrast), label, phone icon; whole card tappable, min-height 104px.
+6. **Trust strip:** three short lines with icons — “Government app illa, CodeQor oda help tool”, “Location neenga tap panna mattum”, “Message neenga anuppina dhaan pogum” + links Privacy / About / Feedback.
+7. **Install card** (only if not installed and not dismissed in last 30 days): §6.12 summary + “Install pannunga” → `#/install`. Never above the SOS hero, never a modal on first visit.
+
+States: Home has **no loading state** (static + embedded data). If API data refreshes numbers/situations, swap silently without layout shift (reserve heights). Offline: identical screen + offline banner; tel: links unaffected.
+
+### 6.2 Situation picker → result (`#/situation/:id`)
+Tapping a tile opens the result as its own screen (deep-linkable, back returns to Home with tile highlighted):
+- H1 = situation name; one-line reassurance (“Bayapadadhinga. Mudhal-la call pannunga.”).
+- **Call card(s):** primary number as SOS-style red button (56px+, number + “Call pannunga”), secondary number as ghost button if applicable (e.g. women danger: 112 primary, 181 secondary; accident: 112 + 108).
+- **“Phone-la enna pesanum”** script card: `--color-primary-soft` fill, left 5px primary bar, 18px/600 text, copy button (copy icon + “Copy”) with toast confirmation. Script includes blanks in brackets: “[Place/landmark], [enna aachu], [evlo per]”.
+- **First steps:** numbered checklist (tap to tick, progress “2/5 mudinjudhu”), each step ≤2 lines, plain words.
+- **Next actions row:** context links (accident → CPR timer; women → Safe Trip + SOS builder; fraud → “1930-la udane call, bank-ku-um sollunga” + do-not-share-OTP warning; manasu → Tele-MANAS + breathing).
+- Disclaimer line specific to the situation (§11).
+Unknown situation id → friendly not-found state with 112 button + Home link (never a blank screen).
+
+### 6.3 Accident — first 10 minutes + CPR timer (`#/accident`)
+- Top: warning panel (amber-soft, alert icon): “Idhu general information mattum. Mudhal-la 112 call pannunga. Idhu medical advice illa.”
+- SOS 112 button (red, full-width) + 108 ghost button side by side on ≥560px.
+- **First-10-minutes checklist:** 6 numbered steps (call 112 → scene safe → bleeding pressure → do not move neck/back → CPR if no breathing → recovery position), each a tappable check row (min 56px, checkbox 26px), progress bar + count. Ticking is optional guidance, never gating the CPR timer.
+- **CPR timer card:** H2 “CPR Timer — nimishathuku 110 beat”. Beat circle 120px (`--color-sos`, heart-pulse icon + count), `--text-timer` elapsed, counters: compressions + 30-count cycles. Start/Stop is one full-width 60px button (red to start “CPR Start pannunga”, ink to stop “Niruthunga”). Beat: pulse scale 1.15 for 120ms each 545ms (110/min); vibration 30ms/beat with a visible toggle (“Vibrate” switch, default on, remembered). Every 30 compressions: brief “30 — moochu check pannunga / person maathunga” cue text. Reduced-motion: opacity flash, no scale. Screen-reader: `aria-live="off"` during CPR (do not announce every beat); announce start/stop and each 30-cycle politely.
+- **Do / Don’t two-column card:** Do (pressure on bleeding, keep warm, note vehicle number) vs Don’t (water/food kudukaadhinga, helmet force panni edukkaadhinga, crowd video edukkaadhinga) with check/x icons.
+- **Good Samaritan rights card:** Section 134A in plain Tanglish — help panna case varadhu, peru solla kattayam illa, hospital panam kekka mudiyaadhu, cashless treatment note — with “Idhu general information, legal advice illa” footnote.
+- Fully offline-capable (embedded content). No login anywhere on this screen.
+
+### 6.4 Women Safe Trip (`#/women`)
+Header actions first: 112 red button + 181 ghost button (always, before any form).
+Sections in order:
+1. **Trip form card:** From, To, Vehicle number (optional, uppercase transform, placeholder “TN 11 AB 1234”), Note (driver/colour), Expected reach time (time input, optional — powers check-in). Buttons: “Location attach pannunga (tap panna mattum)” ghost with map-pin; status line shows attached coordinates link or “Location innum attach pannala”. Primary: “WhatsApp-la share pannunga” (opens wa.me with prefilled trip text). Secondary: “Trip save pannunga” (guest → phone localStorage + note “Phone-la mattum save aagum”; logged-in → account). Honest subcopy under share: “Neenga WhatsApp-la Send tap panna dhaan message pogum. Live tracking illa.”
+2. **Check-in timer card:** “Reach aana apram check-in pannunga.” Duration picker chips (15 / 30 / 45 / 60 nimisham + custom from expected reach time). Start → countdown `--text-timer`, progress ring or bar, buttons: “Naan safe — reach aaiten” (success, ends timer, optional “reach aaiten” WhatsApp share), “+10 nimisham” extend, “Timer cancel”. Timer persists across screens (mini-pill above bottom nav: clock icon + remaining; tap returns here) and survives reload via localStorage end-time. **Overdue state:** at zero, card turns amber-soft with alert icon: “Check-in time mudinjudhu. Neenga safe-a?” + big buttons “Naan safe” / “Help venum — SOS anuppunga” (→ SOS builder prefilled) / “112 call”. If notification permission was granted, fire a local notification; never claim contacts were alerted automatically — copy: “Ungaluku mattum reminder. Trusted person-ku neenga dhaan message anuppanum.”
+3. **Fake call card:** explanation (“Yaavadhu thollai panna, call vandha maari kaattum. Idhu safety tool mattum, real call illa.”), caller-name input (default “Amma”), delay chips (Udane / 10 sec / 30 sec), primary button “Fake call start pannunga”. Overlay: full-screen call UI (dark `#101820` regardless of theme, avatar circle with user icon, caller name 32px, “Call varudhu…”, decline/accept 76px circles, small print “Safety tool — real call illa”). Accept → timer counts up, decline button becomes end-call; end/decline closes and returns focus to the start button. Vibration pattern on ring (user-initiated only). Esc closes on desktop.
+4. **Silent SOS card:** “Pesamudiyaadha situation-na” — one big button “Silent SOS message ready pannunga” → SOS builder (§6.5) with women-danger template + location attach prompt. Explain: no sound plays, nothing sends until user taps send in WhatsApp/SMS.
+5. **SOS contacts card:** logged-in → contact list with Call + WhatsApp SOS buttons; guest → login prompt card with reason + “Guest-a continue pannunga” (112/181/trip share still work). Empty contacts → empty state (§10) with “Contact add pannunga” → Account.
+Saved trips list (below form): route, vehicle, date, share-again + delete (confirm dialog). Location permission denied → inline calm message + trip share still works without location.
+
+### 6.5 SOS message builder (`#/sos-builder`)
+Purpose: build a clear help message in <20 seconds, then tap-to-send.
+- **Template chips** (single-select): “Enakku help venum”, “Naan aabathula iruken”, “Vehicle-la prachanai”, “Accident aayiduchu”, “Reach aagala, call pannunga”. Selecting fills the message.
+- **Fields (all optional except template):** Peru (prefill from profile), Enna aachu (short text), Place/landmark, Vehicle number. Location attach button (tap-only) + status.
+- **Live preview card:** message exactly as it will send, monospace-ish readable block, character count, Copy button.
+- **Recipient picker:** emergency contacts (logged-in) as selectable rows with WhatsApp + SMS buttons each; guest → “WhatsApp-la yaarkavadhu anuppunga” (generic share) + SMS share (`sms:?&body=`) + login nudge for saved contacts.
+- Honest footer: “App automatic-a message anuppadhu. Neenga Send tap panna dhaan pogum. Aabathu perusu-na 112 call pannunga.” + 112 red button pinned in sticky action bar alongside primary share.
+- Draft autosaves to localStorage so an interrupted SOS is not lost; “Clear” button wipes it.
+
+### 6.6 Nearby Help (`#/nearby`)
+- Category tabs/chips (scrollable row, 52px): Hospital, Police station, Blood bank, Pharmacy. Icons: hospital, police, droplet, pharmacy.
+- **Location states (design all four):**
+  a. *Not asked:* explainer card — “Pakathula irukura help kaatta location venum. Tap panna mattum ketkum, save panna maatom.” + primary “En location use pannunga” + secondary “Area peru type pannunga” (manual area/city input + search).
+  b. *Granted:* results list sorted by distance; each result card: name (H3), category badge, distance (“1.2 km”), address (2 lines max), Open now / Closed badge if data exists (icon + text), buttons: Call (if phone known), “Directions” (opens maps link), Share. Data-source line: “Details OpenStreetMap-la irundhu. Pogum munna call panni confirm pannunga.” (or actual source Frontend/Backend uses — must be named honestly).
+  c. *Denied/unavailable:* calm fallback card — “Location permission varala. Paravala.” + manual area search prominent + 112/108 buttons + retry-location ghost button. Never a dead end, never repeated nagging.
+  d. *Offline / fetch error:* error state (§10) + manual search disabled note + emergency numbers still shown.
+- Radius selector (2 / 5 / 10 km chips) when location granted. Results count + “last updated” time.
+- No map embed required; list-first (fast, accessible). If a map is added later it must not replace the list and must have a text alternative.
+- Disclaimer: “List complete-nu guarantee illa. Aabathu-na 112 call pannunga, avanga pakathula hospital solluvaanga.”
+
+### 6.7 Blood (`#/blood`)
+Top warning panel (always): “Request verify pannunga. Blood-ku yaarkum panam kudukkadhinga. Licensed blood bank / hospital-la mattum donate pannunga.”
+Tabs or stacked sections (stacked on mobile, in this order):
+1. **Donor search:** blood group select (8 groups), area input, Search button. Results: donor cards — group badge (`--color-blood`), name, area/city, last-donation date + eligibility hint (see below), **trust badge**, Call/WhatsApp buttons only if phone consented; else lock icon + “Phone maraichiruku (donor consent illa)”.
+   - **Trust badges (exact wording):** `check-shield` + “Admin verified” (success-soft) = admin checked identity/group; `user` + “Self-declared” (surface-2) = donor said so, not checked. Tooltip/expandable line explains the difference. Never show a verified badge the backend did not grant.
+   - **Eligibility hint:** if last donation <90 days ago: amber line “Last donation [date] — 90 naal aagala, donate panna mudiyaama irukalam. Blood bank-la confirm pannunga.” If ≥90 days: neutral “Last donation [date]”. No medical judgement beyond this.
+2. **Request board:** filter by group/area; request cards — group badge, urgency badge (Normal/Urgent/Critical with icon+word), units, hospital + area, note, **expiry** (“[date/time] varai open” / “Innum X hours”), Call + WhatsApp share-card buttons, **Report** button (flag icon + “Fake-nu report pannunga”). Expired/fulfilled requests leave the open board; owner sees status in Account. Sort: critical first, then soonest expiry.
+   - **Report fake flow:** tap Report → sheet with reason chips (Fake request / Panam ketkaanga / Wrong number / Already fulfilled / Vera) + optional note + Submit. Confirmation toast: “Report anuppiten. Admin check pannuvaanga.” Reporter identity not shown to request owner. Rate-limit copy if repeated.
+3. **Create request** (login required, reason stated): group, units (1–20 stepper), hospital, area, contact phone, urgency segmented control, note, **expiry selector** (6 hours / 24 hours / 3 days, default 24h) with helper “Time mudinjudhuna request automatic-a close aagum. Thevai-na renew pannalam.” Submit → success state with WhatsApp share card preview + Share/Copy; request appears on board.
+4. **Become a donor** (login required): group, area, city, phone, last donation date, two separate consent checkboxes (list my name/group/area; also show my phone) — unchecked by default, plain-language. Save → donor card preview showing exactly what others see + badge “Self-declared — admin verify panna badge maarum”. “Donor list-la irundhu remove pannunga” destructive ghost with confirm.
+Guest view: search + board fully usable; create/donor sections show login prompt cards (not hidden — discoverability), emergency note retained.
+
+### 6.8 Student Manasu (`#/manasu`)
+Tone: warm, zero judgement, no diagnosis language anywhere.
+- Top support panel (primary-soft, heart-pulse icon): “Idhu diagnosis illa, medical advice-um illa. Manasu romba kashtam-na Tele-MANAS 14416 free-a pesalam (Tamil-um iruku). Ungaluke aabathu thonina 112.” + call cards 14416 / 112.
+- **Mood check-in** (login; guest sees breathing + trusted message + tips, with login prompt for history): 5 mood buttons (SVG line faces + labels Romba kashtam → Romba nalla), min 72px tall, selected = manasu border + soft fill + check mark. Note (optional, 500 chars), sleep hours (optional). Save → toast + if score ≤2, support card expands immediately (14416 + 112 big buttons + trusted-person message shortcut) — supportive, not alarming, dismissible.
+- **History:** 30-day bar chart (CSS bars, manasu fill, low days marked with dot + label not colour-only), streak (“X naal streak”, flame line icon), last 5 entries list. Empty state: “Innum check-in illa. Inniki start pannunga — 10 second dhaan.”
+- **Breathing 4-4-4-4:** circle 160px, phase text + countdown inside (“Moochu ulla · 3”), Start/Stop 56px. Reduced-motion: no scaling, text/countdown only. Cycles counter; gentle end state “Mudinjudhu. Eppadi feel pandringa?” + mood shortcut.
+- **Daily task + exam tips** cards (rotating, embedded offline content).
+- **Trusted-person message:** preview + edit-in-place + WhatsApp share (tap-to-send copy as §6.5).
+- **Reminder opt-in card:** “Daily check-in reminder venuma?” Toggle off by default. Turning on explains first (“Phone notification varum. Eppo venum-naalum off pannalam.”) *then* requests notification permission; denied → calm inline note, toggle returns off, no re-nag. Time picker (default 8 PM). Reminder copy is gentle (“Manasu check-in pannalama?”), never guilt-based, and stops after 3 ignored days until user re-enables (state this).
+
+### 6.9 Account & Contacts (`#/account`)
+Guest: H1 “Account”, reason line (“Contacts, donor list, mood history, saved trips-ku mattum login. Emergency help-ku eppovum thevai illa.”), Login card + Register card (name, email, password with show/hide eye toggle + strength hint “min 8 letters + number”, optional blood group/area). Inline validation, autocomplete attributes, password managers supported. No OTP/PIN anywhere. “Guest-a continue” link back to Home.
+Logged-in:
+- Profile card: name, email, blood group, area; Edit inline; Save.
+- **Emergency contacts:** list (name, relation, phone; Call + WhatsApp SOS + Edit + Delete per contact), Add form (name, relation, phone with format helper). Max contacts stated if backend caps it. Empty state with why-it-helps copy. Delete = confirm dialog naming the contact.
+- **My activity:** my blood requests (status, expiry, renew/fulfil/remove), donor status card (badge, visibility toggles, remove), saved trips, mood streak summary — each linking to its screen.
+- **Settings:** language, theme, reduce motion, CPR vibration, reminder toggle/time, notification status. Each setting: label + one-line explanation + switch (52px row).
+- Logout (ghost, confirm if check-in timer running: “Timer phone-la continue aagum”), Delete account (danger zone, typed confirmation, explains data removal) if backend supports it — otherwise “Account delete panna feedback-la sollunga” honest route.
+- Admin link card only for admin role (→ `#/admin`).
+
+### 6.10 Admin (`#/admin`, admin role only)
+Non-admin/Guest hitting route → “Indha page admin-ku mattum” + Home button (no data leak).
+- **Stats row:** cards — users, active donors, open requests, reports pending, trips (counts only, no personal data). Each: big number + label + icon.
+- **Reports queue (first, it is the urgent work):** report cards — type (blood request/donor), reason, note, reported item summary, reporter count, time. Actions: “Request remove pannunga”, “Donor deactivate”, “Dismiss — problem illa”. Each destructive action confirms + toasts + removes from queue. Empty state: “Reports illa. Ellame nalla iruku.”
+- **Donor verification:** donor list with badge state; “Verify pannunga” (grants Admin-verified badge) / “Verification remove” / Deactivate, with confirm and audit note field optional. Show last donation + area to help judgement; phone visible to admin only, labelled as such.
+- **Blood requests (all):** status filter chips (Open/Fulfilled/Expired/Removed), remove action, expiry shown.
+- Admin UI uses same tokens/components; density may be higher (rows 52px) but tap targets stay ≥44px. No admin action is one-tap destructive without confirm.
+
+### 6.11 Trust pages (`#/privacy`, `#/terms`, `#/about`, `#/feedback`)
+Shared layout: back link, H1, “Last updated [date]”, 680px reading column, H2 sections, plain Tanglish summary box at top (“Short-a sollanum-na…”) + full text below, English toggle applies.
+- **Privacy:** what is collected (account, contacts, donor, mood, trips), what is *not* (no live tracking, location only when tapped and not stored unless in a saved trip/message the user sends, no selling data, no ads), phone-visibility consent, localStorage items listed (language, theme, trip draft, SOS draft, check-in end-time), deletion route, contact.
+- **Terms:** help-tool nature, 112 first, not government/medical/legal, blood rules (no payment, licensed banks, verify), fake-request/report consequences, fake-call is a safety tool not for harassment, availability “as-is” without scary legalese.
+- **About:** Uyir Nanban by CodeQor, why it exists, who made it, what it can/cannot do (capability table: “Pannum / Pannaadhu” — e.g. Pannum: call links, message ready panna; Pannaadhu: automatic SMS, live tracking, ambulance booking), version.
+- **Feedback:** form (category chips: Problem / Idea / Blood report / Vera; message; optional contact), submit → thank-you state with reference note; guest allowed. “Emergency-na feedback wait pannaadhinga — 112 call pannunga” line on top.
+Footer on all screens: Privacy · Terms · About · Feedback · Install + one-line disclaimer + “Uyir Nanban by CodeQor”.
+
+### 6.12 PWA install guidance (`#/install` + home card)
+- Benefit line honest: “Install panna home screen-la irundhu seekiram open aagum, offline-layum emergency numbers work aagum.”
+- If `beforeinstallprompt` available: primary “Install pannunga” button triggers it; outcome toast either way.
+- Android Chrome manual steps (numbered, with menu icon): ⋮ menu → “Install app / Add to Home screen” → Install.
+- iOS Safari steps: Share icon → “Add to Home Screen” → Add. Note iOS limits honestly (notifications limited).
+- Already installed (standalone display-mode): success state “Already install pannirukinga” + open-app note; hide home install card.
+- Dismissal: “Apram paakalaam” hides home card 30 days; never block content, never re-prompt in the same session.
+
+---
+
+## 7. Component inventory (build once, reuse everywhere)
+
+| Component | Spec |
+|---|---|
+| `SosHero` | §6.1; static HTML; variants: hero (home), bar (sticky action / desktop nav pill) |
+| `CallCard` | Number + label + phone icon; whole-card link; min-h 104px; pressed darken |
+| `ActionTile` | Icon tile + title + desc + chevron; min-h 96px |
+| `SituationTile` | Icon + label + number sublabel; selected state primary border/soft fill |
+| `Button` | Primary (indigo), SOS (red), Ghost (2px primary border), Danger-ghost, Success; sizes: default 56px, small 48px (never <44px); full-width mobile in forms; icon+label gap 8px; disabled = 55% opacity + `aria-disabled` handling; loading = spinner + label stays (“Save pandren…”), width locked |
+| `Chip` / `ChipGroup` | 52px pill, single/multi select, selected = primary fill + check icon |
+| `SegmentedControl` | Urgency, duration, radius; 52px segments, thumb-friendly |
+| `Card` | Surface, 1px border, `--radius-md`, 16–20px padding, `--shadow-card` |
+| `WarningPanel` / `InfoPanel` / `SupportPanel` | Amber-soft / primary-soft / success-soft; icon + text; never dismissible if safety-critical (blood, accident, manasu tops) |
+| `Badge` | Group, urgency, verified, self-declared, open/closed, status; icon + text, caption size, pill |
+| `TextField` / `Select` / `Textarea` / `CheckboxRow` / `Switch` | 56px fields, 2px border, `--radius-sm`+2, label/helper/error pattern §6; checkbox 26px in 52px row; switch 52×32 with label row |
+| `StepChecklist` | Numbered check rows + progress bar/count |
+| `TimerDisplay` | Tabular `--text-timer`, label, counters; CPR/check-in/breathing variants |
+| `BeatCircle` / `BreathCircle` | §6.3 / §6.8; reduced-motion variants |
+| `MoodPicker` | 5 SVG-face buttons + labels |
+| `MoodChart` | CSS bars + text table alternative (`<table>` visually hidden or details) |
+| `DonorCard` / `RequestCard` / `ContactRow` / `ResultCard` (nearby) / `ReportCard` (admin) | §6.6–6.10; actions row wraps, primary action first |
+| `Sheet` (bottom sheet mobile / dialog desktop) | Report, confirm, share preview; focus trap, Esc/backdrop close, drag handle visual only |
+| `ConfirmDialog` | Names the item, destructive button danger-styled, cancel is default focus |
+| `Toast` | Bottom above nav/SOS pill, ink surface, icon + text, 4.5s, `role="status"`, action button optional (“Undo” where safe); errors persist until dismissed if action needed |
+| `Skeleton` | Surface-2 blocks matching final layout, shimmer unless reduced-motion; never on Home SOS area |
+| `EmptyState` | Line icon 40px, one-line title, one-line guidance, one action button |
+| `ErrorState` | Alert icon, plain reason, Retry button, emergency fallback line (“Emergency-na 112”) |
+| `OfflineBanner` | §4.1 |
+| `FakeCallOverlay` | §6.4; focus trap, returns focus on close |
+| `CheckInMiniPill` | §6.4 persistent timer pill |
+| `Footer` | Trust links + disclaimer |
+
+---
+
+## 8. Language & wording guidance
+
+- **Default Tanglish, toggle to English** (header pill + settings; persist `uyir_lang`; `<html lang>` switches `ta`/`en` for screen readers). Toggle label shows the *other* language name (“English” when in Tanglish).
+- Tanglish style: spoken, short sentences, respectful “-nga” forms, English loanwords people actually use (call, share, location, timer, check-in). Avoid pure-Tamil literary words and avoid Hinglish. Numbers/helpline names stay as-is.
+- Every string exists in both languages before ship — no mixed-language screens. Share-message templates also localise, but keep them understandable to any receiver (include 112 line in both).
+- Key copy (use verbatim or keep meaning identical):
+
+| Context | Tanglish | English |
+|---|---|---|
+| Guest strip | Login thevai illa. Emergency help ellarukum, eppovum. | No login needed. Emergency help is for everyone, always. |
+| SOS label | Police / Fire / Ambulance — tap panni call pannunga | Police / Fire / Ambulance — tap to call |
+| SOS microcopy | 112 dhaan mudhal number. Call free, 24 hours. | 112 is the first number. Free, 24 hours. |
+| Tap-to-send | Neenga Send tap panna dhaan message pogum. App automatic-a anuppadhu. | The message goes only when you tap Send. The app never sends automatically. |
+| Location | Indha nimisham location mattum. Live tracking illa. | One-time location only. No live tracking. |
+| Login needed | Indha feature-ku login venum. Emergency help-ku eppovum thevai illa. | Login is needed for this feature. Emergency help never needs it. |
+| Offline | Offline irukinga. Emergency numbers & accident steps work aagum. | You are offline. Emergency numbers and accident steps still work. |
+| Error generic | Problem aayiduchu. Thirumba try pannunga. Emergency-na 112 call pannunga. | Something went wrong. Try again. In an emergency, call 112. |
+| Blood warning | Request verify pannunga. Blood-ku panam kudukkadhinga. Licensed blood bank / hospital-la mattum donate pannunga. | Verify the request. Never pay for blood. Donate only at a licensed blood bank / hospital. |
+| Manasu support | Idhu diagnosis illa. Manasu romba kashtam-na Tele-MANAS 14416 free-a pesalam. | This is not a diagnosis. If you feel very low, Tele-MANAS 14416 is free to call. |
+| Overdue check-in | Check-in time mudinjudhu. Neenga safe-a? | Check-in time is over. Are you safe? |
+| Report thanks | Report anuppiten. Admin check pannuvaanga. Nandri. | Report sent. Admin will check. Thank you. |
+
+- Error messages blame the system, never the user (“Phone number sariya check pannunga” not “Invalid input”). Success messages confirm what happened + next step.
+
+---
+
+## 9. Accessibility checklist (Frontend sign-off)
+
+- [ ] 112 reachable by keyboard/screen reader as first meaningful link on Home; skip-link “112-ku po” / “Skip to emergency call” first in DOM.
+- [ ] All interactive targets ≥52px tall (nav cells, chips, mood, tiles ≥64px); spacing ≥8px between adjacent targets; no hover-only actions.
+- [ ] Focus visible everywhere: 3px `--color-focus` outline, 2px offset, never removed; focus order matches visual order; route change focuses H1; sheets/dialogs trap + return focus.
+- [ ] Contrast per §3.3 in both themes; text survives 200% zoom and 320px width; no information by colour alone.
+- [ ] Every form field labelled; errors linked via `aria-describedby`, announced (`role="alert"` on submit summary), not colour-only.
+- [ ] Icons decorative-hidden or labelled; mood faces + text labels; chart has text alternative; timers do not spam live regions (§6.3).
+- [ ] `prefers-reduced-motion` + in-app toggle honoured (§3.6); no flashing >3/sec (CPR beat is 110/min pulse — keep opacity change gentle, no strobe; provide vibration/colour alternative).
+- [ ] Language attribute switches with toggle; Tanglish strings use simple words screen readers can pronounce.
+- [ ] Touch + keyboard + switch access: checklists, chips, segmented controls are real buttons/inputs with pressed/selected states (`aria-pressed`/`aria-checked`).
+- [ ] Fake-call overlay and sheets are proper dialogs (`role="dialog"`, `aria-modal`, labelled).
+- [ ] Images (if any) have alt text; brand mark is decorative beside text name.
+
+---
+
+## 10. Loading / empty / error / offline — per screen
+
+| Screen | Loading | Empty | Error | Offline |
+|---|---|---|---|---|
+| Home | None (static) | N/A | API fail → embedded numbers/situations silently | Full function + banner |
+| Situation | None (embedded) | Unknown id → not-found + 112 | Embedded fallback | Full function |
+| Accident/CPR | None | N/A | N/A (embedded) | Full function incl. timer |
+| Women Trip | Skeleton on saved trips/contacts only; form instant | No trips/contacts → empty states + add actions | Save fail → toast + local save fallback note | Form/share/fake call/check-in work; account save queued message “Online vandha save pannunga” |
+| SOS Builder | Instant (local) | No contacts → generic share path | Location fail → inline note, message still sendable | Fully works (draft local) |
+| Nearby | Skeleton result cards + “Pakathula theduren…” | No results → widen radius / manual area / 112 line | Fetch fail → ErrorState + retry + manual search | ErrorState + emergency numbers; manual search disabled with reason |
+| Blood search/board | Skeleton donor/request cards | No donors/requests → guidance + create-request CTA | ErrorState + retry; warning panel stays | Cached board if available labelled “Offline — pazhaya list”; else ErrorState; call links still work |
+| Manasu | Skeleton chart only; breathing/tips instant | No check-ins → start-today empty state | Save fail → keep entry on screen, retry button (never lose typed note) | Breathing/tips/message work; check-in save shows offline note |
+| Account | Skeleton contacts/activity | No contacts/activity → empty states | Login fail → inline error, password kept, no lockout scare copy | Login unavailable note; guest emergency unaffected |
+| Admin | Skeleton stats/queue | No reports → positive empty state | ErrorState + retry; no partial destructive actions | “Admin-ku internet venum” + Home link |
+| Trust/Feedback | Instant (static) | N/A | Feedback submit fail → keep text, retry | Trust pages cached; feedback shows offline note |
+| Install | Instant | Already installed → success state | Prompt unavailable → manual steps | Steps still readable |
+
+Global rules: skeletons match final layout (no jump); spinners only inside buttons; every error state keeps a path to 112; retry never loses user-typed input; toasts confirm success, inline messages carry errors.
+
+---
+
+## 11. Honest disclaimers — exact placement
+
+- **Home trust strip + footer (all screens):** “Uyir Nanban by CodeQor — help tool. Government app illa. Aabathu-na mudhal-la 112.”
+- **Accident top:** general information, 112 first, not medical advice. **Rights card foot:** not legal advice.
+- **Women/SOS share areas:** tap-to-send + no live tracking (§8) directly under the share button, not in small print elsewhere.
+- **Nearby results:** data source named + “pogum munna call panni confirm pannunga” + list-completeness line.
+- **Blood top:** verify / no payment / licensed bank only. **Donor card:** badge meaning. **Request card:** expiry visible.
+- **Manasu top:** not diagnosis/medical advice + 14416 + 112. Low-mood support card repeats numbers.
+- **Fake call:** “Safety tool — real call illa” in card copy and overlay small print.
+- **Check-in overdue:** contacts are *not* auto-alerted; user must send SOS.
+- Never use: “guaranteed”, “instant ambulance”, “live tracking”, “automatic SOS sent”, “verified hospital”, or government emblems/names implying official status.
+
+---
+
+## 12. Frontend implementation notes & acceptance criteria
+
+1. Use token names from §3 verbatim; add `[data-theme="dark"]` overrides; pre-paint theme script; update `theme-color` meta per theme (light `#F6F5FB`, dark `#0D0B1E` — replaces old `#0f766e`).
+2. Static-first Home: SOS hero + guest strip + helpline links in initial HTML; JS enhances (situations, tiles) without moving the hero. Test: JS off, offline, cold cache — 112 tappable immediately.
+3. Replace every emoji icon with the §5 SVG set (nav, brand, buttons, badges, mood faces, fake call). Grep acceptance: no emoji in UI strings except inside share-message templates.
+4. Bottom nav 5 items + SOS pill (§4.2); desktop nav ≥900px (§4.3); hash routes (§4.4) with focus/title management.
+5. Persist keys: `uyir_lang`, `uyir_theme`, `uyir_trip`, `uyir_sos_draft`, `uyir_checkin_end`, `uyir_install_dismissed`, settings (motion/vibration/reminder). Document any new key in Privacy page.
+6. New surfaces needing backend support (flag to Backend/PM, design assumes): nearby search endpoint or client-side OSM query, donor `verified` flag, blood request `expires_at` + renew, report endpoint + admin queue, admin verify/deactivate, feedback endpoint. Until an endpoint exists, UI must show the honest state (e.g. self-declared badge only) — never fake verified/expiry data.
+7. Performance budget: no webfonts, no icon fonts, no hero images; CSS+JS remain single-file friendly; first paint is text + SOS. Test on 360px Android Chrome + iOS Safari, light/dark, Tanglish/English, 200% zoom, reduced motion, offline PWA relaunch.
+8. Acceptance walkthroughs: (a) cold open → 112 in 1 tap; (b) guest completes trip share + fake call + SOS builder without login prompt; (c) check-in starts, app closed/reopened, overdue state correct; (d) location denied → nearby manual search still useful; (e) blood report → appears in admin queue; (f) mood score 1 → support card with 14416/112; (g) keyboard-only completion of login, contact add, blood request.
+
+---
+
+*Design by UI/UX Designer department, Uyir Nanban by CodeQor. Owner Sreejith approves before publish/deploy. Emergency-na design paakaadhinga — 112 call pannunga.*

@@ -30,7 +30,10 @@ function httpError(status, message) { return Object.assign(new Error(message), {
 function bad(message) { throw httpError(400, message); }
 
 function sendJson(res, status, obj, extraHeaders = {}) {
-  const body = JSON.stringify(obj);
+  // Escape <, >, & as unicode so a JSON payload can never break out if it is
+  // ever embedded in HTML; JSON parsers decode the exact same strings.
+  const body = JSON.stringify(obj)
+    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
@@ -39,12 +42,18 @@ function sendJson(res, status, obj, extraHeaders = {}) {
   res.end(body);
 }
 function setSecurityHeaders(res) {
+  // Maps links are plain <a> navigation (not fetch/frame), so they need no
+  // CSP allowance; everything loadable stays same-origin.
   res.setHeader('Content-Security-Policy',
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-    "connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+    "font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
+    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
 }
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -117,6 +126,19 @@ function moodStreak(entries) {
   return streak;
 }
 
+const REPORT_REASONS = new Set([
+  'fake', 'fake_request', 'money_asked', 'payment_asked', 'asking_money',
+  'panam_ketkaanga', 'panam_ketkuraanga', 'wrong_number', 'already_fulfilled',
+  'fulfilled', 'spam', 'harassment', 'other', 'vera',
+]);
+const FEEDBACK_CATEGORIES = {
+  problem: 'problem', bug: 'problem', idea: 'idea', suggestion: 'idea',
+  blood_report: 'blood_report', other: 'other', vera: 'other',
+};
+function enumKey(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase().replace(/[\s-]+/g, '_') : '';
+}
+
 async function createServer(options = {}) {
   const databaseUrl = options.databaseUrl || process.env.DATABASE_URL || '';
   let dbPath = options.dbPath || process.env.DB_PATH || path.join(__dirname, 'data', 'app.db');
@@ -129,7 +151,7 @@ async function createServer(options = {}) {
   const cookieSecure = options.cookieSecure != null ? !!options.cookieSecure
     : (process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production');
   const adminEmail = String(options.adminEmail || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const limits = { auth: 30, write: 60, ...(options.rateLimits || {}) };
+  const limits = { auth: 30, write: 60, report: 20, feedback: 20, ...(options.rateLimits || {}) };
 
   const buckets = new Map();
   function rateLimited(req, kind, limit) {
@@ -184,13 +206,24 @@ async function createServer(options = {}) {
       }
       const user = await currentUser(req);
       const body = (method === 'POST' || method === 'PATCH' || method === 'PUT') ? await readJsonBody(req) : {};
-      // Never store Aadhaar/PAN-like secrets in free-text fields.
-      for (const [key, value] of Object.entries(body)) {
-        if (typeof value === 'string' && !['password', 'email', 'phone', 'contact_phone'].includes(key)
-          && (/\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/.test(value) || /\b[A-Za-z]{5}\d{4}[A-Za-z]\b/.test(value))) {
-          bad('Aadhaar / PAN number inga type pannadhinga. Andha number-a remove pannunga.');
+      // Never store Aadhaar/PAN-like secrets in free-text fields (any depth).
+      const secretExempt = new Set(['password', 'email', 'phone', 'contact_phone']);
+      const scanSecrets = (value, key) => {
+        if (typeof value === 'string') {
+          // UUIDs can accidentally look like a PAN; strip them before scanning.
+          const scanned = value.replace(
+            /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '');
+          if (!secretExempt.has(key) && key !== 'id' && !key.endsWith('_id')
+            && (/\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/.test(scanned)
+              || /\b\d{12}\b/.test(scanned)
+              || /\b[A-Za-z]{5}\d{4}[A-Za-z]\b/.test(scanned))) {
+            bad('Aadhaar / PAN number inga type pannadhinga. Andha number-a remove pannunga.');
+          }
+        } else if (value && typeof value === 'object') {
+          for (const [k, v] of Object.entries(value)) scanSecrets(v, k);
         }
-      }
+      };
+      scanSecrets(body, '');
       const seg = pathname.split('/').filter(Boolean); // ['api', ...]
 
       // ----- guest -----
@@ -202,6 +235,15 @@ async function createServer(options = {}) {
           numbers: help.EMERGENCY_NUMBERS, situations: help.SITUATIONS,
           accident: help.ACCIDENT_GUIDE, bloodGroups: help.BLOOD_GROUPS,
           dailyTasks: help.DAILY_TASKS, examTips: help.EXAM_TIPS,
+        });
+      }
+
+      if (method === 'GET' && pathname === '/api/nearby/categories') {
+        // Static templates only: no paid key, no location reaches the server.
+        return sendJson(res, 200, {
+          categories: help.NEARBY_CATEGORIES,
+          note_tanglish: 'Location unga phone-laye irukum, server-ku varadhu. Pogum munna call panni confirm pannunga. Aabathu-na 112.',
+          note_en: 'Your location stays on your phone and never reaches the server. Call to confirm before going. In danger call 112.',
         });
       }
 
@@ -304,13 +346,15 @@ async function createServer(options = {}) {
         requireUser(user);
         if (rateLimited(req, 'write', limits.write)) throw httpError(429, 'Konjam wait pannunga.');
         if (body.consent !== true) bad('Donor list-la varanum-na consent tick pannunga.');
+        const lastDonation = dateField(body, 'last_donation_date', 'Last donation');
+        if (lastDonation && lastDonation > todayIST()) bad('Last donation date future-la irukka mudiyaadhu.');
         const donor = await db.upsertDonor(user.id, {
           bloodGroup: bloodGroupField(body, 'blood_group', { required: true }),
           area: stringField(body, 'area', { required: true, max: 80, label: 'Area' }),
           city: stringField(body, 'city', { max: 80, label: 'City' }) || '',
           phone: phoneField(body, 'phone', { required: true }),
           phoneVisible: body.phone_visible === true,
-          lastDonationDate: dateField(body, 'last_donation_date', 'Last donation'),
+          lastDonationDate: lastDonation,
         });
         return sendJson(res, 200, { donor });
       }
@@ -325,7 +369,7 @@ async function createServer(options = {}) {
         const group = url.searchParams.get('group') || '';
         if (group && !help.isBloodGroup(group.toUpperCase())) bad('Blood group sari illa.');
         const status = url.searchParams.get('status') || 'open';
-        if (!['open', 'fulfilled', 'all'].includes(status)) bad('Status sari illa.');
+        if (!['open', 'fulfilled', 'expired', 'all'].includes(status)) bad('Status sari illa.');
         return sendJson(res, 200, { requests: await db.listBloodRequests({
           group: group ? group.toUpperCase() : '',
           area: (url.searchParams.get('area') || '').slice(0, 80), status,
@@ -338,16 +382,36 @@ async function createServer(options = {}) {
         if (!Number.isInteger(units) || units < 1 || units > 20) bad('Units 1-20 irukkanum.');
         const urgency = stringField(body, 'urgency', { max: 10, label: 'Urgency' }) || 'urgent';
         if (!['normal', 'urgent', 'critical'].includes(urgency)) bad('Urgency sari illa.');
+        // Default expiry is 7 days; a shorter/longer window may be asked for.
+        let expiryDays;
+        const rawExpiry = body.expiry_days !== undefined ? body.expiry_days : body.expires_in_days;
+        if (rawExpiry !== undefined && rawExpiry !== null && rawExpiry !== '') {
+          expiryDays = Number(rawExpiry);
+          if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 30) {
+            bad('Expiry 1-30 days irukkanum.');
+          }
+        }
         const request = await db.createBloodRequest(user.id, {
           bloodGroup: bloodGroupField(body, 'blood_group', { required: true }),
           units,
           hospital: stringField(body, 'hospital', { required: true, max: 120, label: 'Hospital' }),
           area: stringField(body, 'area', { required: true, max: 80, label: 'Area' }),
           contactPhone: phoneField(body, 'contact_phone', { required: true, label: 'Contact phone' }),
-          urgency,
+          urgency, expiryDays,
           note: stringField(body, 'note', { max: 300, label: 'Note' }) || '',
         });
         return sendJson(res, 201, { request });
+      }
+      const renewId = (seg[1] === 'blood-requests' && seg[2] && seg[3] === 'renew') ? seg[2]
+        : (seg[1] === 'blood' && seg[2] === 'requests' && seg[3] && seg[4] === 'renew') ? seg[3] : null;
+      if (renewId && method === 'POST') {
+        requireUser(user);
+        if (rateLimited(req, 'write', limits.write)) throw httpError(429, 'Konjam wait pannunga.');
+        const out = await db.renewBloodRequest(renewId, user.id, user.role === 'admin');
+        if (out === null) throw httpError(404, 'Request kedakala.');
+        if (out === 'forbidden') throw httpError(403, 'Indha request unga-dhu illa.');
+        if (out === 'not_open') throw httpError(400, 'Fulfilled request-a renew panna mudiyaadhu. Pudhu request podunga.');
+        return sendJson(res, 200, { request: out });
       }
       if (seg[1] === 'blood-requests' && seg[2] && seg[3] === 'fulfil' && method === 'PATCH') {
         requireUser(user);
@@ -416,6 +480,56 @@ async function createServer(options = {}) {
         return sendJson(res, 200, { ok: true });
       }
 
+
+      // ----- reports (guest allowed) -----
+      if (method === 'POST' && pathname === '/api/reports') {
+        if (rateLimited(req, 'report', limits.report)) {
+          throw httpError(429, 'Romba reports anuppitinga. 1 nimisham wait pannunga.');
+        }
+        if (typeof body.website === 'string' && body.website.trim() !== '') bad('Request sari illa.');
+        const rawType = enumKey(body.target_type);
+        const targetType = rawType === 'donor' ? 'donor'
+          : (['blood_request', 'request', 'bloodrequest'].includes(rawType) ? 'blood_request' : null);
+        if (!targetType) bad('Report target sari illa (donor / blood_request).');
+        const targetId = stringField(body, 'target_id', { required: true, max: 80, label: 'Target' });
+        const reason = enumKey(body.reason);
+        if (!REPORT_REASONS.has(reason)) bad('Report reason select pannunga.');
+        const details = stringField(
+          { details: body.details !== undefined ? body.details : (body.note !== undefined ? body.note : body.message) },
+          'details', { max: 500, label: 'Details' }) || '';
+        if (!(await db.reportTargetExists(targetType, targetId))) {
+          throw httpError(404, 'Report panna item kedakala. Page refresh pannunga.');
+        }
+        if (await db.findRecentDuplicateReport({ targetType, targetId, reason })) {
+          throw httpError(409, 'Indha report already admin kitta iruku. Check pannuvaanga, nandri.');
+        }
+        const report = await db.createReport({
+          targetType, targetId, reason, details,
+          reporterUserId: user ? user.id : null,
+        });
+        return sendJson(res, 201, { report, message: 'Report anuppiten. Admin check pannuvaanga. Nandri.' });
+      }
+
+      // ----- feedback (guest allowed) -----
+      if (method === 'POST' && pathname === '/api/feedback') {
+        if (rateLimited(req, 'feedback', limits.feedback)) {
+          throw httpError(429, 'Romba feedback anuppitinga. 1 nimisham wait pannunga.');
+        }
+        if (typeof body.website === 'string' && body.website.trim() !== '') bad('Request sari illa.');
+        const category = FEEDBACK_CATEGORIES[enumKey(body.category)];
+        if (!category) bad('Feedback category select pannunga (problem / idea / blood_report / other).');
+        const message = stringField(body, 'message', { required: true, min: 3, max: 1000, label: 'Message' });
+        const name = stringField(body, 'name', { max: 80, label: 'Peru' }) || '';
+        const contactRaw = body.contact !== undefined ? body.contact
+          : (body.email !== undefined ? body.email : body.phone);
+        const contact = stringField({ contact: contactRaw }, 'contact', { max: 120, label: 'Contact' }) || '';
+        if (await db.findRecentDuplicateFeedback({ category, message, contact })) {
+          throw httpError(409, 'Indha feedback already vandhuruku. Nandri.');
+        }
+        const feedback = await db.createFeedback({ category, name, contact, message });
+        return sendJson(res, 201, { feedback, message: 'Feedback vandhuruchu. Nandri.' });
+      }
+
       // ----- admin -----
       if (method === 'GET' && pathname === '/api/admin/stats') {
         requireAdmin(user);
@@ -429,6 +543,54 @@ async function createServer(options = {}) {
         requireAdmin(user);
         if (!(await db.deactivateDonor(seg[3]))) throw httpError(404, 'Donor kedakala.');
         return sendJson(res, 200, { ok: true });
+      }
+
+
+      if (seg[1] === 'admin' && seg[2] === 'donors' && seg[3] && seg[4] === 'verify' && method === 'PATCH') {
+        requireAdmin(user);
+        if (typeof body.verified !== 'boolean') bad('verified true / false anuppunga.');
+        const donor = await db.setDonorVerified(seg[3], body.verified);
+        if (!donor) throw httpError(404, 'Donor kedakala.');
+        return sendJson(res, 200, { ok: true, donor });
+      }
+      if (method === 'GET' && pathname === '/api/admin/blood-requests') {
+        requireAdmin(user);
+        const status = url.searchParams.get('status') || 'all';
+        if (!['open', 'fulfilled', 'expired', 'all'].includes(status)) bad('Status sari illa.');
+        return sendJson(res, 200, { requests: await db.listBloodRequests({ status }) });
+      }
+      if (method === 'GET' && pathname === '/api/admin/reports') {
+        requireAdmin(user);
+        const status = url.searchParams.get('status') || 'open';
+        if (!['open', 'resolved', 'dismissed', 'removed', 'all'].includes(status)) bad('Status sari illa.');
+        return sendJson(res, 200, { reports: await db.listReports({ status }) });
+      }
+      if (seg[1] === 'admin' && seg[2] === 'reports' && seg[3] && !seg[4] && method === 'PATCH') {
+        requireAdmin(user);
+        const action = enumKey(body.action);
+        if (!['resolve', 'dismiss', 'remove_target'].includes(action)) {
+          bad('Action sari illa (resolve / dismiss / remove_target).');
+        }
+        const out = await db.actOnReport(seg[3], action);
+        if (out === null) throw httpError(404, 'Report kedakala.');
+        if (out === 'already_handled') throw httpError(409, 'Indha report already handle panniyaachu.');
+        return sendJson(res, 200, { ok: true, report: out });
+      }
+      if (method === 'GET' && pathname === '/api/admin/feedback') {
+        requireAdmin(user);
+        const status = url.searchParams.get('status') || 'all';
+        if (!['new', 'read', 'resolved', 'dismissed', 'all'].includes(status)) bad('Status sari illa.');
+        return sendJson(res, 200, { feedback: await db.listFeedback({ status }) });
+      }
+      if (seg[1] === 'admin' && seg[2] === 'feedback' && seg[3] && !seg[4] && method === 'PATCH') {
+        requireAdmin(user);
+        const raw = enumKey(body.status !== undefined ? body.status : body.action);
+        const status = { new: 'new', reopen: 'new', read: 'read', seen: 'read',
+          resolved: 'resolved', resolve: 'resolved', dismissed: 'dismissed', dismiss: 'dismissed' }[raw];
+        if (!status) bad('Status sari illa (new / read / resolved / dismissed).');
+        const feedback = await db.updateFeedbackStatus(seg[3], status);
+        if (!feedback) throw httpError(404, 'Feedback kedakala.');
+        return sendJson(res, 200, { ok: true, feedback });
       }
 
       return sendJson(res, 404, { error: 'API route kedakala.' });

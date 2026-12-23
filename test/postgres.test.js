@@ -98,3 +98,160 @@ test('postgres restart keeps data (idempotent migration)', async () => {
   const stats = await req('GET', '/api/admin/stats', { cookie: login.cookie });
   assert.equal(stats.json.stats.users, 2);
 });
+
+// ---------- real-world upgrade on Postgres ----------
+test('postgres upgrade flow: verify, eligibility, expiry+renew, report, feedback, stats, nearby', async () => {
+  const loginA = await req('POST', '/api/auth/login', { body: { email: A.email, password: A.password } });
+  const loginB = await req('POST', '/api/auth/login', { body: { email: B.email, password: B.password } });
+  assert.equal(loginA.status, 200);
+  A.cookie = loginA.cookie; B.cookie = loginB.cookie;
+
+  let donors = (await req('GET', '/api/donors?group=AB%2B')).json.donors;
+  assert.equal(donors.length, 1);
+  assert.equal(donors[0].verified, false);
+  assert.equal(donors[0].daysSinceLastDonation, null, 'no last donation date recorded');
+  assert.equal(donors[0].eligible90, true);
+  assert.equal((await req('PATCH', `/api/admin/donors/${A.id}/verify`,
+    { cookie: B.cookie, body: { verified: true } })).status, 403);
+  const v = await req('PATCH', `/api/admin/donors/${A.id}/verify`,
+    { cookie: A.cookie, body: { verified: true } });
+  assert.equal(v.json.donor.verified, true);
+  donors = (await req('GET', '/api/donors?group=AB%2B')).json.donors;
+  assert.equal(donors[0].verified, true, 'verified badge in pg donor search');
+  assert.ok(!('phone' in donors[0]), 'phone still hidden without consent');
+
+  const before = Date.now();
+  const br = await req('POST', '/api/blood-requests', { cookie: B.cookie, body: {
+    blood_group: 'AB+', units: 1, hospital: 'PG Expiry Hospital', area: 'Tambaram',
+    contact_phone: '9876543222', urgency: 'critical',
+  } });
+  assert.equal(br.status, 201);
+  const ttlDays = (Date.parse(br.json.request.expiresAt) - before) / 86400e3;
+  assert.ok(ttlDays > 6.9 && ttlDays < 7.1, `pg default TTL ~7d, got ${ttlDays}`);
+  const renewed = await req('POST', `/api/blood/requests/${br.json.request.id}/renew`,
+    { cookie: B.cookie, body: {} });
+  assert.equal(renewed.status, 200);
+  assert.ok(Date.parse(renewed.json.request.expiresAt) > Date.parse(br.json.request.expiresAt));
+
+  // Guest report -> admin queue -> remove_target.
+  assert.equal((await req('POST', '/api/reports', { body: {
+    target_type: 'blood_request', target_id: br.json.request.id, reason: 'bogus',
+  } })).status, 400);
+  assert.equal((await req('POST', '/api/reports', { body: {
+    target_type: 'blood_request', target_id: br.json.request.id, reason: 'fake_request',
+    details: 'aadhaar 1234 5678 9012',
+  } })).status, 400, 'Aadhaar rejected on pg path too');
+  const report = await req('POST', '/api/reports', { body: {
+    target_type: 'blood_request', target_id: br.json.request.id, reason: 'fake_request',
+  } });
+  assert.equal(report.status, 201);
+  assert.equal(report.json.report.reporter_user_id, null);
+  assert.equal((await req('POST', '/api/reports', { body: {
+    target_type: 'blood_request', target_id: br.json.request.id, reason: 'fake_request',
+  } })).status, 409, 'duplicate guard on pg');
+  const queue = await req('GET', '/api/admin/reports', { cookie: A.cookie });
+  assert.equal(queue.json.reports.length, 1);
+  assert.equal(queue.json.reports[0].target.hospital, 'PG Expiry Hospital');
+  const acted = await req('PATCH', `/api/admin/reports/${report.json.report.id}`,
+    { cookie: A.cookie, body: { action: 'remove_target' } });
+  assert.equal(acted.json.report.status, 'removed');
+  assert.ok(!(await req('GET', '/api/blood-requests?status=all')).json.requests
+    .some((x) => x.id === br.json.request.id));
+
+  // Guest feedback -> admin.
+  const fb = await req('POST', '/api/feedback',
+    { body: { category: 'idea', message: 'pg feedback message' } });
+  assert.equal(fb.status, 201);
+  const fbList = await req('GET', '/api/admin/feedback', { cookie: A.cookie });
+  assert.equal(fbList.json.feedback.length, 1);
+  const fbPatch = await req('PATCH', `/api/admin/feedback/${fb.json.feedback.id}`,
+    { cookie: A.cookie, body: { status: 'resolved' } });
+  assert.equal(fbPatch.json.feedback.status, 'resolved');
+
+  const nearby = await req('GET', '/api/nearby/categories');
+  assert.deepEqual(nearby.json.categories.map((c) => c.id),
+    ['hospital', 'police', 'blood_bank', 'pharmacy']);
+  const stats = (await req('GET', '/api/admin/stats', { cookie: A.cookie })).json.stats;
+  assert.equal(stats.users, 2);
+  assert.equal(stats.donors, 1);
+  assert.equal(stats.verifiedDonors, 1);
+  assert.equal(stats.openReports, 0);
+  assert.equal(stats.feedbackCount, 1);
+  assert.equal(typeof stats.openRequests, 'number');
+});
+
+test('postgres restart keeps upgrade data (verified, feedback, reports)', async () => {
+  await stop(server);
+  ({ srv: server, url: base } = await startOnPool());
+  const login = await req('POST', '/api/auth/login', { body: { email: A.email, password: A.password } });
+  assert.equal(login.status, 200);
+  const donors = (await req('GET', '/api/donors?group=AB%2B')).json.donors;
+  assert.equal(donors[0].verified, true, 'verified persists across pg restart');
+  const fb = await req('GET', '/api/admin/feedback', { cookie: login.cookie });
+  assert.equal(fb.json.feedback.length, 1);
+  assert.equal(fb.json.feedback[0].status, 'resolved');
+  const removed = await req('GET', '/api/admin/reports?status=removed', { cookie: login.cookie });
+  assert.equal(removed.json.reports.length, 1);
+  const stats = (await req('GET', '/api/admin/stats', { cookie: login.cookie })).json.stats;
+  assert.equal(stats.verifiedDonors, 1);
+});
+
+test('postgres legacy schema migration: additive columns + expiry backfill', async () => {
+  const mem = newDb();
+  const pg = mem.adapters.createPg();
+  const legacyPool = new pg.Pool();
+  const oldCreated = new Date(Date.now() - 10 * 86400e3).toISOString();
+  const freshCreated = new Date().toISOString();
+  await legacyPool.query(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
+    blood_group TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`);
+  await legacyPool.query(`CREATE TABLE donors (user_id TEXT PRIMARY KEY REFERENCES users(id),
+    blood_group TEXT NOT NULL, area TEXT NOT NULL, city TEXT NOT NULL DEFAULT '',
+    phone TEXT NOT NULL, phone_visible INTEGER NOT NULL DEFAULT 0 CHECK (phone_visible IN (0,1)),
+    last_donation_date TEXT, is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+  await legacyPool.query(`CREATE TABLE blood_requests (id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id), blood_group TEXT NOT NULL,
+    units INTEGER NOT NULL DEFAULT 1, hospital TEXT NOT NULL, area TEXT NOT NULL,
+    contact_phone TEXT NOT NULL,
+    urgency TEXT NOT NULL DEFAULT 'urgent' CHECK (urgency IN ('normal','urgent','critical')),
+    note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open'
+    CHECK (status IN ('open','fulfilled')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+  await legacyPool.query('INSERT INTO users VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+    ['pg-legacy-admin', 'PG Legacy', 'pg-legacy@test.example', 'unused-hash',
+      'admin', 'O+', 'Tambaram', oldCreated]);
+  await legacyPool.query('INSERT INTO donors VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+    ['pg-legacy-admin', 'O+', 'Tambaram', 'Chennai', '9876543210', 0, null, 1, oldCreated, oldCreated]);
+  const ins = 'INSERT INTO blood_requests VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)';
+  await legacyPool.query(ins, ['pg-old-req', 'pg-legacy-admin', 'O+', 1, 'Old PG Hospital',
+    'Tambaram', '9876543210', 'urgent', '', 'open', oldCreated, oldCreated]);
+  await legacyPool.query(ins, ['pg-fresh-req', 'pg-legacy-admin', 'O+', 1, 'Fresh PG Hospital',
+    'Tambaram', '9876543210', 'urgent', '', 'open', freshCreated, freshCreated]);
+
+  const srv = await createServer({ dbPool: legacyPool });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const donors = (await req('GET', '/api/donors', {}, url)).json.donors;
+    assert.equal(donors.length, 1);
+    assert.equal(donors[0].verified, false, 'legacy pg donor defaults unverified');
+    const board = (await req('GET', '/api/blood-requests', {}, url)).json.requests;
+    assert.deepEqual(board.map((x) => x.id), ['pg-fresh-req'],
+      'expired legacy pg request excluded from board');
+    const expired = (await req('GET', '/api/blood-requests?status=expired', {}, url)).json.requests;
+    assert.deepEqual(expired.map((x) => x.id), ['pg-old-req']);
+    assert.equal(Date.parse(expired[0].expiresAt) - Date.parse(oldCreated), 7 * 86400e3);
+    const fb = await req('POST', '/api/feedback',
+      { body: { category: 'problem', message: 'legacy pg feedback' } }, url);
+    assert.equal(fb.status, 201, 'feedback table created on legacy pg db');
+    const report = await req('POST', '/api/reports', { body: {
+      target_type: 'donor', target_id: 'pg-legacy-admin', reason: 'spam',
+    } }, url);
+    assert.equal(report.status, 201, 'reports table created on legacy pg db');
+  } finally {
+    if (srv.closeAllConnections) srv.closeAllConnections();
+    await new Promise((r) => srv.close(r));
+    await srv.closeDb(); // ends legacyPool
+  }
+});

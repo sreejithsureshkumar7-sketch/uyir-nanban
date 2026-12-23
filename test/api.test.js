@@ -295,3 +295,379 @@ test('ADMIN_EMAIL promotes matching account', async () => {
     assert.equal(boss.json.user.role, 'admin');
   } finally { await stop(srv); }
 });
+
+// ---------- real-world upgrade: verified donors, expiry, reports, feedback ----------
+const daysAgoDate = (n) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10);
+let D = { cookie: null, id: null };
+
+test('nearby categories: static templates, guest, no location needed', async () => {
+  const r = await get('/api/nearby/categories');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.categories.map((c) => c.id),
+    ['hospital', 'police', 'blood_bank', 'pharmacy']);
+  for (const c of r.json.categories) {
+    assert.match(c.map_url_template, /\{lat\}/);
+    assert.match(c.map_url_template, /\{lng\}/);
+    assert.match(c.map_area_url_template, /\{area\}/);
+    assert.match(c.map_url_template, /^https:\/\/www\.google\.com\/maps\//);
+  }
+  assert.match(r.headers.get('content-security-policy'), /object-src 'none'/);
+  assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+});
+
+test('donor verified flag + eligibility hint + admin verify endpoint', async () => {
+  // A was deactivated by the admin test above; re-list with a recent donation.
+  const putA = await put('/api/donor', {
+    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
+    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
+  }, { cookie: A.cookie });
+  assert.equal(putA.status, 200);
+  assert.equal(putA.json.donor.verified, false, 'new/re-listed donor starts unverified');
+  await put('/api/donor', {
+    blood_group: 'B+', area: 'Chromepet', city: 'Chennai', phone: '9876543222',
+    consent: true, phone_visible: true, last_donation_date: daysAgoDate(100),
+  }, { cookie: B.cookie });
+  // Future donation date is rejected.
+  assert.equal((await put('/api/donor', {
+    blood_group: 'O+', area: 'Tambaram', phone: '9876543210', consent: true,
+    last_donation_date: daysAgoDate(-5),
+  }, { cookie: A.cookie })).status, 400);
+
+  let donors = (await get('/api/donors')).json.donors;
+  const aDonor = donors.find((d) => d.user_id === A.id);
+  const bDonor = donors.find((d) => d.user_id === B.id);
+  assert.equal(aDonor.verified, false);
+  assert.equal(aDonor.eligible90, false, 'donated 10 days ago');
+  assert.ok(aDonor.daysSinceLastDonation >= 9 && aDonor.daysSinceLastDonation <= 11);
+  assert.equal(bDonor.eligible90, true, 'donated 100 days ago');
+  assert.ok(bDonor.days_since_last_donation >= 99);
+
+  const rd = await post('/api/auth/register',
+    { name: 'User D', email: 'user-d@test.example', password: randPw() });
+  D = { cookie: rd.cookie, id: rd.json.user.id };
+  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: true })).status, 401);
+  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: true },
+    { cookie: B.cookie })).status, 403, 'non-admin cannot verify');
+  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: 'yes' },
+    { cookie: A.cookie })).status, 400, 'verified must be boolean');
+  assert.equal((await patch('/api/admin/donors/no-such-id/verify', { verified: true },
+    { cookie: A.cookie })).status, 404);
+  const v = await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
+  assert.equal(v.status, 200);
+  assert.equal(v.json.donor.verified, true);
+  donors = (await get('/api/donors')).json.donors;
+  assert.equal(donors.find((d) => d.user_id === A.id).verified, true, 'badge visible in search');
+  assert.equal(donors.find((d) => d.user_id === B.id).verified, false);
+  // Unverify then re-verify (leave verified for stats test).
+  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: false },
+    { cookie: A.cookie })).json.donor.verified, false);
+  await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
+  // Changing blood group drops the verified badge until re-verified.
+  const changed = await put('/api/donor', {
+    blood_group: 'A+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
+    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
+  }, { cookie: A.cookie });
+  assert.equal(changed.json.donor.verified, false, 'group change resets verification');
+  await put('/api/donor', {
+    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
+    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
+  }, { cookie: A.cookie });
+  await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
+});
+
+test('blood request expiry default 7 days + renew (owner/admin only)', async () => {
+  const before = Date.now();
+  const r = await post('/api/blood-requests', {
+    blood_group: 'O+', units: 1, hospital: 'Expiry Hospital', area: 'Tambaram',
+    contact_phone: '9876543222', urgency: 'urgent',
+  }, { cookie: B.cookie });
+  assert.equal(r.status, 201);
+  const reqRow = r.json.request;
+  assert.equal(reqRow.expired, false);
+  assert.equal(reqRow.expiresAt, reqRow.expires_at);
+  const ttlDays = (Date.parse(reqRow.expiresAt) - before) / 86400e3;
+  assert.ok(ttlDays > 6.9 && ttlDays < 7.1, `default TTL ~7d, got ${ttlDays}`);
+
+  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {})).status, 401);
+  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {},
+    { cookie: D.cookie })).status, 403, 'non-owner cannot renew');
+  assert.equal((await post('/api/blood/requests/nope/renew', {},
+    { cookie: B.cookie })).status, 404);
+  const renewed = await post(`/api/blood/requests/${reqRow.id}/renew`, {}, { cookie: B.cookie });
+  assert.equal(renewed.status, 200);
+  const gained = (Date.parse(renewed.json.request.expiresAt) - Date.parse(reqRow.expiresAt)) / 86400e3;
+  assert.ok(gained > 6.9 && gained < 7.1, `renew extends 7d, got ${gained}`);
+  // Admin can renew via the blood-requests spelling too.
+  const renewed2 = await post(`/api/blood-requests/${reqRow.id}/renew`, {}, { cookie: A.cookie });
+  assert.equal(renewed2.status, 200);
+  assert.ok(Date.parse(renewed2.json.request.expiresAt) > Date.parse(renewed.json.request.expiresAt));
+
+  // Optional expiry window is validated.
+  for (const badDays of [0, 31, 1.5]) {
+    assert.equal((await post('/api/blood-requests', {
+      blood_group: 'O+', units: 1, hospital: 'H', area: 'Tambaram',
+      contact_phone: '9876543222', expiry_days: badDays,
+    }, { cookie: B.cookie })).status, 400, `expiry_days=${badDays}`);
+  }
+  // Fulfilled requests cannot be renewed.
+  await patch(`/api/blood-requests/${reqRow.id}/fulfil`, {}, { cookie: B.cookie });
+  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {},
+    { cookie: B.cookie })).status, 400);
+});
+
+test('reports: guest -> admin queue -> resolve/dismiss/remove_target', async () => {
+  const target = await post('/api/blood-requests', {
+    blood_group: 'A+', units: 1, hospital: 'Report Hospital', area: 'Tambaram',
+    contact_phone: '9876543999', urgency: 'normal',
+  }, { cookie: B.cookie });
+  const targetId = target.json.request.id;
+
+  assert.equal((await post('/api/reports',
+    { target_type: 'user', target_id: targetId, reason: 'fake_request' })).status, 400);
+  assert.equal((await post('/api/reports',
+    { target_type: 'blood_request', target_id: targetId, reason: 'whatever' })).status, 400);
+  assert.equal((await post('/api/reports',
+    { target_type: 'blood_request', target_id: 'missing-id', reason: 'fake_request' })).status, 404);
+  assert.equal((await post('/api/reports', {
+    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
+    details: 'aadhaar 1234 5678 9012',
+  })).status, 400, 'Aadhaar rejected in report details');
+  assert.equal((await post('/api/reports', {
+    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
+    details: 'pan ABCDE1234F',
+  })).status, 400, 'PAN rejected in report details');
+  const evil = await fetch(`${base}/api/reports`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+    body: JSON.stringify({ target_type: 'blood_request', target_id: targetId, reason: 'spam' }),
+  });
+  assert.equal(evil.status, 403, 'CSRF origin guard on guest report');
+
+  const guest = await post('/api/reports', {
+    target_type: 'blood_request', target_id: targetId, reason: 'Fake request',
+    details: 'Phone off iruku',
+  });
+  assert.equal(guest.status, 201);
+  assert.equal(guest.json.report.status, 'open');
+  assert.equal(guest.json.report.reporter_user_id, null, 'guest reporter is null');
+  assert.equal(guest.json.report.reason, 'fake_request', 'reason normalised');
+  // Duplicate guard: same target + reason while open.
+  assert.equal((await post('/api/reports', {
+    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
+  })).status, 409);
+  const money = await post('/api/reports', {
+    target_type: 'blood-request', target_id: targetId, reason: 'money_asked',
+  }, { cookie: D.cookie });
+  assert.equal(money.status, 201);
+  assert.equal(money.json.report.reporter_user_id, D.id);
+
+  assert.equal((await get('/api/admin/reports')).status, 401);
+  assert.equal((await get('/api/admin/reports', { cookie: B.cookie })).status, 403);
+  const queue = await get('/api/admin/reports', { cookie: A.cookie });
+  assert.equal(queue.status, 200);
+  const queued = queue.json.reports.filter((x) => x.target_id === targetId);
+  assert.equal(queued.length, 2);
+  assert.equal(queued[0].target.hospital, 'Report Hospital');
+  assert.ok(!queue.text.includes('9876543999'), 'admin queue hides contact phone');
+
+  assert.equal((await patch(`/api/admin/reports/${money.json.report.id}`,
+    { action: 'delete' }, { cookie: A.cookie })).status, 400);
+  assert.equal((await patch('/api/admin/reports/nope',
+    { action: 'resolve' }, { cookie: A.cookie })).status, 404);
+  const resolved = await patch(`/api/admin/reports/${money.json.report.id}`,
+    { action: 'resolve' }, { cookie: A.cookie });
+  assert.equal(resolved.json.report.status, 'resolved');
+  assert.equal((await patch(`/api/admin/reports/${money.json.report.id}`,
+    { action: 'dismiss' }, { cookie: A.cookie })).status, 409, 'already handled');
+  const dismissed = await patch(`/api/admin/reports/${guest.json.report.id}`,
+    { action: 'dismiss' }, { cookie: A.cookie });
+  assert.equal(dismissed.json.report.status, 'dismissed');
+
+  // remove_target on a donor deactivates them.
+  const donorReport = await post('/api/reports',
+    { target_type: 'donor', target_id: B.id, reason: 'spam' });
+  assert.equal(donorReport.status, 201);
+  const removed = await patch(`/api/admin/reports/${donorReport.json.report.id}`,
+    { action: 'remove_target' }, { cookie: A.cookie });
+  assert.equal(removed.json.report.status, 'removed');
+  assert.ok(!(await get('/api/donors')).json.donors.some((d) => d.user_id === B.id),
+    'reported donor removed from search');
+
+  // remove_target on a blood request deletes it from the board.
+  const reqReport = await post('/api/reports',
+    { target_type: 'blood_request', target_id: targetId, reason: 'wrong_number' });
+  await patch(`/api/admin/reports/${reqReport.json.report.id}`,
+    { action: 'remove_target' }, { cookie: A.cookie });
+  assert.ok(!(await get('/api/blood-requests?status=all')).json.requests
+    .some((x) => x.id === targetId), 'reported request removed');
+  const allReports = await get('/api/admin/reports?status=all', { cookie: A.cookie });
+  assert.ok(allReports.json.reports.length >= 4);
+  assert.equal((await get('/api/admin/reports?status=bogus', { cookie: A.cookie })).status, 400);
+});
+
+test('feedback: guest submit -> admin list + status patch', async () => {
+  assert.equal((await post('/api/feedback',
+    { category: 'nope', message: 'hello there' })).status, 400);
+  assert.equal((await post('/api/feedback',
+    { category: 'problem', message: 'hi' })).status, 400);
+  assert.equal((await post('/api/feedback', {
+    category: 'problem', message: 'my aadhaar 123456789012 please check',
+  })).status, 400, 'bare 12-digit Aadhaar rejected');
+  const fb = await post('/api/feedback', {
+    category: 'Problem', name: 'Guest <b>Test</b>', contact: 'guest@test.example',
+    message: 'Blood page slow-a open aagudhu',
+  });
+  assert.equal(fb.status, 201);
+  assert.equal(fb.json.feedback.status, 'new');
+  assert.equal(fb.json.feedback.category, 'problem');
+  assert.equal((await post('/api/feedback', {
+    category: 'problem', contact: 'guest@test.example',
+    message: 'Blood page slow-a open aagudhu',
+  })).status, 409, 'duplicate feedback guard');
+  const idea = await post('/api/feedback',
+    { category: 'idea', message: 'Tamil voice help add pannunga' });
+  assert.equal(idea.status, 201);
+  // A UUID in free text must not false-positive as a PAN.
+  assert.equal((await post('/api/feedback', {
+    category: 'other',
+    message: 'request id 123e4567-e89b-12d3-a456-42abcde1234f check pannunga',
+  })).status, 201);
+
+  assert.equal((await get('/api/admin/feedback')).status, 401);
+  assert.equal((await get('/api/admin/feedback', { cookie: B.cookie })).status, 403);
+  const list = await get('/api/admin/feedback', { cookie: A.cookie });
+  assert.ok(list.json.feedback.some((f) => f.id === fb.json.feedback.id));
+  const patched = await patch(`/api/admin/feedback/${fb.json.feedback.id}`,
+    { status: 'read' }, { cookie: A.cookie });
+  assert.equal(patched.json.feedback.status, 'read');
+  assert.equal((await patch(`/api/admin/feedback/${fb.json.feedback.id}`,
+    { status: 'bogus' }, { cookie: A.cookie })).status, 400);
+  assert.equal((await patch('/api/admin/feedback/nope',
+    { status: 'read' }, { cookie: A.cookie })).status, 404);
+  const readOnly = await get('/api/admin/feedback?status=read', { cookie: A.cookie });
+  assert.ok(readOnly.json.feedback.every((f) => f.status === 'read'));
+});
+
+test('admin stats extended fields', async () => {
+  const stats = (await get('/api/admin/stats', { cookie: A.cookie })).json.stats;
+  for (const k of ['users', 'donors', 'verifiedDonors', 'openRequests', 'openReports',
+    'feedback', 'feedbackCount', 'donors_active', 'blood_requests_open']) {
+    assert.equal(typeof stats[k], 'number', k);
+  }
+  assert.ok(stats.verifiedDonors >= 1);
+  assert.ok(stats.feedbackCount >= 2);
+  assert.equal(stats.feedback, stats.feedbackCount);
+});
+
+test('rate limits on reports + feedback (separate server, low limits)', async () => {
+  const { srv, url } = await start({ rateLimits: { auth: 100, write: 100, report: 2, feedback: 2 } });
+  try {
+    const pw = randPw();
+    const reg = await req('POST', '/api/auth/register',
+      { body: { name: 'RL Admin', email: 'rl@test.example', password: pw } }, url);
+    const br = await req('POST', '/api/blood-requests', {
+      cookie: reg.cookie,
+      body: { blood_group: 'O+', units: 1, hospital: 'H', area: 'Tambaram', contact_phone: '9876543210' },
+    }, url);
+    const tid = br.json.request.id;
+    for (const reason of ['fake_request', 'spam']) {
+      assert.equal((await req('POST', '/api/reports',
+        { body: { target_type: 'blood_request', target_id: tid, reason } }, url)).status, 201);
+    }
+    assert.equal((await req('POST', '/api/reports',
+      { body: { target_type: 'blood_request', target_id: tid, reason: 'wrong_number' } }, url)).status,
+      429, 'report rate limit');
+    for (const message of ['first feedback message', 'second feedback message']) {
+      assert.equal((await req('POST', '/api/feedback',
+        { body: { category: 'idea', message } }, url)).status, 201);
+    }
+    assert.equal((await req('POST', '/api/feedback',
+      { body: { category: 'idea', message: 'third feedback message' } }, url)).status,
+      429, 'feedback rate limit');
+  } finally { await stop(srv); }
+});
+
+test('legacy sqlite migration: additive columns, expiry backfill, restart persistence', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { DatabaseSync } = require('node:sqlite');
+  const auth = require('../lib/auth');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uyir-legacy-'));
+  const file = path.join(dir, 'app.db');
+  const pw = randPw();
+  const oldCreated = new Date(Date.now() - 10 * 86400e3).toISOString();
+  const freshCreated = new Date().toISOString();
+  const raw = new DatabaseSync(file);
+  raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
+    blood_group TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+    CREATE TABLE donors (user_id TEXT PRIMARY KEY REFERENCES users(id), blood_group TEXT NOT NULL,
+    area TEXT NOT NULL, city TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL,
+    phone_visible INTEGER NOT NULL DEFAULT 0 CHECK (phone_visible IN (0,1)),
+    last_donation_date TEXT, is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE blood_requests (id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id),
+    blood_group TEXT NOT NULL, units INTEGER NOT NULL DEFAULT 1, hospital TEXT NOT NULL,
+    area TEXT NOT NULL, contact_phone TEXT NOT NULL,
+    urgency TEXT NOT NULL DEFAULT 'urgent' CHECK (urgency IN ('normal','urgent','critical')),
+    note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open'
+    CHECK (status IN ('open','fulfilled')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL);`);
+  raw.prepare('INSERT INTO users VALUES (?,?,?,?,?,?,?,?)')
+    .run('legacy-admin', 'Legacy Admin', 'legacy@test.example', auth.hashPassword(pw),
+      'admin', 'O+', 'Tambaram', oldCreated);
+  raw.prepare('INSERT INTO donors VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run('legacy-admin', 'O+', 'Tambaram', 'Chennai', '9876543210', 0,
+      daysAgoDate(100), 1, oldCreated, oldCreated);
+  const insReq = raw.prepare('INSERT INTO blood_requests VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  insReq.run('legacy-old-req', 'legacy-admin', 'O+', 1, 'Old Hospital', 'Tambaram',
+    '9876543210', 'urgent', '', 'open', oldCreated, oldCreated);
+  insReq.run('legacy-fresh-req', 'legacy-admin', 'O+', 1, 'Fresh Hospital', 'Tambaram',
+    '9876543210', 'urgent', '', 'open', freshCreated, freshCreated);
+  raw.close();
+
+  let srv; let url;
+  try {
+    ({ srv, url } = await start({ dbPath: file }));
+    const donors = (await req('GET', '/api/donors', {}, url)).json.donors;
+    assert.equal(donors.length, 1);
+    assert.equal(donors[0].verified, false, 'legacy donor defaults unverified');
+    assert.equal(donors[0].eligible90, true);
+    const board = (await req('GET', '/api/blood-requests', {}, url)).json.requests;
+    assert.deepEqual(board.map((x) => x.id), ['legacy-fresh-req'],
+      'expired legacy request excluded from public board');
+    const expired = (await req('GET', '/api/blood-requests?status=expired', {}, url)).json.requests;
+    assert.deepEqual(expired.map((x) => x.id), ['legacy-old-req']);
+    assert.equal(expired[0].expired, true);
+    assert.equal(Date.parse(expired[0].expiresAt) - Date.parse(oldCreated), 7 * 86400e3,
+      'legacy expiry backfilled as created_at + 7d');
+    // Renew revives the expired legacy request.
+    const login = await req('POST', '/api/auth/login',
+      { body: { email: 'legacy@test.example', password: pw } }, url);
+    assert.equal(login.status, 200);
+    const renewed = await req('POST', '/api/blood/requests/legacy-old-req/renew',
+      { cookie: login.cookie, body: {} }, url);
+    assert.equal(renewed.status, 200);
+    assert.equal(renewed.json.request.expired, false);
+    assert.equal((await req('GET', '/api/blood-requests', {}, url)).json.requests.length, 2);
+    // New tables work on the migrated file; verify persists across restart.
+    await req('PATCH', '/api/admin/donors/legacy-admin/verify',
+      { cookie: login.cookie, body: { verified: true } }, url);
+    await req('POST', '/api/feedback',
+      { body: { category: 'idea', message: 'legacy feedback message' } }, url);
+    await stop(srv);
+    ({ srv, url } = await start({ dbPath: file }));
+    const donors2 = (await req('GET', '/api/donors', {}, url)).json.donors;
+    assert.equal(donors2[0].verified, true, 'verified survives restart');
+    const login2 = await req('POST', '/api/auth/login',
+      { body: { email: 'legacy@test.example', password: pw } }, url);
+    const fb = await req('GET', '/api/admin/feedback', { cookie: login2.cookie }, url);
+    assert.equal(fb.json.feedback.length, 1, 'feedback survives restart');
+    const stats = await req('GET', '/api/admin/stats', { cookie: login2.cookie }, url);
+    assert.equal(stats.json.stats.openRequests, 2);
+    assert.equal(stats.json.stats.verifiedDonors, 1);
+  } finally {
+    if (srv) await stop(srv);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
