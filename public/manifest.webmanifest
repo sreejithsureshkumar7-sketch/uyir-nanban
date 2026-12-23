@@ -1,8 +1,8 @@
 {
   "name": "Uyir Nanban by CodeQor",
   "short_name": "Uyir Nanban",
-  "description": "Emergency call 112, accident first help, women safe trip, nearby help, blood help, student manasu support. Emergency help-ku login thevai illa.",
-  "lang": "ta",
+  "description": "Emergency call 112, accident first help, women safe trip, nearby help, blood help, student mind support. No login for emergency help. அவசர உதவிக்கு உள்நுழைவு தேவையில்லை.",
+  "lang": "en",
   "start_url": "/#/home",
   "scope": "/",
   "display": "standalone",

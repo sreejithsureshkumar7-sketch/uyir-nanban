@@ -21,12 +21,12 @@ async function stop(srv) {
   await new Promise((r) => srv.close(r));
   await srv.closeDb();
 }
-async function req(method, p, { cookie, body, rawBody } = {}, origin = base) {
+async function req(method, p, { cookie, body, rawBody, headers: extraHeaders } = {}, origin = base) {
   const res = await fetch(origin + p, {
     method,
     headers: {
       ...(body !== undefined || rawBody !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(cookie ? { Cookie: cookie } : {}), ...(extraHeaders || {}),
     },
     body: rawBody !== undefined ? rawBody : (body === undefined ? undefined : JSON.stringify(body)),
   });
@@ -72,7 +72,8 @@ test('guest emergency data: numbers, situations, accident guide', async () => {
   const low = r.json.situations.find((s) => s.id === 'feeling_low');
   assert.equal(low.number, '14416');
   assert.ok(r.json.accident.steps.length >= 6);
-  assert.match(r.json.accident.rights_tanglish.join(' '), /134A/);
+  assert.match(r.json.accident.rights_ta.join(' '), /134A/);
+  assert.match(r.json.accident.rights_en.join(' '), /134A/);
 });
 
 test('compatible blood groups logic (full matrix spot checks)', () => {
@@ -669,5 +670,96 @@ test('legacy sqlite migration: additive columns, expiry backfill, restart persis
   } finally {
     if (srv) await stop(srv);
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+// ---------- language: English | Tamil (தமிழ்) only ----------
+const TAMIL_RE = /[\u0B80-\u0BFF]/;
+const TANGLISH_WORDS = /\b(pannunga|pannu|sollunga|iruku|irukinga|venum|dhaan|maari|epdi|ippo|apram|konjam|udane|seivom|paarunga|aabathu|thevai|kedakala|tanglish)\b/i;
+function assertNoTanglishKeys(value, path = '$') {
+  if (Array.isArray(value)) return value.forEach((v, i) => assertNoTanglishKeys(v, `${path}[${i}]`));
+  if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      assert.ok(!/tanglish/i.test(k), `tanglish field at ${path}.${k}`);
+      assertNoTanglishKeys(v, `${path}.${k}`);
+    }
+  }
+}
+
+test('i18n: emergency + nearby API return English/Tamil only, no tanglish fields', async () => {
+  const r = await get('/api/emergency');
+  assert.equal(r.status, 200);
+  assertNoTanglishKeys(r.json);
+  assert.ok(!TANGLISH_WORDS.test(JSON.stringify(r.json)), 'no Tanglish text in emergency API');
+  for (const n of r.json.numbers) {
+    assert.match(n.label_ta, TAMIL_RE, n.number);
+    assert.ok(n.label_en.length > 3, n.number);
+  }
+  for (const s of r.json.situations) {
+    assert.match(s.title_ta, TAMIL_RE, s.id);
+    assert.match(s.say_ta, TAMIL_RE, s.id);
+    assert.ok(s.steps_ta.every((x) => TAMIL_RE.test(x)), s.id);
+    assert.ok(s.title_en && s.say_en && s.steps_en.length, s.id);
+  }
+  assert.match(r.json.accident.disclaimer_ta, TAMIL_RE);
+  assert.ok(r.json.dailyTasks.every((t) => TAMIL_RE.test(t.ta) && t.en));
+  assert.ok(r.json.examTips.every((t) => TAMIL_RE.test(t.ta) && t.en));
+  const near = await get('/api/nearby/categories');
+  assertNoTanglishKeys(near.json);
+  assert.ok(!TANGLISH_WORDS.test(JSON.stringify(near.json)), 'no Tanglish text in nearby API');
+  assert.match(near.json.note_ta, TAMIL_RE);
+  assert.ok(near.json.note_en.includes('112'));
+  for (const c of near.json.categories) {
+    assert.match(c.label_ta, TAMIL_RE, c.id);
+    assert.ok(c.label_en, c.id);
+  }
+});
+
+test('i18n: API errors in selected language (?lang, X-Language), English default', async () => {
+  const en = await get('/api/donors?group=X%2B');
+  assert.equal(en.status, 400);
+  assert.match(en.json.error, /Blood group is not valid/);
+  const ta = await get('/api/donors?group=X%2B&lang=ta');
+  assert.match(ta.json.error, TAMIL_RE);
+  assert.ok(!TANGLISH_WORDS.test(ta.json.error));
+  const hdr = await req('GET', '/api/donors?group=X%2B',
+    { headers: { 'X-Language': 'ta' } });
+  assert.match(hdr.json.error, TAMIL_RE);
+  const guestTa = await get('/api/contacts?lang=ta');
+  assert.equal(guestTa.status, 401);
+  assert.match(guestTa.json.error, TAMIL_RE);
+});
+
+test('i18n: low-mood support message has message_ta/message_en only', async () => {
+  const low = await post('/api/mood', { mood_score: 1, note: 'i18n check' }, { cookie: A.cookie });
+  assert.equal(low.status, 201);
+  assertNoTanglishKeys(low.json);
+  assert.match(low.json.support.message_ta, TAMIL_RE);
+  assert.match(low.json.support.message_en, /14416/);
+});
+
+test('i18n: homepage, manifest and app.js show English/Tamil only', async () => {
+  const home = await get('/');
+  assert.ok(!TANGLISH_WORDS.test(home.text), 'no Tanglish in static homepage');
+  assert.match(home.text, /தமிழ்/);
+  assert.match(home.text, /Student Mind/);
+  assert.ok(!/Manasu/.test(home.text), 'no Manasu display name on homepage');
+  const manifest = await get('/manifest.webmanifest');
+  assert.ok(!TANGLISH_WORDS.test(manifest.text), 'no Tanglish in manifest');
+  assert.match(manifest.text, /student mind/i);
+  const app = await get('/app.js');
+  assert.equal(app.status, 200);
+  assert.ok(!TANGLISH_WORDS.test(app.text.replace(/saved === 'tanglish'/, '')),
+    'no Tanglish words in app.js (legacy stored-value migration excepted)');
+  // Switcher offers only English | தமிழ் and persists the choice.
+  assert.match(app.text, /data-set-lang="en"/);
+  assert.match(app.text, /data-set-lang="ta"/);
+  assert.match(app.text, /English \| தமிழ்/);
+  assert.match(app.text, /uyir_lang/);
+  // Tamil emergency / SOS / blood / mood strings present.
+  for (const t of ['ஆபத்தில் இருந்தால்', 'எனக்கு உதவி தேவை', 'இரத்தம் தேவை',
+    'மாணவர் மனம்', 'இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?', 'Student Mind']) {
+    assert.ok(app.text.includes(t), t);
   }
 });

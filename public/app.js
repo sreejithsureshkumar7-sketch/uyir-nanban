@@ -75,91 +75,91 @@ const moodFace = (i) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------------- embedded emergency data (offline-safe) ---------------- */
 const EMBEDDED = {
   numbers: [
-    { number: '112', tanglish: 'Police / Fire / Ambulance — ellame orey number', en: 'Police / Fire / Ambulance — one number for all' },
-    { number: '108', tanglish: 'Ambulance (accident / uyir aabathu)', en: 'Ambulance (accident / life threat)' },
-    { number: '181', tanglish: 'Women Helpline — pengaluku aabathu / thunpuruthal', en: 'Women Helpline — danger or harassment' },
-    { number: '1098', tanglish: 'Child Helpline — kuzhandhaiku aabathu', en: 'Child Helpline — child in danger' },
-    { number: '1930', tanglish: 'Cyber fraud — online-la panam poachuna udane', en: 'Cyber fraud — money lost online, call at once' },
-    { number: '14416', tanglish: 'Tele-MANAS — manasu kashtam, stress, thanimai', en: 'Tele-MANAS — mental distress, stress, loneliness' },
+    { number: '112', ta: 'காவல் / தீயணைப்பு / ஆம்புலன்ஸ் — அனைத்திற்கும் ஒரே எண்', en: 'Police / Fire / Ambulance — one number for all' },
+    { number: '108', ta: 'ஆம்புலன்ஸ் (விபத்து / உயிர் ஆபத்து)', en: 'Ambulance (accident / life threat)' },
+    { number: '181', ta: 'பெண்கள் உதவி எண் — ஆபத்து அல்லது துன்புறுத்தல்', en: 'Women Helpline — danger or harassment' },
+    { number: '1098', ta: 'குழந்தைகள் உதவி எண் — குழந்தை ஆபத்தில்', en: 'Child Helpline — child in danger' },
+    { number: '1930', ta: 'இணைய மோசடி — ஆன்லைனில் பணம் போனால் உடனே', en: 'Cyber fraud — money lost online, call at once' },
+    { number: '14416', ta: 'Tele-MANAS — மனக் கஷ்டம், மன அழுத்தம், தனிமை', en: 'Tele-MANAS — mental distress, stress, loneliness' },
   ],
   situations: [
-    { id: 'accident', icon: 'carCrash', short_t: 'Road accident', short_e: 'Road accident',
-      title_t: 'Road accident / yaaravadhu adi pattutaanga', title_e: 'Road accident / someone is injured',
+    { id: 'accident', icon: 'carCrash', short_ta: 'சாலை விபத்து', short_en: 'Road accident',
+      title_ta: 'சாலை விபத்து / யாராவது காயமடைந்துள்ளார்', title_en: 'Road accident / someone is injured',
       number: '112', also: '108',
-      say_t: '"Sir/Madam, road accident aayiduchu. Naan [place / landmark] kitta iruken. [Evlo per] adi pattirukaanga. Ambulance udane anuppunga."',
-      say_e: '"There has been a road accident. I am near [place / landmark]. [Number] people are injured. Please send an ambulance at once."',
-      steps_t: ['Mudhal-la 112 call pannunga. Place / landmark clear-a sollunga.', 'Road safe-a nu paarunga — vehicle varudha nu check panni, hazard light / warning vaikka sollunga.', 'Ratham adhigam varudhu-na clean thuni vachu azhuthi pidikkavum (pressure).', 'Kazhuthu / mudhugu adi sandhegam-na aala nagathadhinga (aabathu idathula irundha mattum nagathunga).', 'Moochu varala-na CPR start pannunga (Accident page-la timer iruku).', 'Ambulance varum varai pakkathula irunga.'],
-      steps_e: ['Call 112 first. Say the place / landmark clearly.', 'Check road safety — watch for vehicles, use hazard lights / warning.', 'Heavy bleeding: press firmly with a clean cloth.', 'Suspected neck/back injury: do not move the person unless in danger.', 'No breathing: start CPR (timer on the Accident page).', 'Stay nearby until the ambulance arrives.'] },
-    { id: 'women_danger', icon: 'shield', short_t: 'Women danger', short_e: 'Women in danger',
-      title_t: 'Pengaluku aabathu / yaaravadhu follow pandraanga', title_e: 'Woman in danger / being followed',
+      say_ta: '"சாலை விபத்து நடந்துவிட்டது. நான் [இடம் / அடையாளம்] அருகில் இருக்கிறேன். [எத்தனை பேர்] காயமடைந்துள்ளனர். உடனே ஆம்புலன்ஸ் அனுப்பவும்."',
+      say_en: '"There has been a road accident. I am near [place / landmark]. [Number] people are injured. Please send an ambulance at once."',
+      steps_ta: ['முதலில் 112-ஐ அழைக்கவும். இடம் / அடையாளத்தைத் தெளிவாகச் சொல்லவும்.', 'சாலைப் பாதுகாப்பைச் சரிபார்க்கவும் — வாகனங்களைக் கவனிக்கவும், எச்சரிக்கை விளக்கு / எச்சரிக்கையைப் பயன்படுத்தவும்.', 'அதிக இரத்தம் வந்தால் சுத்தமான துணியால் உறுதியாக அழுத்தவும்.', 'கழுத்து/முதுகுக் காயம் எனச் சந்தேகம் இருந்தால் அந்த நபரை நகர்த்தாதீர்கள், ஆபத்தில் இருந்தால் தவிர.', 'மூச்சு வரவில்லை என்றால் CPR தொடங்கவும் (விபத்துப் பக்கத்தில் நேரக்கருவி உள்ளது).', 'ஆம்புலன்ஸ் வரும் வரை அருகில் இருக்கவும்.'],
+      steps_en: ['Call 112 first. Say the place / landmark clearly.', 'Check road safety — watch for vehicles, use hazard lights / warning.', 'Heavy bleeding: press firmly with a clean cloth.', 'Suspected neck/back injury: do not move the person unless in danger.', 'No breathing: start CPR (timer on the Accident page).', 'Stay nearby until the ambulance arrives.'] },
+    { id: 'women_danger', icon: 'shield', short_ta: 'பெண்கள் ஆபத்தில்', short_en: 'Women in danger',
+      title_ta: 'பெண் ஆபத்தில் / பின்தொடரப்படுகிறார்', title_en: 'Woman in danger / being followed',
       number: '112', also: '181',
-      say_t: '"Sir/Madam, enakku aabathu. Naan [place] kitta iruken. Oru aalu enna follow pandraan / thunpuruthuraan. Police udane anuppunga."',
-      say_e: '"I am in danger. I am near [place]. A man is following / harassing me. Please send police at once."',
-      steps_t: ['Aabathu ippo irundha 112 call pannunga. Pesamudiyala-na call open-la veinga.', 'Makkal irukura idam / kadai / bus stop pakkam ponga.', 'Trusted person-ku location + vehicle number WhatsApp pannunga (Women Safe page).', 'Apram 181 Women Helpline-la complaint / help kelunga.'],
-      steps_e: ['If danger is now, call 112. If you cannot speak, keep the call open.', 'Move towards people / a shop / bus stop.', 'WhatsApp your location + vehicle number to a trusted person (Women Safe page).', 'Then call 181 Women Helpline for complaint / support.'] },
-    { id: 'fire', icon: 'flame', short_t: 'Fire / gas leak', short_e: 'Fire / gas leak',
-      title_t: 'Fire / gas leak', title_e: 'Fire / gas leak', number: '112', also: null,
-      say_t: '"Sir/Madam, [place]-la fire / gas leak. Makkal ulla irukaanga / veliya vandhutaanga. Fire service udane anuppunga."',
-      say_e: '"There is a fire / gas leak at [place]. People are inside / have come out. Please send the fire service at once."',
-      steps_t: ['Ellarum veliya ponga. Lift use pannadhinga.', 'Gas smell vandha switch on/off pannadhinga, veliya poi 112 call pannunga.', 'Porul edukka thirumba ulla pogadhinga.'],
-      steps_e: ['Everyone get out. Do not use the lift.', 'Gas smell: do not touch switches; go outside and call 112.', 'Do not go back inside for belongings.'] },
-    { id: 'child', icon: 'child', short_t: 'Child in danger', short_e: 'Child in danger',
-      title_t: 'Kuzhandhaiku aabathu / kaanom', title_e: 'Child in danger / missing',
+      say_ta: '"நான் ஆபத்தில் இருக்கிறேன். நான் [இடம்] அருகில் இருக்கிறேன். ஒரு நபர் என்னைப் பின்தொடர்கிறார் / துன்புறுத்துகிறார். உடனே காவலர்களை அனுப்பவும்."',
+      say_en: '"I am in danger. I am near [place]. A man is following / harassing me. Please send police at once."',
+      steps_ta: ['ஆபத்து இப்போது இருந்தால் 112-ஐ அழைக்கவும். பேச முடியாவிட்டால் அழைப்பைத் திறந்தே வைக்கவும்.', 'மக்கள் / கடை / பேருந்து நிறுத்தம் நோக்கி நகரவும்.', 'உங்கள் இருப்பிடம் + வாகன எண்ணை நம்பிக்கையான நபருக்கு WhatsApp செய்யவும் (பெண்கள் பாதுகாப்புப் பக்கம்).', 'பிறகு புகார் / ஆதரவிற்கு 181 பெண்கள் உதவி எண்ணை அழைக்கவும்.'],
+      steps_en: ['If danger is now, call 112. If you cannot speak, keep the call open.', 'Move towards people / a shop / bus stop.', 'WhatsApp your location + vehicle number to a trusted person (Women Safe page).', 'Then call 181 Women Helpline for complaint / support.'] },
+    { id: 'fire', icon: 'flame', short_ta: 'தீ / எரிவாயுக் கசிவு', short_en: 'Fire / gas leak',
+      title_ta: 'தீ / எரிவாயுக் கசிவு', title_en: 'Fire / gas leak', number: '112', also: null,
+      say_ta: '"[இடம்]-இல் தீ / எரிவாயுக் கசிவு உள்ளது. மக்கள் உள்ளே இருக்கிறார்கள் / வெளியே வந்துவிட்டார்கள். உடனே தீயணைப்புப் படையை அனுப்பவும்."',
+      say_en: '"There is a fire / gas leak at [place]. People are inside / have come out. Please send the fire service at once."',
+      steps_ta: ['எல்லோரும் வெளியே செல்லவும். மின்தூக்கியைப் பயன்படுத்தாதீர்கள்.', 'எரிவாயு வாசனை வந்தால் சுவிட்சுகளைத் தொடாதீர்கள்; வெளியே சென்று 112-ஐ அழைக்கவும்.', 'பொருட்களுக்காக மீண்டும் உள்ளே செல்லாதீர்கள்.'],
+      steps_en: ['Everyone get out. Do not use the lift.', 'Gas smell: do not touch switches; go outside and call 112.', 'Do not go back inside for belongings.'] },
+    { id: 'child', icon: 'child', short_ta: 'குழந்தை ஆபத்தில்', short_en: 'Child in danger',
+      title_ta: 'குழந்தை ஆபத்தில் / காணவில்லை', title_en: 'Child in danger / missing',
       number: '1098', also: '112',
-      say_t: '"Sir/Madam, oru kuzhandhaiku aabathu / kuzhandhai kaanom. Naan [place] kitta iruken. Kuzhandhai vayasu [x], [dress colour] potiruku."',
-      say_e: '"A child is in danger / missing. I am near [place]. The child is [age], wearing [dress colour]."',
-      steps_t: ['Kuzhandhai pakkathula safe-a irunga, thaniya vidathinga.', '1098 call pannunga; udane aabathu-na 112.', 'Kuzhandhai photo / dress details ready-a veinga.'],
-      steps_e: ['Stay with the child safely; do not leave them alone.', 'Call 1098; if immediate danger, 112.', 'Keep the child photo / dress details ready.'] },
-    { id: 'fraud', icon: 'fraud', short_t: 'Cyber fraud', short_e: 'Cyber fraud',
-      title_t: 'Online fraud — panam poachu', title_e: 'Online fraud — money lost',
+      say_ta: '"ஒரு குழந்தை ஆபத்தில் உள்ளது / காணவில்லை. நான் [இடம்] அருகில் இருக்கிறேன். குழந்தையின் வயது [வயது], [ஆடை நிறம்] அணிந்துள்ளது."',
+      say_en: '"A child is in danger / missing. I am near [place]. The child is [age], wearing [dress colour]."',
+      steps_ta: ['குழந்தையுடன் பாதுகாப்பாக இருக்கவும்; தனியாக விடாதீர்கள்.', '1098-ஐ அழைக்கவும்; உடனடி ஆபத்து என்றால் 112.', 'குழந்தையின் புகைப்படம் / ஆடை விவரங்களைத் தயாராக வைக்கவும்.'],
+      steps_en: ['Stay with the child safely; do not leave them alone.', 'Call 1098; if immediate danger, 112.', 'Keep the child photo / dress details ready.'] },
+    { id: 'fraud', icon: 'fraud', short_ta: 'இணைய மோசடி', short_en: 'Cyber fraud',
+      title_ta: 'ஆன்லைன் மோசடி — பணம் போனது', title_en: 'Online fraud — money lost',
       number: '1930', also: null,
-      say_t: '"Sir/Madam, online fraud-la en panam poachu. [Evlo] rupees, [time]-ku. Transaction freeze panna help pannunga."',
-      say_e: '"I lost money in online fraud. [Amount] rupees at [time]. Please help freeze the transaction."',
-      steps_t: ['Udane 1930 call pannunga — seekiram sonna freeze chance adhigam.', 'Bank-ku call panni account / UPI block sollunga.', 'OTP / PIN yaarkittayum solladhinga. Screenshot proof veinga.', 'cybercrime.gov.in-la complaint podunga.'],
-      steps_e: ['Call 1930 at once — faster report, better freeze chance.', 'Call your bank and ask to block account / UPI.', 'Never share OTP / PIN. Keep screenshot proof.', 'File a complaint at cybercrime.gov.in.'] },
-    { id: 'feeling_low', icon: 'heartPulse', short_t: 'Manasu kashtam', short_e: 'Feeling very low',
-      title_t: 'Manasu romba kashtam / thaniya feel aagudhu', title_e: 'Feeling very low / lonely',
+      say_ta: '"ஆன்லைன் மோசடியில் என் பணம் போனது. [தொகை] ரூபாய், [நேரம்]-இல். பரிவர்த்தனையை முடக்க உதவவும்."',
+      say_en: '"I lost money in online fraud. [Amount] rupees at [time]. Please help freeze the transaction."',
+      steps_ta: ['உடனே 1930-ஐ அழைக்கவும் — விரைவாகப் புகாரளித்தால் முடக்கும் வாய்ப்பு அதிகம்.', 'உங்கள் வங்கியை அழைத்துக் கணக்கு / UPI-ஐத் தடுக்கச் சொல்லவும்.', 'OTP / PIN-ஐ ஒருபோதும் பகிராதீர்கள். திரைப் படச் சான்றை வைக்கவும்.', 'cybercrime.gov.in-இல் புகார் அளிக்கவும்.'],
+      steps_en: ['Call 1930 at once — faster report, better freeze chance.', 'Call your bank and ask to block account / UPI.', 'Never share OTP / PIN. Keep screenshot proof.', 'File a complaint at cybercrime.gov.in.'] },
+    { id: 'feeling_low', icon: 'heartPulse', short_ta: 'மிகவும் மனக் கஷ்டம்', short_en: 'Feeling very low',
+      title_ta: 'மிகவும் மனக் கஷ்டம் / தனிமை', title_en: 'Feeling very low / lonely',
       number: '14416', also: '112',
-      say_t: '"Hello, enakku manasu romba kashtama iruku. Konjam pesa mudiyuma? Naan thaniya feel pandren."',
-      say_e: '"Hello, I am feeling very low. Can I talk for a while? I feel alone."',
-      steps_t: ['Neenga thaniya illa. 14416 Tele-MANAS free, 24 hours, Tamil pesuvaanga.', 'Trusted friend / family / teacher orutharuku message pannunga (Manasu page-la ready text iruku).', 'Ungaluke aabathu seiya thonina udane 112 call pannunga, pakkathula irukavanga kitta sollunga.', 'Thanni kudinga, konjam veliya nadanga, inniki oru chinna task mattum paarunga.'],
-      steps_e: ['You are not alone. 14416 Tele-MANAS is free, 24 hours.', 'Message a trusted friend / family / teacher (ready text on Manasu page).', 'If you feel you may harm yourself, call 112 at once and tell someone nearby.', 'Drink water, walk a little, take just one small task today.'] },
+      say_ta: '"வணக்கம், நான் மிகவும் மனக் கஷ்டமாக உணர்கிறேன். சிறிது நேரம் பேச முடியுமா? நான் தனியாக உணர்கிறேன்."',
+      say_en: '"Hello, I am feeling very low. Can I talk for a while? I feel alone."',
+      steps_ta: ['நீங்கள் தனியாக இல்லை. 14416 Tele-MANAS இலவசம், 24 மணி நேரமும்.', 'நம்பிக்கையான நண்பர் / குடும்பம் / ஆசிரியருக்குச் செய்தி அனுப்பவும் (மாணவர் மனம் பக்கத்தில் தயார் உரை உள்ளது).', 'உங்களுக்கே தீங்கு செய்யத் தோன்றினால் உடனே 112-ஐ அழைத்து, அருகிலுள்ளவரிடம் சொல்லவும்.', 'தண்ணீர் குடிக்கவும், சிறிது நடக்கவும், இன்று ஒரு சிறிய பணியை மட்டும் எடுக்கவும்.'],
+      steps_en: ['You are not alone. 14416 Tele-MANAS is free, 24 hours.', 'Message a trusted friend / family / teacher (ready text on Student Mind page).', 'If you feel you may harm yourself, call 112 at once and tell someone nearby.', 'Drink water, walk a little, take just one small task today.'] },
   ],
   accidentSteps: [
-    { t: '112 call pannunga', e: 'Call 112', bt: 'Place / landmark, evlo per adi, enna aachu nu clear-a sollunga. Phone speaker-la vechu help pannunga.', be: 'Say place/landmark, how many injured, what happened. Keep phone on speaker while helping.' },
-    { t: 'Scene safe aakkunga', e: 'Make the scene safe', bt: 'Vehicle varudha paarunga. Hazard light, warning triangle / thuni veinga. Neenga road naduvula nikkaadhinga.', be: 'Watch traffic. Hazard lights / warning. Do not stand in the middle of the road.' },
-    { t: 'Response check', e: 'Check response', bt: 'Thol-la thatti koopidunga: "Hello, kekudha?" Response illa-na moochu varudha 10 seconds paarunga.', be: 'Tap shoulders and call out. No response: check breathing for 10 seconds.' },
-    { t: 'Ratham stop pannunga', e: 'Stop bleeding', bt: 'Clean thuni / kai vachu kaayam mela azhuthi pidikkavum. Thuni full aana mela innoru thuni, keezha edukkathinga.', be: 'Press firmly on the wound with clean cloth/hand. If soaked, add another cloth on top; do not remove.' },
-    { t: 'Nagathadhinga (caution)', e: 'Do not move (caution)', bt: 'Kazhuthu / mudhugu adi sandhegam-na aala nagathadhinga. Fire / vehicle aabathu irundha mattum safe idathuku nagathunga.', be: 'Suspected neck/back injury: do not move. Move only if fire/traffic danger.' },
-    { t: 'CPR — moochu varala-na', e: 'CPR — if not breathing', bt: 'Nenju naduvula rendu kai vechu, nimishathuku 100-120 thadava, 5-6 cm azhuthunga. Keela timer use pannunga. Ambulance varum varai niruthadhinga.', be: 'Centre of chest, both hands, 100-120 per minute, 5-6 cm deep. Use the timer below. Continue until ambulance arrives.' },
-    { t: 'Recovery position', e: 'Recovery position', bt: 'Moochu varudhu aana mayakkam-na, pakkavaatula padukka veinga (mudhugu adi sandhegam illana). Vaai clear-a veinga.', be: 'Breathing but unconscious: lay on side (if no spine injury suspected). Keep airway clear.' },
-    { t: 'Hospital / family', e: 'Hospital / family', bt: 'Pakkathula hospital-ku ambulance-la anuppunga. Family number therindha call pannunga. Vehicle number photo edunga.', be: 'Send by ambulance to nearest hospital. Call family if known. Photograph vehicle number.' },
+    { ta: '112-ஐ அழைக்கவும்', en: 'Call 112', bta: 'இடம்/அடையாளம், எத்தனை பேர் காயம், என்ன நடந்தது எனச் சொல்லவும். உதவும்போது தொலைபேசியை ஒலிபெருக்கியில் வைக்கவும்.', ben: 'Say place/landmark, how many injured, what happened. Keep phone on speaker while helping.' },
+    { ta: 'இடத்தைப் பாதுகாப்பாக்கவும்', en: 'Make the scene safe', bta: 'போக்குவரத்தைக் கவனிக்கவும். எச்சரிக்கை விளக்குகள் / எச்சரிக்கை. சாலையின் நடுவில் நிற்காதீர்கள்.', ben: 'Watch traffic. Hazard lights / warning. Do not stand in the middle of the road.' },
+    { ta: 'பதிலைச் சரிபார்க்கவும்', en: 'Check response', bta: 'தோள்களைத் தட்டி அழைக்கவும். பதில் இல்லை என்றால்: 10 வினாடிகள் மூச்சைச் சரிபார்க்கவும்.', ben: 'Tap shoulders and call out. No response: check breathing for 10 seconds.' },
+    { ta: 'இரத்தத்தை நிறுத்தவும்', en: 'Stop bleeding', bta: 'சுத்தமான துணி/கையால் காயத்தின் மீது உறுதியாக அழுத்தவும். நனைந்தால் மேலே இன்னொரு துணியை வைக்கவும்; அகற்றாதீர்கள்.', ben: 'Press firmly on the wound with clean cloth/hand. If soaked, add another cloth on top; do not remove.' },
+    { ta: 'நகர்த்தாதீர்கள் (எச்சரிக்கை)', en: 'Do not move (caution)', bta: 'கழுத்து/முதுகுக் காயம் எனச் சந்தேகம் இருந்தால் நகர்த்தாதீர்கள். தீ/போக்குவரத்து ஆபத்து இருந்தால் மட்டுமே நகர்த்தவும்.', ben: 'Suspected neck/back injury: do not move. Move only if fire/traffic danger.' },
+    { ta: 'CPR — மூச்சு வரவில்லை என்றால்', en: 'CPR — if not breathing', bta: 'நெஞ்சின் நடுவில், இரு கைகளால், நிமிடத்திற்கு 100-120 முறை, 5-6 செ.மீ. ஆழம் அழுத்தவும். கீழுள்ள நேரக்கருவியைப் பயன்படுத்தவும். ஆம்புலன்ஸ் வரும் வரை தொடரவும்.', ben: 'Centre of chest, both hands, 100-120 per minute, 5-6 cm deep. Use the timer below. Continue until ambulance arrives.' },
+    { ta: 'மீட்பு நிலை', en: 'Recovery position', bta: 'மூச்சு வருகிறது ஆனால் மயக்கம் என்றால்: பக்கவாட்டில் படுக்க வைக்கவும் (முதுகுக் காயம் சந்தேகம் இல்லை என்றால்). மூச்சுப் பாதையைத் தெளிவாக வைக்கவும்.', ben: 'Breathing but unconscious: lay on side (if no spine injury suspected). Keep airway clear.' },
+    { ta: 'மருத்துவமனை / குடும்பம்', en: 'Hospital / family', bta: 'அருகிலுள்ள மருத்துவமனைக்கு ஆம்புலன்ஸில் அனுப்பவும். தெரிந்தால் குடும்பத்தை அழைக்கவும். வாகன எண்ணைப் புகைப்படம் எடுக்கவும்.', ben: 'Send by ambulance to nearest hospital. Call family if known. Photograph vehicle number.' },
   ],
   rights: [
-    { t: 'Good Samaritan sattam (Motor Vehicles Act Section 134A): accident-la help pannina ungaluku civil/criminal case varadhu.', e: 'Good Samaritan law (Motor Vehicles Act Section 134A): helping at an accident cannot bring a civil/criminal case on you.' },
-    { t: 'Peru, phone number, address solla kattayam illa. Help pannitu neenga kelambalam.', e: 'You need not give name, phone or address. You may leave after helping.' },
-    { t: 'Hospital ungalai niruthavo, panam kattavo solla mudiyaadhu.', e: 'Hospital cannot detain you or make you pay.' },
-    { t: 'Cashless treatment scheme: road accident victims-ku first 7 days-la ₹1.5 lakh varai cashless treatment (police-ku 24 hours-la inform pannanum) — hospital-la kelunga.', e: 'Cashless treatment scheme: up to ₹1.5 lakh cashless treatment in first 7 days for road accident victims (police informed within 24 hours) — ask at hospital.' },
+    { ta: 'நல்ல சமாரியன் சட்டம் (மோட்டார் வாகனச் சட்டம் பிரிவு 134A): விபத்தில் உதவினால் உங்கள் மீது உரிமை/குற்ற வழக்கு வராது.', en: 'Good Samaritan law (Motor Vehicles Act Section 134A): helping at an accident cannot bring a civil/criminal case on you.' },
+    { ta: 'பெயர், தொலைபேசி அல்லது முகவரியைக் கொடுக்க வேண்டியதில்லை. உதவிய பிறகு நீங்கள் செல்லலாம்.', en: 'You need not give name, phone or address. You may leave after helping.' },
+    { ta: 'மருத்துவமனை உங்களைத் தடுக்கவோ பணம் கட்டச் சொல்லவோ முடியாது.', en: 'Hospital cannot detain you or make you pay.' },
+    { ta: 'பணமில்லா சிகிச்சைத் திட்டம்: சாலை விபத்தில் பாதிக்கப்பட்டவர்களுக்கு முதல் 7 நாட்களில் ₹1.5 லட்சம் வரை பணமில்லா சிகிச்சை (24 மணி நேரத்திற்குள் காவல்துறைக்குத் தெரிவிக்க வேண்டும்) — மருத்துவமனையில் கேட்கவும்.', en: 'Cashless treatment scheme: up to ₹1.5 lakh cashless treatment in first 7 days for road accident victims (police informed within 24 hours) — ask at hospital.' },
   ],
   dailyTasks: [
-    { t: '10 nimisham veliya nadanga', e: 'Walk outside for 10 minutes' },
-    { t: 'Oru friend-ku "eppadi iruka?" message pannunga', e: 'Message a friend: "how are you?"' },
-    { t: 'Room / desk konjam clean pannunga', e: 'Clean your room / desk a little' },
-    { t: 'Oru paatu full-a kelunga, phone pakkathula veinga', e: 'Listen to one full song, phone kept aside' },
-    { t: 'Thanni nalla kudinga, oru pazham saapdunga', e: 'Drink water well, eat a fruit' },
-    { t: 'Inniki nadandha oru nalla vishayam note pannunga', e: 'Note one good thing that happened today' },
-    { t: '5 nimisham breathing exercise pannunga', e: 'Do the breathing exercise for 5 minutes' },
-    { t: 'Amma/Appa/akka/anna orutharuku call pannunga', e: 'Call a family member' },
-    { t: 'Padippu: 25 nimisham oru topic mattum, apram break', e: 'Study: one topic for 25 minutes, then a break' },
-    { t: 'Seekiram thoonga try pannunga — phone 30 nimisham munnadi off', e: 'Try to sleep early — phone off 30 minutes before' },
+    { ta: '10 நிமிடங்கள் வெளியே நடக்கவும்', en: 'Walk outside for 10 minutes' },
+    { ta: 'ஒரு நண்பருக்கு "எப்படி இருக்கிறீர்கள்?" எனச் செய்தி அனுப்பவும்', en: 'Message a friend: "how are you?"' },
+    { ta: 'உங்கள் அறை / மேசையைச் சிறிது சுத்தம் செய்யவும்', en: 'Clean your room / desk a little' },
+    { ta: 'ஒரு முழுப் பாடலைக் கேட்கவும், தொலைபேசியை ஒதுக்கி வைக்கவும்', en: 'Listen to one full song, phone kept aside' },
+    { ta: 'தண்ணீர் நன்றாகக் குடிக்கவும், ஒரு பழம் சாப்பிடவும்', en: 'Drink water well, eat a fruit' },
+    { ta: 'இன்று நடந்த ஒரு நல்ல விஷயத்தைக் குறிக்கவும்', en: 'Note one good thing that happened today' },
+    { ta: '5 நிமிடங்கள் மூச்சுப் பயிற்சி செய்யவும்', en: 'Do the breathing exercise for 5 minutes' },
+    { ta: 'குடும்ப உறுப்பினர் ஒருவரை அழைக்கவும்', en: 'Call a family member' },
+    { ta: 'படிப்பு: 25 நிமிடங்கள் ஒரு தலைப்பு மட்டும், பிறகு இடைவேளை', en: 'Study: one topic for 25 minutes, then a break' },
+    { ta: 'சீக்கிரம் தூங்க முயற்சிக்கவும் — 30 நிமிடங்களுக்கு முன் தொலைபேசியை அணைக்கவும்', en: 'Try to sleep early — phone off 30 minutes before' },
   ],
   examTips: [
-    { t: 'Periya syllabus-a chinna chinna topic-a pirichu, oru naal-ku 3 topic mattum plan pannunga.', e: 'Split the syllabus into small topics; plan only 3 topics a day.' },
-    { t: '25 nimisham padippu + 5 nimisham break (Pomodoro). Break-la phone scroll pannadhinga, ezhundhu nadanga.', e: '25 minutes study + 5 minutes break. In the break, walk — do not scroll.' },
-    { t: 'Thoongama padikkadhinga — 6-8 hours sleep memory-ku mukkiyam.', e: 'Do not study without sleep — 6-8 hours matters for memory.' },
-    { t: 'Puriyala-na teacher / friend kitta kelunga. Kelvi kekuradhu weakness illa.', e: 'If you do not understand, ask a teacher/friend. Asking is not weakness.' },
-    { t: 'Mark mattum unga value illa. Kashtama irundha trusted person kitta sollunga.', e: 'Marks are not your value. If it feels hard, tell a trusted person.' },
-    { t: 'Exam munnadi naal pudhu topic start pannadhinga, revision + rest.', e: 'Day before exam: no new topics, revision + rest.' },
+    { ta: 'பாடத்திட்டத்தைச் சிறிய தலைப்புகளாகப் பிரித்து, ஒரு நாளைக்கு 3 தலைப்புகளை மட்டும் திட்டமிடவும்.', en: 'Split the syllabus into small topics; plan only 3 topics a day.' },
+    { ta: '25 நிமிடங்கள் படிப்பு + 5 நிமிடங்கள் இடைவேளை. இடைவேளையில் நடக்கவும் — தொலைபேசியைப் பார்க்காதீர்கள்.', en: '25 minutes study + 5 minutes break. In the break, walk — do not scroll.' },
+    { ta: 'தூங்காமல் படிக்காதீர்கள் — 6-8 மணி நேரத் தூக்கம் நினைவிற்கு முக்கியம்.', en: 'Do not study without sleep — 6-8 hours matters for memory.' },
+    { ta: 'புரியவில்லை என்றால் ஆசிரியர்/நண்பரிடம் கேட்கவும். கேட்பது பலவீனம் அல்ல.', en: 'If you do not understand, ask a teacher/friend. Asking is not weakness.' },
+    { ta: 'மதிப்பெண்கள் உங்கள் மதிப்பு அல்ல. கஷ்டமாக இருந்தால் நம்பிக்கையான நபரிடம் சொல்லவும்.', en: 'Marks are not your value. If it feels hard, tell a trusted person.' },
+    { ta: 'தேர்விற்கு முந்தைய நாள்: புதிய தலைப்புகள் வேண்டாம், திருப்புதல் + ஓய்வு.', en: 'Day before exam: no new topics, revision + rest.' },
   ],
 };
 const BLOOD_GROUPS = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
@@ -170,8 +170,15 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
+function initialLang() {
+  const saved = store.get('uyir_lang', null);
+  if (saved === 'en' || saved === 'ta') return saved;
+  if (saved === 'tanglish') { store.set('uyir_lang', 'ta'); return 'ta'; } // legacy value -> Tamil
+  const browser = String((typeof navigator !== 'undefined' && navigator.language) || '').toLowerCase();
+  return browser.startsWith('ta') ? 'ta' : 'en';
+}
 const state = {
-  lang: store.get('uyir_lang', 'tanglish') === 'en' ? 'en' : 'tanglish',
+  lang: initialLang(),
   user: null,
   route: 'home',
   routeParam: '',
@@ -189,7 +196,7 @@ const settings = Object.assign(
   { reduceMotion: false, cprVibrate: true },
   store.get('uyir_settings', {}),
 );
-const L = (tanglish, en) => (state.lang === 'en' ? en : tanglish);
+const L = (ta, en) => (state.lang === 'en' ? en : ta); // Tamil (தமிழ்) | English only
 const esc = (v) => String(v == null ? '' : v)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -212,14 +219,15 @@ function toast(msg) {
 async function api(path, options = {}) {
   const res = await fetch(path, {
     method: options.method || 'GET',
-    headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers: { 'X-Language': state.lang,
+      ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     credentials: 'same-origin',
   });
   let data = {};
   try { data = await res.json(); } catch { data = {}; }
   if (!res.ok) {
-    const err = new Error(data.error || L('Problem aayiduchu. Thirumba try pannunga. Emergency-na 112 call pannunga.',
+    const err = new Error(data.error || L('ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும். அவசரம் என்றால் 112-ஐ அழைக்கவும்.',
       'Something went wrong. Try again. In an emergency, call 112.'));
     err.status = res.status;
     throw err;
@@ -237,8 +245,8 @@ function setBusy(btn, busy, busyLabel) {
   else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
 }
 async function copyText(text, okMsg) {
-  try { await navigator.clipboard.writeText(text); toast(okMsg || L('Copy panniten.', 'Copied.')); }
-  catch { toast(L('Copy panna mudiyala. Text-a select panni copy pannunga.', 'Copy failed. Select the text and copy it.')); }
+  try { await navigator.clipboard.writeText(text); toast(okMsg || L('நகலெடுக்கப்பட்டது.', 'Copied.')); }
+  catch { toast(L('நகலெடுக்க முடியவில்லை. உரையைத் தேர்ந்தெடுத்து நகலெடுக்கவும்.', 'Copy failed. Select the text and copy it.')); }
 }
 const groupOptions = (selected = '', anyLabel = '') =>
   `${anyLabel ? `<option value="">${esc(anyLabel)}</option>` : ''}` +
@@ -258,24 +266,24 @@ const fmtDate = (iso) => {
     { day: 'numeric', month: 'short', year: 'numeric' });
 };
 function skeletonCards(n = 3) {
-  return `<div aria-busy="true" aria-label="${esc(L('Load aagudhu…', 'Loading…'))}">${
+  return `<div aria-busy="true" aria-label="${esc(L('ஏற்றுகிறது…', 'Loading…'))}">${
     Array.from({ length: n }, () => '<div class="skeleton"></div>').join('')}</div>`;
 }
 function emptyState(iconName, title, body, actionHtml = '') {
   return `<div class="empty-state">${icon(iconName)}<strong>${esc(title)}</strong><p>${esc(body)}</p>${actionHtml}</div>`;
 }
 function errorState(msg, retryId) {
-  return `<div class="error-state">${icon('alert')}<strong>${esc(L('Load panna mudiyala', 'Could not load'))}</strong>
-    <p>${esc(msg || L('Problem aayiduchu. Thirumba try pannunga.', 'Something went wrong. Try again.'))}</p>
-    <p>${L('Emergency-na', 'In an emergency')} <a href="tel:112"><strong>112 ${L('call pannunga', 'call now')}</strong></a></p>
-    ${retryId ? `<button type="button" class="btn ghost" id="${retryId}">${icon('refresh')} ${L('Thirumba try pannunga', 'Try again')}</button>` : ''}</div>`;
+  return `<div class="error-state">${icon('alert')}<strong>${esc(L('ஏற்ற முடியவில்லை', 'Could not load'))}</strong>
+    <p>${esc(msg || L('ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.', 'Something went wrong. Try again.'))}</p>
+    <p>${L('அவசரம் என்றால்', 'In an emergency')} <a href="tel:112"><strong>112 ${L('இப்போது அழைக்கவும்', 'call now')}</strong></a></p>
+    ${retryId ? `<button type="button" class="btn ghost" id="${retryId}">${icon('refresh')} ${L('மீண்டும் முயற்சிக்கவும்', 'Try again')}</button>` : ''}</div>`;
 }
-function loginPrompt(reason_t, reason_e) {
-  return `<div class="card"><h3>${L('Indha feature-ku login venum', 'Login needed for this feature')}</h3>
-    <p class="muted">${esc(L(reason_t, reason_e))}</p>
-    <p class="small">${L('Emergency help-ku eppovum login thevai illa.', 'Emergency help never needs login.')}</p>
-    <div class="btn-row"><a class="btn" href="#/account">${L('Login / Register', 'Login / Register')}</a>
-    <a class="btn ghost" href="#/home">${L('Guest-a continue pannunga', 'Continue as guest')}</a></div></div>`;
+function loginPrompt(reason_ta, reason_en) {
+  return `<div class="card"><h3>${L('இந்த வசதிக்கு உள்நுழைவு தேவை', 'Login needed for this feature')}</h3>
+    <p class="muted">${esc(L(reason_ta, reason_en))}</p>
+    <p class="small">${L('அவசர உதவிக்கு எப்போதும் உள்நுழைவு தேவையில்லை.', 'Emergency help never needs login.')}</p>
+    <div class="btn-row"><a class="btn" href="#/account">${L('உள்நுழைவு / பதிவு', 'Login / Register')}</a>
+    <a class="btn ghost" href="#/home">${L('விருந்தினராகத் தொடரவும்', 'Continue as guest')}</a></div></div>`;
 }
 
 /* Sheet / confirm dialog (focus trap-lite, Esc + backdrop close, focus return) */
@@ -298,7 +306,7 @@ function confirmSheet({ title, body, confirmLabel, danger = true }) {
   return new Promise((resolve) => {
     openSheet(`<h2>${esc(title)}</h2><p class="muted">${esc(body)}</p>
       <div class="btn-row">
-        <button type="button" class="btn ghost" data-confirm="no">${L('Vendam, cancel', 'No, cancel')}</button>
+        <button type="button" class="btn ghost" data-confirm="no">${L('வேண்டாம், ரத்து செய்', 'No, cancel')}</button>
         <button type="button" class="btn ${danger ? 'sos' : ''}" data-confirm="yes">${esc(confirmLabel)}</button>
       </div>`, title);
     const root = $('#sheetRoot');
@@ -325,13 +333,13 @@ function getLocationOnce(onOk, onFail) {
 }
 function locationStatusHtml(loc, idPrefix) {
   if (loc) {
-    return `${icon('mapPin')} ${L('Location attach aayiduchu', 'Location attached')}:
+    return `${icon('mapPin')} ${L('இருப்பிடம் இணைக்கப்பட்டது', 'Location attached')}:
       <a href="${mapsPointLink(loc.lat, loc.lng)}" target="_blank" rel="noopener">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</a>
-      <button type="button" class="btn ghost small" id="${idPrefix}LocRemove">${L('Remove', 'Remove')}</button>
-      <br><small>${L('Indha nimisham location mattum. Live tracking illa.', 'One-time location only. No live tracking.')}</small>`;
+      <button type="button" class="btn ghost small" id="${idPrefix}LocRemove">${L('நீக்கவும்', 'Remove')}</button>
+      <br><small>${L('இந்த நேரத்தின் இருப்பிடம் மட்டும். நேரடி கண்காணிப்பு இல்லை.', 'One-time location only. No live tracking.')}</small>`;
   }
-  return `${L('Location innum attach pannala.', 'Location not attached yet.')}
-    <small>${L('Tap panna mattum ketkum. Indha nimisham location mattum, live tracking illa.',
+  return `${L('இருப்பிடம் இன்னும் இணைக்கப்படவில்லை.', 'Location not attached yet.')}
+    <small>${L('நீங்கள் தட்டும்போது மட்டுமே கேட்கும். இந்த நேரத்தின் இருப்பிடம் மட்டும், நேரடி கண்காணிப்பு இல்லை.',
       'Asked only when you tap. One-time location only, no live tracking.')}</small>`;
 }
 
@@ -347,8 +355,8 @@ function applyTheme(theme, persist) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D0B1E' : '#F6F5FB');
   $('#themeIcon').innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
-  $('#themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
-  $('#themeToggle').setAttribute('aria-label', theme === 'dark' ? 'Light mode' : 'Dark mode');
+  $('#themeLabel').textContent = theme === 'dark' ? L('ஒளி', 'Light') : L('இருள்', 'Dark');
+  $('#themeToggle').setAttribute('aria-label', theme === 'dark' ? L('ஒளி நிலை', 'Light mode') : L('இருண்ட நிலை', 'Dark mode'));
 }
 function applyMotionSetting() {
   if (settings.reduceMotion) document.documentElement.setAttribute('data-motion', 'reduce');
@@ -357,23 +365,38 @@ function applyMotionSetting() {
 const reducedMotion = () => settings.reduceMotion ||
   (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const NAV_LABELS = {
-  home: ['Home', 'Home'], nearby: ['Nearby', 'Nearby'], blood: ['Blood', 'Blood'],
-  manasu: ['Manasu', 'Manasu'], account: ['Account', 'Account'],
+  home: ['முகப்பு', 'Home'], nearby: ['அருகில்', 'Nearby'], blood: ['இரத்தம்', 'Blood'],
+  manasu: ['மாணவர் மனம்', 'Student Mind'], account: ['கணக்கு', 'Account'],
+  accident: ['விபத்து', 'Accident'], women: ['பெண்கள் பாதுகாப்பு', 'Women Safe'],
 };
 function applyChrome() {
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'ta';
-  $('#langLabel').textContent = state.lang === 'en' ? 'Tanglish' : 'English';
-  $('#accountLabel').textContent = state.user ? state.user.name.split(' ')[0] : 'Login';
+  $('#langLabel').textContent = state.lang === 'en' ? 'தமிழ்' : 'English';
+  $('#langToggle').setAttribute('aria-label', L('மொழி: English', 'Language: தமிழ்'));
+  $('#accountLabel').textContent = state.user ? state.user.name.split(' ')[0] : L('உள்நுழைவு', 'Login');
+  $$('.desktopnav [data-route]').forEach((a) => {
+    const pair = NAV_LABELS[a.dataset.route];
+    if (pair) a.textContent = a.dataset.route === 'nearby' ? L('அருகிலுள்ள உதவி', 'Nearby Help') : L(pair[0], pair[1]);
+  });
+  const footerLabels = { '#/privacy': L('தனியுரிமை', 'Privacy'), '#/terms': L('விதிமுறைகள்', 'Terms'),
+    '#/about': L('CodeQor பற்றி', 'About CodeQor'), '#/feedback': L('கருத்து', 'Feedback'),
+    '#/install': L('செயலியை நிறுவவும்', 'Install app') };
+  $$('.footer-links a').forEach((a) => { const t = footerLabels[a.getAttribute('href')]; if (t) a.textContent = t; });
+  const skip = $('#skipLink'); if (skip) skip.textContent = L('112-க்குச் செல்லவும் — அவசர அழைப்பு', 'Skip to emergency call — 112');
+  const sosPillLabel = $('#sosPill span'); if (sosPillLabel) sosPillLabel.textContent = L('112 அழைக்கவும்', '112 Call');
+  const sosPill = $('#sosPill'); if (sosPill) sosPill.setAttribute('aria-label', L('112-ஐ அழைக்கவும்', 'Call 112'));
+  const offlineDismiss = $('#offlineDismiss'); if (offlineDismiss) offlineDismiss.setAttribute('aria-label', L('மூடவும்', 'Close'));
+  applyTheme(currentTheme(), false);
   $$('[data-nav-label]').forEach((el) => {
     const pair = NAV_LABELS[el.dataset.navLabel];
     if (pair) el.textContent = L(pair[0], pair[1]);
   });
-  $('#offlineText').textContent = L('Offline irukinga. Emergency numbers & accident steps work aagum.',
+  $('#offlineText').textContent = L('நீங்கள் ஆஃப்லைனில் இருக்கிறீர்கள். அவசர எண்களும் விபத்து வழிமுறைகளும் தொடர்ந்து வேலை செய்யும்.',
     'You are offline. Emergency numbers and accident steps still work.');
   $('#footerDisclaimer').innerHTML =
-    `${L('Uyir Nanban by CodeQor — help tool. Government app illa. Aabathu-na mudhal-la',
+    `${L('Uyir Nanban by CodeQor — ஒரு உதவிக் கருவி. அரசு செயலி அல்ல. ஆபத்தில் முதலில்',
       'Uyir Nanban by CodeQor — a help tool. Not a government app. In danger, first')}
-     <a href="tel:112">112</a> ${L('call pannunga. Idhu medical / legal advice illa.',
+     <a href="tel:112">112</a> ${L('அழைக்கவும். இது மருத்துவ / சட்ட ஆலோசனை அல்ல.',
       'call. This is not medical / legal advice.')}`;
   updateNavActive();
 }
@@ -397,26 +420,26 @@ function updateOfflineBanner() {
 /* ---------------- Home ---------------- */
 function sosHeroHtml() {
   return `<p class="guest-strip">${icon('checkShield')}<span>${
-    L('Login thevai illa. Emergency help ellarukum, eppovum.',
+    L('உள்நுழைவு தேவையில்லை. அவசர உதவி எல்லோருக்கும், எப்போதும்.',
       'No login needed. Emergency help is for everyone, always.')}</span></p>
-  <a class="sos-hero" href="tel:112" aria-label="${esc(L('112 call pannunga — Police, Fire, Ambulance', 'Call 112 — Police, Fire, Ambulance'))}">
+  <a class="sos-hero" href="tel:112" aria-label="${esc(L('112-ஐ அழைக்கவும் — காவல், தீயணைப்பு, ஆம்புலன்ஸ்', 'Call 112 — Police, Fire, Ambulance'))}">
     <span class="sos-hero-main">
-      <span class="sos-eyebrow">${L('AABATHU-NA', 'IN DANGER')}</span>
+      <span class="sos-eyebrow">${L('ஆபத்தில் இருந்தால்', 'IN DANGER')}</span>
       <span class="sos-number">112</span>
-      <span class="sos-label">${L('Police / Fire / Ambulance — tap panni call pannunga',
+      <span class="sos-label">${L('காவல் / தீயணைப்பு / ஆம்புலன்ஸ் — அழைக்கத் தட்டவும்',
         'Police / Fire / Ambulance — tap to call')}</span>
     </span>
     <span class="sos-phone" aria-hidden="true">${icon('phone')}</span>
   </a>
-  <p class="sos-micro">${L('112 dhaan mudhal number. Call free, 24 hours.',
+  <p class="sos-micro">${L('112 தான் முதல் எண். இலவசம், 24 மணி நேரமும்.',
     '112 is the first number. Free, 24 hours.')}</p>`;
 }
 function callCardsHtml(exclude112 = true) {
   const nums = EMBEDDED.numbers.filter((n) => !exclude112 || n.number !== '112');
   return `<div class="call-grid">${nums.map((n) => `
-    <a class="call-card" href="tel:${n.number}" aria-label="${n.number} — ${esc(L(n.tanglish, n.en))}">
+    <a class="call-card" href="tel:${n.number}" aria-label="${n.number} — ${esc(L(n.ta, n.en))}">
       <span class="call-num">${n.number}</span>
-      <span class="call-label">${esc(L(n.tanglish, n.en))}</span>
+      <span class="call-label">${esc(L(n.ta, n.en))}</span>
     </a>`).join('')}</div>`;
 }
 function installCardHtml() {
@@ -424,51 +447,51 @@ function installCardHtml() {
   const installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
   if (installed || (dismissed && Date.now() - dismissed < 30 * 24 * 3600 * 1000)) return '';
   return `<div class="card" id="installCard">
-    <h3>${icon('download')} ${L('Phone-la install pannunga', 'Install on your phone')}</h3>
-    <p class="muted">${L('Install panna home screen-la irundhu seekiram open aagum, offline-layum emergency numbers work aagum.',
+    <h3>${icon('download')} ${L('உங்கள் தொலைபேசியில் நிறுவவும்', 'Install on your phone')}</h3>
+    <p class="muted">${L('நிறுவினால் முகப்புத் திரையிலிருந்து விரைவாகத் திறக்கும், ஆஃப்லைனிலும் அவசர எண்கள் வேலை செய்யும்.',
       'Installed, it opens fast from your home screen and emergency numbers work offline.')}</p>
-    <div class="btn-row"><a class="btn" href="#/install">${L('Install pannunga', 'Install')}</a>
-    <button type="button" class="btn ghost" id="installDismiss">${L('Apram paakalaam', 'Later')}</button></div></div>`;
+    <div class="btn-row"><a class="btn" href="#/install">${L('நிறுவவும்', 'Install')}</a>
+    <button type="button" class="btn ghost" id="installDismiss">${L('பிறகு பார்க்கலாம்', 'Later')}</button></div></div>`;
 }
 function viewHome() {
-  return `<h1 class="visually-hidden" tabindex="-1">${L('Emergency help', 'Emergency help')}</h1>
+  return `<h1 class="visually-hidden" tabindex="-1">${L('அவசர உதவி', 'Emergency help')}</h1>
   ${sosHeroHtml()}
-  <h2>${L('Enna problem? Select pannunga', 'What is the problem? Select')}</h2>
+  <h2>${L('என்ன பிரச்சினை? தேர்ந்தெடுக்கவும்', 'What is the problem? Select')}</h2>
   <div class="situation-grid">${EMBEDDED.situations.map((s) => `
     <a class="situation-tile" href="#/situation/${s.id}">${icon(s.icon)}
-      <strong>${esc(L(s.short_t, s.short_e))}</strong>
+      <strong>${esc(L(s.short_ta, s.short_en))}</strong>
       <small>${s.number}${s.also ? ` / ${s.also}` : ''}</small></a>`).join('')}
   </div>
-  <h2>${L('Seekiram help', 'Quick help')}</h2>
+  <h2>${L('விரைவு உதவி', 'Quick help')}</h2>
   <div class="action-grid">
     <a class="action-tile" href="#/accident"><span class="tile-icon">${icon('ambulance')}</span>
-      <span><strong>${L('Accident First Help', 'Accident First Help')}</strong>
-      <small>${L('First 10 nimisham steps + CPR timer', 'First 10 minutes steps + CPR timer')}</small></span>
+      <span><strong>${L('விபத்து முதல் உதவி', 'Accident First Help')}</strong>
+      <small>${L('முதல் 10 நிமிட வழிமுறைகள் + CPR நேரக்கருவி', 'First 10 minutes steps + CPR timer')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/women"><span class="tile-icon women">${icon('shield')}</span>
-      <span><strong>${L('Women Safe Trip', 'Women Safe Trip')}</strong>
-      <small>${L('Trip share, check-in timer, fake call', 'Trip share, check-in timer, fake call')}</small></span>
+      <span><strong>${L('பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip')}</strong>
+      <small>${L('பயணப் பகிர்வு, சரிபார்ப்பு நேரக்கருவி, போலி அழைப்பு', 'Trip share, check-in timer, fake call')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/nearby"><span class="tile-icon nearby">${icon('mapPin')}</span>
-      <span><strong>${L('Nearby Help', 'Nearby Help')}</strong>
-      <small>${L('Hospital, police, blood bank, pharmacy', 'Hospital, police, blood bank, pharmacy')}</small></span>
+      <span><strong>${L('அருகிலுள்ள உதவி', 'Nearby Help')}</strong>
+      <small>${L('மருத்துவமனை, காவல் நிலையம், இரத்த வங்கி, மருந்தகம்', 'Hospital, police, blood bank, pharmacy')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/sos-builder"><span class="tile-icon blood">${icon('siren')}</span>
-      <span><strong>${L('SOS Message Builder', 'SOS Message Builder')}</strong>
-      <small>${L('Help message ready panni WhatsApp / SMS', 'Build a help message for WhatsApp / SMS')}</small></span>
+      <span><strong>${L('SOS செய்தி உருவாக்கி', 'SOS Message Builder')}</strong>
+      <small>${L('WhatsApp / SMS-க்கு உதவிச் செய்தியை உருவாக்கவும்', 'Build a help message for WhatsApp / SMS')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
   </div>
-  <h2>${L('Mela numbers', 'More helplines')}</h2>
+  <h2>${L('மேலும் உதவி எண்கள்', 'More helplines')}</h2>
   ${callCardsHtml(true)}
   <div class="trust-strip">
-    <p>${icon('info')} ${L('Government app illa, CodeQor oda help tool', 'Not a government app — a CodeQor help tool')}</p>
-    <p>${icon('mapPin')} ${L('Location neenga tap panna mattum', 'Location only when you tap')}</p>
-    <p>${icon('message')} ${L('Message neenga anuppina dhaan pogum', 'Messages go only when you send them')}</p>
+    <p>${icon('info')} ${L('அரசு செயலி அல்ல — CodeQor-இன் உதவிக் கருவி', 'Not a government app — a CodeQor help tool')}</p>
+    <p>${icon('mapPin')} ${L('நீங்கள் தட்டும்போது மட்டுமே இருப்பிடம்', 'Location only when you tap')}</p>
+    <p>${icon('message')} ${L('நீங்கள் அனுப்பும்போது மட்டுமே செய்திகள் செல்லும்', 'Messages go only when you send them')}</p>
   </div>
   <div class="btn-row">
-    <a class="btn ghost small" href="#/privacy">Privacy</a>
-    <a class="btn ghost small" href="#/about">${L('About CodeQor', 'About CodeQor')}</a>
-    <a class="btn ghost small" href="#/feedback">Feedback</a>
+    <a class="btn ghost small" href="#/privacy">${L('தனியுரிமை', 'Privacy')}</a>
+    <a class="btn ghost small" href="#/about">${L('CodeQor பற்றி', 'About CodeQor')}</a>
+    <a class="btn ghost small" href="#/feedback">${L('கருத்து', 'Feedback')}</a>
   </div>
   ${installCardHtml()}`;
 }
@@ -477,7 +500,7 @@ function bindHome() {
   if (dismiss) dismiss.addEventListener('click', () => {
     store.set('uyir_install_dismissed', Date.now());
     const card = $('#installCard'); if (card) card.remove();
-    toast(L('Sari, apram paakalaam. Footer-la Install link iruku.', 'Okay, later. The Install link stays in the footer.'));
+    toast(L('சரி, பிறகு பார்க்கலாம். நிறுவும் இணைப்பு கீழே உள்ளது.', 'Okay, later. The Install link stays in the footer.'));
   });
 }
 
@@ -485,43 +508,43 @@ function bindHome() {
 function viewSituation(id) {
   const s = EMBEDDED.situations.find((x) => x.id === id);
   if (!s) {
-    return `<h1 tabindex="-1">${L('Page kedakala', 'Page not found')}</h1>
-      ${emptyState('search', L('Indha situation illa', 'That situation does not exist'),
-        L('Bayapadadhinga. Aabathu-na mudhal-la 112 call pannunga.', 'Do not worry. In danger, call 112 first.'),
-        `<div class="btn-row"><a class="btn sos" href="tel:112">${icon('phone')} 112 ${L('call pannunga', 'call now')}</a>
-         <a class="btn ghost" href="#/home">Home</a></div>`)}`;
+    return `<h1 tabindex="-1">${L('பக்கம் கிடைக்கவில்லை', 'Page not found')}</h1>
+      ${emptyState('search', L('அந்த நிலைமை இல்லை', 'That situation does not exist'),
+        L('கவலைப்படாதீர்கள். ஆபத்தில் முதலில் 112-ஐ அழைக்கவும்.', 'Do not worry. In danger, call 112 first.'),
+        `<div class="btn-row"><a class="btn sos" href="tel:112">${icon('phone')} 112 ${L('இப்போது அழைக்கவும்', 'call now')}</a>
+         <a class="btn ghost" href="#/home">${L('முகப்பு', 'Home')}</a></div>`)}`;
   }
-  const steps = L(s.steps_t, s.steps_e);
+  const steps = L(s.steps_ta, s.steps_en);
   const next = {
-    accident: `<a class="btn" href="#/accident">${icon('heartPulse')} ${L('Accident steps + CPR timer', 'Accident steps + CPR timer')}</a>
-               <a class="btn ghost" href="#/nearby">${L('Pakathula hospital', 'Hospital nearby')}</a>`,
+    accident: `<a class="btn" href="#/accident">${icon('heartPulse')} ${L('விபத்து வழிமுறைகள் + CPR நேரக்கருவி', 'Accident steps + CPR timer')}</a>
+               <a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள மருத்துவமனை', 'Hospital nearby')}</a>`,
     women_danger: `<a class="btn" href="#/women">${icon('shield')} Women Safe Trip</a>
-               <a class="btn ghost" href="#/sos-builder">${L('SOS message ready pannunga', 'Build an SOS message')}</a>`,
-    fire: `<a class="btn ghost" href="#/sos-builder">${L('SOS message ready pannunga', 'Build an SOS message')}</a>`,
-    child: `<a class="btn ghost" href="#/nearby">${L('Pakathula police station', 'Police station nearby')}</a>`,
-    fraud: `<div class="panel warn">${icon('alert')}<p>${L('1930-la udane call pannunga, bank-ku-um sollunga. OTP / PIN yaarkittayum solladhinga — bank-um kekkadhu.',
+               <a class="btn ghost" href="#/sos-builder">${L('SOS செய்தியை உருவாக்கவும்', 'Build an SOS message')}</a>`,
+    fire: `<a class="btn ghost" href="#/sos-builder">${L('SOS செய்தியை உருவாக்கவும்', 'Build an SOS message')}</a>`,
+    child: `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள காவல் நிலையம்', 'Police station nearby')}</a>`,
+    fraud: `<div class="panel warn">${icon('alert')}<p>${L('உடனே 1930-ஐ அழைத்து, உங்கள் வங்கிக்கும் தெரிவிக்கவும். OTP / PIN-ஐ யாரிடமும் சொல்லாதீர்கள் — வங்கியும் கேட்காது.',
       'Call 1930 at once and tell your bank. Never share OTP / PIN — the bank will not ask.')}</p></div>`,
-    feeling_low: `<a class="btn" href="#/manasu">${icon('wind')} ${L('Manasu — breathing + support', 'Manasu — breathing + support')}</a>`,
+    feeling_low: `<a class="btn" href="#/manasu">${icon('wind')} ${L('மாணவர் மனம் — மூச்சுப் பயிற்சி + ஆதரவு', 'Student Mind — breathing + support')}</a>`,
   }[s.id] || '';
-  return `<p><a href="#/home">${icon('arrowLeft')} Home</a></p>
-  <h1 tabindex="-1">${esc(L(s.title_t, s.title_e))}</h1>
-  <p class="muted">${L('Bayapadadhinga. Mudhal-la call pannunga.', 'Do not panic. Call first.')}</p>
+  return `<p><a href="#/home">${icon('arrowLeft')} ${L('முகப்பு', 'Home')}</a></p>
+  <h1 tabindex="-1">${esc(L(s.title_ta, s.title_en))}</h1>
+  <p class="muted">${L('பதறாதீர்கள். முதலில் அழைக்கவும்.', 'Do not panic. Call first.')}</p>
   <div class="btn-row">
-    <a class="btn sos" href="tel:${s.number}">${icon('phone')} ${s.number} — ${L('Call pannunga', 'Call now')}</a>
-    ${s.also ? `<a class="btn ghost" href="tel:${s.also}">${icon('phone')} ${s.also} ${L('call', 'call')}</a>` : ''}
+    <a class="btn sos" href="tel:${s.number}">${icon('phone')} ${s.number} — ${L('இப்போது அழைக்கவும்', 'Call now')}</a>
+    ${s.also ? `<a class="btn ghost" href="tel:${s.also}">${icon('phone')} ${s.also} ${L('அழைக்கவும்', 'call')}</a>` : ''}
   </div>
-  <h2>${L('Phone-la enna pesanum', 'What to say on the phone')}</h2>
-  <div class="script-card"><p id="sayScript">${esc(L(s.say_t, s.say_e))}</p>
-    <button type="button" class="btn ghost small" id="copyScript">${icon('copy')} Copy</button></div>
-  <h2>${L('First steps', 'First steps')}</h2>
-  <p class="caption" id="stepProgress">0/${steps.length} ${L('mudinjudhu', 'done')}</p>
+  <h2>${L('தொலைபேசியில் என்ன சொல்ல வேண்டும்', 'What to say on the phone')}</h2>
+  <div class="script-card"><p id="sayScript">${esc(L(s.say_ta, s.say_en))}</p>
+    <button type="button" class="btn ghost small" id="copyScript">${icon('copy')} ${L('நகலெடுக்கவும்', 'Copy')}</button></div>
+  <h2>${L('முதல் வழிமுறைகள்', 'First steps')}</h2>
+  <p class="caption" id="stepProgress">0/${steps.length} ${L('முடிந்தது', 'done')}</p>
   <div class="progress" aria-hidden="true"><i id="stepBar"></i></div>
   <div class="step-list">${steps.map((step, i) => `
     <button type="button" class="step-row" data-step="${i}" aria-pressed="false">
       <span class="step-box">${icon('check')}</span><span><strong>${i + 1}.</strong> ${esc(step)}</span>
     </button>`).join('')}</div>
   <div class="btn-row">${next}</div>
-  <p class="small muted">${L('Idhu general information mattum. Aabathu perusu-na 112 dhaan mudhal number.',
+  <p class="small muted">${L('இது பொதுவான தகவல் மட்டுமே. பெரிய ஆபத்தில் 112 தான் முதல் எண்.',
     'This is general information only. In serious danger, 112 is the first number.')}</p>`;
 }
 function bindStepChecklist(total) {
@@ -533,15 +556,15 @@ function bindStepChecklist(total) {
     row.setAttribute('aria-pressed', String(done.has(i)));
     const bar = $('#stepBar'); const label = $('#stepProgress');
     if (bar) bar.style.width = `${total ? (done.size / total) * 100 : 0}%`;
-    if (label) label.textContent = `${done.size}/${total} ${L('mudinjudhu', 'done')}`;
+    if (label) label.textContent = `${done.size}/${total} ${L('முடிந்தது', 'done')}`;
   }));
 }
 function bindSituation(id) {
   const s = EMBEDDED.situations.find((x) => x.id === id);
   if (!s) return;
-  bindStepChecklist(L(s.steps_t, s.steps_e).length);
+  bindStepChecklist(L(s.steps_ta, s.steps_en).length);
   const copy = $('#copyScript');
-  if (copy) copy.addEventListener('click', () => copyText(L(s.say_t, s.say_e)));
+  if (copy) copy.addEventListener('click', () => copyText(L(s.say_ta, s.say_en)));
 }
 
 /* ---------------- Accident + CPR ---------------- */
@@ -549,62 +572,62 @@ let cpr = { timer: null, startedAt: 0, beats: 0 };
 function stopCpr(announce) {
   if (cpr.timer) { clearInterval(cpr.timer); cpr.timer = null; }
   const btn = $('#cprToggle');
-  if (btn) { btn.textContent = L('CPR Start pannunga', 'Start CPR'); btn.classList.add('sos'); }
-  if (announce) toast(L('CPR timer niruthitten.', 'CPR timer stopped.'));
+  if (btn) { btn.textContent = L('CPR தொடங்கவும்', 'Start CPR'); btn.classList.add('sos'); }
+  if (announce) toast(L('CPR நேரக்கருவி நிறுத்தப்பட்டது.', 'CPR timer stopped.'));
 }
 function viewAccident() {
   const steps = EMBEDDED.accidentSteps;
-  return `<h1 tabindex="-1">${L('Accident — First 10 Nimisham', 'Accident — First 10 Minutes')}</h1>
-  <div class="panel warn">${icon('alert')}<p>${L('Idhu general information mattum. Mudhal-la 112 call pannunga. Idhu medical advice illa.',
+  return `<h1 tabindex="-1">${L('விபத்து — முதல் 10 நிமிடங்கள்', 'Accident — First 10 Minutes')}</h1>
+  <div class="panel warn">${icon('alert')}<p>${L('இது பொதுவான தகவல் மட்டுமே. முதலில் 112-ஐ அழைக்கவும். இது மருத்துவ ஆலோசனை அல்ல.',
     'This is general information only. Call 112 first. This is not medical advice.')}</p></div>
   <div class="btn-row">
-    <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('Call pannunga', 'Call now')}</a>
-    <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 Ambulance</a>
+    <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('இப்போது அழைக்கவும்', 'Call now')}</a>
+    <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 ${L('ஆம்புலன்ஸ்', 'Ambulance')}</a>
   </div>
-  <h2>${L('Enna pannanum — order-la', 'What to do — in order')}</h2>
-  <p class="caption" id="stepProgress">0/${steps.length} ${L('mudinjudhu', 'done')}</p>
+  <h2>${L('என்ன செய்ய வேண்டும் — வரிசையாக', 'What to do — in order')}</h2>
+  <p class="caption" id="stepProgress">0/${steps.length} ${L('முடிந்தது', 'done')}</p>
   <div class="progress" aria-hidden="true"><i id="stepBar"></i></div>
   <div class="step-list">${steps.map((s, i) => `
     <button type="button" class="step-row" data-step="${i}" aria-pressed="false">
       <span class="step-box">${icon('check')}</span>
-      <span><strong>${i + 1}. ${esc(L(s.t, s.e))}</strong><br><span class="muted">${esc(L(s.bt, s.be))}</span></span>
+      <span><strong>${i + 1}. ${esc(L(s.ta, s.en))}</strong><br><span class="muted">${esc(L(s.bta, s.ben))}</span></span>
     </button>`).join('')}</div>
 
   <div class="card" id="cprCard">
-    <h2>${icon('heartPulse')} ${L('CPR Timer — nimishathuku 110 beat', 'CPR Timer — 110 beats a minute')}</h2>
-    <p class="muted">${L('Moochu varala-na mattum. Nenju naduvula azhuthunga, beat-ku oru compression. 30 mudinjudhuna moochu check / aal maathunga.',
+    <h2>${icon('heartPulse')} ${L('CPR நேரக்கருவி — நிமிடத்திற்கு 110 துடிப்புகள்', 'CPR Timer — 110 beats a minute')}</h2>
+    <p class="muted">${L('மூச்சு வரவில்லை என்றால் மட்டும். நெஞ்சின் நடுவில் அழுத்தவும், ஒவ்வொரு துடிப்பிற்கும் ஒரு அழுத்தம். 30-இல் மூச்சைச் சரிபார்க்கவும் / ஆளை மாற்றவும்.',
       'Only if not breathing. Press centre of chest, one compression per beat. At 30, check breathing / swap person.')}</p>
     <div class="beat-circle" id="cprBeat" aria-hidden="true"><span>${icon('heartPulse')}<br>
       <span class="beat-count" id="cprCount">0</span></span></div>
     <p class="timer-display" id="cprTime" aria-hidden="true">0:00</p>
-    <p class="center muted" id="cprCycles">${L('Cycles (30 compression): 0', 'Cycles (30 compressions): 0')}</p>
+    <p class="center muted" id="cprCycles">${L('சுழற்சிகள் (30 அழுத்தங்கள்): 0', 'Cycles (30 compressions): 0')}</p>
     <p class="center" id="cprCue" role="status"></p>
-    <button type="button" class="btn sos block" id="cprToggle">${L('CPR Start pannunga', 'Start CPR')}</button>
-    <div class="switch-row"><span class="switch-text"><strong>${L('Vibrate', 'Vibrate')}</strong>
-      <small>${L('Ovvoru beat-kum phone vibrate aagum', 'Phone vibrates on every beat')}</small></span>
+    <button type="button" class="btn sos block" id="cprToggle">${L('CPR தொடங்கவும்', 'Start CPR')}</button>
+    <div class="switch-row"><span class="switch-text"><strong>${L('அதிர்வு', 'Vibrate')}</strong>
+      <small>${L('ஒவ்வொரு துடிப்பிலும் தொலைபேசி அதிரும்', 'Phone vibrates on every beat')}</small></span>
       <button type="button" class="switch" id="cprVibrateSwitch" role="switch"
-        aria-checked="${settings.cprVibrate}" aria-label="${esc(L('CPR vibration', 'CPR vibration'))}"></button></div>
+        aria-checked="${settings.cprVibrate}" aria-label="${esc(L('CPR அதிர்வு', 'CPR vibration'))}"></button></div>
   </div>
 
-  <div class="card"><h2>${L('Pannunga / Pannadhinga', 'Do / Do not')}</h2>
+  <div class="card"><h2>${L('செய்ய வேண்டியவை / செய்யக் கூடாதவை', 'Do / Do not')}</h2>
     <div class="do-dont">
-      <div class="do"><h3>${L('Pannunga', 'Do')}</h3><ul>
-        <li>${icon('check')}<span>${L('Ratham varudhu-na azhuthi pidikkavum', 'Press firmly on bleeding')}</span></li>
-        <li>${icon('check')}<span>${L('Aala warm-a veinga (blanket / thuni)', 'Keep the person warm')}</span></li>
-        <li>${icon('check')}<span>${L('Vehicle number note / photo edunga', 'Note / photograph the vehicle number')}</span></li>
+      <div class="do"><h3>${L('செய்ய வேண்டும்', 'Do')}</h3><ul>
+        <li>${icon('check')}<span>${L('இரத்தம் வரும் இடத்தை உறுதியாக அழுத்தவும்', 'Press firmly on bleeding')}</span></li>
+        <li>${icon('check')}<span>${L('அந்த நபரை சூடாக வைக்கவும்', 'Keep the person warm')}</span></li>
+        <li>${icon('check')}<span>${L('வாகன எண்ணைக் குறிக்கவும் / புகைப்படம் எடுக்கவும்', 'Note / photograph the vehicle number')}</span></li>
       </ul></div>
-      <div class="dont"><h3>${L('Pannadhinga', 'Do not')}</h3><ul>
-        <li>${icon('x')}<span>${L('Thanni / saapadu kudukaadhinga', 'Do not give water / food')}</span></li>
-        <li>${icon('x')}<span>${L('Helmet force panni edukkaadhinga', 'Do not force-remove a helmet')}</span></li>
-        <li>${icon('x')}<span>${L('Crowd video edukkaadhinga — help pannunga', 'Do not film — help instead')}</span></li>
+      <div class="dont"><h3>${L('செய்யக் கூடாது', 'Do not')}</h3><ul>
+        <li>${icon('x')}<span>${L('தண்ணீர் / உணவு கொடுக்காதீர்கள்', 'Do not give water / food')}</span></li>
+        <li>${icon('x')}<span>${L('தலைக்கவசத்தை வலுக்கட்டாயமாகக் கழற்றாதீர்கள்', 'Do not force-remove a helmet')}</span></li>
+        <li>${icon('x')}<span>${L('காணொளி எடுக்காதீர்கள் — அதற்குப் பதிலாக உதவவும்', 'Do not film — help instead')}</span></li>
       </ul></div>
     </div></div>
 
-  <div class="card"><h2>${icon('checkShield')} ${L('Help pannina ungaluku prachanai varadhu', 'Helping will not get you in trouble')}</h2>
-    <ul>${EMBEDDED.rights.map((r) => `<li>${esc(L(r.t, r.e))}</li>`).join('')}</ul>
-    <p class="small muted">${L('Idhu general information, legal advice illa.', 'General information, not legal advice.')}</p></div>
-  <div class="btn-row"><a class="btn ghost" href="#/nearby">${icon('hospital')} ${L('Pakathula hospital', 'Hospital nearby')}</a>
-  <a class="btn ghost" href="#/sos-builder">${L('SOS message', 'SOS message')}</a></div>`;
+  <div class="card"><h2>${icon('checkShield')} ${L('உதவி செய்தால் உங்களுக்குப் பிரச்சினை வராது', 'Helping will not get you in trouble')}</h2>
+    <ul>${EMBEDDED.rights.map((r) => `<li>${esc(L(r.ta, r.en))}</li>`).join('')}</ul>
+    <p class="small muted">${L('பொதுவான தகவல், சட்ட ஆலோசனை அல்ல.', 'General information, not legal advice.')}</p></div>
+  <div class="btn-row"><a class="btn ghost" href="#/nearby">${icon('hospital')} ${L('அருகிலுள்ள மருத்துவமனை', 'Hospital nearby')}</a>
+  <a class="btn ghost" href="#/sos-builder">${L('SOS செய்தி', 'SOS message')}</a></div>`;
 }
 function bindAccident() {
   bindStepChecklist(EMBEDDED.accidentSteps.length);
@@ -619,7 +642,7 @@ function bindAccident() {
   btn.addEventListener('click', () => {
     if (cpr.timer) { stopCpr(true); return; }
     cpr = { timer: null, startedAt: Date.now(), beats: 0 };
-    btn.textContent = L('Niruthunga', 'Stop');
+    btn.textContent = L('நிறுத்தவும்', 'Stop');
     btn.classList.remove('sos');
     const beatMs = Math.round(60000 / 110);
     const tick = () => {
@@ -633,15 +656,15 @@ function bindAccident() {
       if (count) count.textContent = String(cpr.beats % 30 === 0 ? 30 : cpr.beats % 30);
       const secs = Math.floor((Date.now() - cpr.startedAt) / 1000);
       if (time) time.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-      if (cycles) cycles.textContent = `${L('Cycles (30 compression)', 'Cycles (30 compressions)')}: ${Math.floor(cpr.beats / 30)}`;
+      if (cycles) cycles.textContent = `${L('சுழற்சிகள் (30 அழுத்தங்கள்)', 'Cycles (30 compressions)')}: ${Math.floor(cpr.beats / 30)}`;
       if (cue && cpr.beats % 30 === 0) {
-        cue.textContent = L('30 mudinjudhu — moochu check pannunga / person maathunga. Apram continue pannunga.',
+        cue.textContent = L('30 முடிந்தது — மூச்சைச் சரிபார்க்கவும் / ஆளை மாற்றவும். பிறகு தொடரவும்.',
           '30 done — check breathing / swap person. Then continue.');
       }
     };
     tick();
     cpr.timer = setInterval(tick, beatMs);
-    toast(L('CPR start aayiduchu. Beat-ku azhuthunga.', 'CPR started. Press on every beat.'));
+    toast(L('CPR தொடங்கியது. ஒவ்வொரு துடிப்பிலும் அழுத்தவும்.', 'CPR started. Press on every beat.'));
   });
 }
 
@@ -673,8 +696,8 @@ function updateCheckinPill() {
   pill.classList.remove('hidden');
   pill.classList.toggle('overdue', left <= 0);
   pill.innerHTML = `${icon('clock')} <span>${left <= 0
-    ? L('Check-in time mudinjudhu', 'Check-in overdue')
-    : `${L('Check-in', 'Check-in')} ${fmtCountdown(left)}`}</span>`;
+    ? L('சரிபார்ப்பு நேரம் முடிந்தது', 'Check-in overdue')
+    : `${L('சரிபார்ப்பு', 'Check-in')} ${fmtCountdown(left)}`}</span>`;
 }
 function startCheckinTicker() {
   if (checkinTick) return;
@@ -683,8 +706,8 @@ function startCheckinTicker() {
     const c = checkinState();
     if (c && !c.notified && Date.now() >= c.endAt) {
       c.notified = true; store.set('uyir_checkin', c);
-      notifyLocal(L('Check-in time mudinjudhu. Neenga safe-a?', 'Check-in time is over. Are you safe?'),
-        L('Ungaluku mattum reminder. Trusted person-ku neenga dhaan message anuppanum.',
+      notifyLocal(L('சரிபார்ப்பு நேரம் முடிந்தது. நீங்கள் பாதுகாப்பாக இருக்கிறீர்களா?', 'Check-in time is over. Are you safe?'),
+        L('உங்களுக்கு மட்டுமே நினைவூட்டல். நம்பிக்கையான நபருக்கு நீங்களே செய்தி அனுப்ப வேண்டும்.',
           'Reminder for you only. You must message your trusted person yourself.'), '/#/women');
       if (state.route === 'women') render(false);
     }
@@ -703,17 +726,17 @@ function tripMessageFromForm() {
   const f = $('#tripForm');
   const d = f ? formData(f) : {};
   const lines = [
-    L('En trip details (Uyir Nanban):', 'My trip details (Uyir Nanban):'),
-    `${L('Enga irundhu', 'From')}: ${d.from_place || '-'}`,
-    `${L('Enga poren', 'To')}: ${d.to_place || '-'}`,
+    L('என் பயண விவரங்கள் (Uyir Nanban):', 'My trip details (Uyir Nanban):'),
+    `${L('இருந்து', 'From')}: ${d.from_place || '-'}`,
+    `${L('செல்லும் இடம்', 'To')}: ${d.to_place || '-'}`,
   ];
-  if (d.vehicle_number) lines.push(`${L('Vehicle number', 'Vehicle number')}: ${d.vehicle_number.toUpperCase()}`);
-  if (d.note) lines.push(`${L('Note', 'Note')}: ${d.note}`);
-  if (d.expected_time) lines.push(`${L('Reach aagura time', 'Expected reach time')}: ${d.expected_time}`);
+  if (d.vehicle_number) lines.push(`${L('வாகன எண்', 'Vehicle number')}: ${d.vehicle_number.toUpperCase()}`);
+  if (d.note) lines.push(`${L('குறிப்பு', 'Note')}: ${d.note}`);
+  if (d.expected_time) lines.push(`${L('சென்றடையும் எதிர்பார்ப்பு நேரம்', 'Expected reach time')}: ${d.expected_time}`);
   if (state.tripLocation) {
-    lines.push(`${L('En location (indha nimisham mattum)', 'My location (one-time only)')}: ${mapsPointLink(state.tripLocation.lat, state.tripLocation.lng)}`);
+    lines.push(`${L('என் இருப்பிடம் (இந்த நேரத்திற்கு மட்டும்)', 'My location (one-time only)')}: ${mapsPointLink(state.tripLocation.lat, state.tripLocation.lng)}`);
   }
-  lines.push(L('Reach aana apram message pandren. Reply varala-na call pannunga. Aabathu-na 112.',
+  lines.push(L('சென்றடைந்ததும் செய்தி அனுப்புவேன். பதில் வரவில்லை என்றால் அழைக்கவும். அவசரம்: 112.',
     'I will message when I reach. If no reply, please call me. Emergency: 112.'));
   return lines.join('\n');
 }
@@ -721,103 +744,103 @@ function checkinCardHtml() {
   const c = checkinState();
   if (c && Date.now() >= c.endAt) {
     return `<div class="checkin-overdue" role="alert">
-      <h2>${icon('alert')} ${L('Check-in time mudinjudhu. Neenga safe-a?', 'Check-in time is over. Are you safe?')}</h2>
-      <p>${L('Ungaluku mattum reminder. Trusted person-ku app automatic-a alert anuppadhu — neenga dhaan message anuppanum.',
+      <h2>${icon('alert')} ${L('சரிபார்ப்பு நேரம் முடிந்தது. நீங்கள் பாதுகாப்பாக இருக்கிறீர்களா?', 'Check-in time is over. Are you safe?')}</h2>
+      <p>${L('இது உங்களுக்கு மட்டுமே நினைவூட்டல். செயலி தானாகத் தொடர்புகளுக்கு எச்சரிக்கை அனுப்பாது — நீங்களே செய்தி அனுப்ப வேண்டும்.',
         'This reminder is for you only. The app does not alert contacts automatically — you must send the message.')}</p>
       <div class="btn-row">
-        <button type="button" class="btn success" id="checkinSafe">${icon('check')} ${L('Naan safe', 'I am safe')}</button>
-        <a class="btn sos" href="#/sos-builder">${L('Help venum — SOS anuppunga', 'I need help — send SOS')}</a>
-        <a class="btn ghost" href="tel:112">112 ${L('call', 'call')}</a>
+        <button type="button" class="btn success" id="checkinSafe">${icon('check')} ${L('நான் பாதுகாப்பாக இருக்கிறேன்', 'I am safe')}</button>
+        <a class="btn sos" href="#/sos-builder">${L('எனக்கு உதவி தேவை — SOS அனுப்பவும்', 'I need help — send SOS')}</a>
+        <a class="btn ghost" href="tel:112">112 ${L('அழைக்கவும்', 'call')}</a>
       </div></div>`;
   }
   if (c) {
-    return `<div class="card"><h2>${icon('timer')} ${L('Check-in timer odudhu', 'Check-in timer running')}</h2>
+    return `<div class="card"><h2>${icon('timer')} ${L('சரிபார்ப்பு நேரக்கருவி ஓடுகிறது', 'Check-in timer running')}</h2>
       <p class="timer-display" id="checkinCountdown">${fmtCountdown(c.endAt - Date.now())}</p>
       <div class="progress" aria-hidden="true"><i id="checkinBar"></i></div>
-      <p class="muted">${L('Reach aana apram check-in pannunga. Timer vera page ponaalum, app close panni open pannaalum continue aagum.',
+      <p class="muted">${L('சென்றடைந்ததும் சரிபார்க்கவும். திரைகள் மாறினாலும், செயலியை மீண்டும் திறந்தாலும் நேரக்கருவி தொடரும்.',
         'Check in when you reach. The timer keeps running across screens and app restarts.')}</p>
       <div class="btn-row">
-        <button type="button" class="btn success" id="checkinSafe">${icon('check')} ${L('Naan safe — reach aaiten', 'I am safe — reached')}</button>
-        <button type="button" class="btn ghost" id="checkinExtend">+10 ${L('nimisham', 'min')}</button>
-        <button type="button" class="btn danger-ghost" id="checkinCancel">${L('Timer cancel', 'Cancel timer')}</button>
+        <button type="button" class="btn success" id="checkinSafe">${icon('check')} ${L('நான் பாதுகாப்பாகச் சென்றடைந்தேன்', 'I am safe — reached')}</button>
+        <button type="button" class="btn ghost" id="checkinExtend">+10 ${L('நிமிடம்', 'min')}</button>
+        <button type="button" class="btn danger-ghost" id="checkinCancel">${L('நேரக்கருவியை ரத்து செய்', 'Cancel timer')}</button>
       </div>
       <div id="safeShareBox"></div></div>`;
   }
-  return `<div class="card"><h2>${icon('timer')} ${L('Check-in timer', 'Check-in timer')}</h2>
-    <p class="muted">${L('Reach aagura time-ku timer veinga. Time mudinjudhuna ungaluku mattum reminder varum — trusted person-ku neenga dhaan message anuppanum. App automatic-a yaarkum alert anuppadhu.',
+  return `<div class="card"><h2>${icon('timer')} ${L('சரிபார்ப்பு நேரக்கருவி', 'Check-in timer')}</h2>
+    <p class="muted">${L('நீங்கள் சென்றடைய வேண்டிய நேரத்திற்கு நேரக்கருவியை அமைக்கவும். முடிந்ததும் உங்களுக்கு மட்டுமே நினைவூட்டல் வரும் — நம்பிக்கையான நபருக்கு நீங்களே செய்தி அனுப்ப வேண்டும். செயலி யாருக்கும் தானாக எச்சரிக்கை அனுப்பாது.',
       'Set a timer for when you should reach. When it ends, only you get a reminder — you must message your trusted person. The app never alerts anyone automatically.')}</p>
-    <div class="chip-row" role="group" aria-label="${esc(L('Duration', 'Duration'))}">
-      ${[15, 30, 45, 60].map((m) => `<button type="button" class="chip" data-checkin-min="${m}" aria-pressed="${m === 30}">${m} ${L('nimisham', 'min')}</button>`).join('')}
+    <div class="chip-row" role="group" aria-label="${esc(L('கால அளவு', 'Duration'))}">
+      ${[15, 30, 45, 60].map((m) => `<button type="button" class="chip" data-checkin-min="${m}" aria-pressed="${m === 30}">${m} ${L('நிமிடம்', 'min')}</button>`).join('')}
     </div>
-    <button type="button" class="btn block" id="checkinStart">${L('Timer start pannunga', 'Start timer')}</button></div>`;
+    <button type="button" class="btn block" id="checkinStart">${L('நேரக்கருவியைத் தொடங்கவும்', 'Start timer')}</button></div>`;
 }
 function viewWomen() {
   const saved = store.get('uyir_trip', {});
-  return `<h1 tabindex="-1">${L('Women Safe Trip', 'Women Safe Trip')}</h1>
-  <p class="muted">${L('Trip details trusted person-ku share pannunga, check-in timer veinga. Login thevai illa.',
+  return `<h1 tabindex="-1">${L('பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip')}</h1>
+  <p class="muted">${L('பயண விவரங்களை நம்பிக்கையான நபருடன் பகிர்ந்து, சரிபார்ப்பு நேரக்கருவியை அமைக்கவும். உள்நுழைவு தேவையில்லை.',
     'Share trip details with a trusted person and set a check-in timer. No login needed.')}</p>
   <div class="btn-row">
-    <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('Call pannunga', 'Call now')}</a>
-    <a class="btn ghost" href="tel:181">${icon('phone')} 181 ${L('Women Helpline', 'Women Helpline')}</a>
+    <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('இப்போது அழைக்கவும்', 'Call now')}</a>
+    <a class="btn ghost" href="tel:181">${icon('phone')} 181 ${L('பெண்கள் உதவி எண்', 'Women Helpline')}</a>
   </div>
 
   <form class="card" id="tripForm">
-    <h2>${icon('navigation')} ${L('Trip details', 'Trip details')}</h2>
-    <label class="field">${L('Enga irundhu', 'From')}
+    <h2>${icon('navigation')} ${L('பயண விவரங்கள்', 'Trip details')}</h2>
+    <label class="field">${L('இருந்து', 'From')}
       <input name="from_place" required maxlength="120" autocomplete="off"
-        placeholder="${esc(L('e.g. Guindy bus stop', 'e.g. Guindy bus stop'))}" value="${esc(saved.from_place || '')}"></label>
-    <label class="field">${L('Enga poringa', 'To')}
+        placeholder="${esc(L('எ.கா. கிண்டி பேருந்து நிறுத்தம்', 'e.g. Guindy bus stop'))}" value="${esc(saved.from_place || '')}"></label>
+    <label class="field">${L('செல்லும் இடம்', 'To')}
       <input name="to_place" required maxlength="120" autocomplete="off"
-        placeholder="${esc(L('e.g. Veedu, Velachery', 'e.g. Home, Velachery'))}" value="${esc(saved.to_place || '')}"></label>
-    <label class="field">${L('Vehicle number (optional)', 'Vehicle number (optional)')}
+        placeholder="${esc(L('எ.கா. வீடு, வேளச்சேரி', 'e.g. Home, Velachery'))}" value="${esc(saved.to_place || '')}"></label>
+    <label class="field">${L('வாகன எண் (விருப்பம்)', 'Vehicle number (optional)')}
       <input name="vehicle_number" class="upper" maxlength="30" autocomplete="off"
         placeholder="TN 11 AB 1234" value="${esc(saved.vehicle_number || '')}"></label>
-    <label class="field">${L('Note — driver / colour (optional)', 'Note — driver / colour (optional)')}
+    <label class="field">${L('குறிப்பு — ஓட்டுநர் / நிறம் (விருப்பம்)', 'Note — driver / colour (optional)')}
       <input name="note" maxlength="300" autocomplete="off" value="${esc(saved.note || '')}"></label>
-    <label class="field">${L('Reach aagura time (optional)', 'Expected reach time (optional)')}
-      <span class="helper">${L('Indha time check-in timer-kum use pannalam', 'This time can also set the check-in timer')}</span>
+    <label class="field">${L('சென்றடையும் எதிர்பார்ப்பு நேரம் (விருப்பம்)', 'Expected reach time (optional)')}
+      <span class="helper">${L('இந்த நேரத்தைச் சரிபார்ப்பு நேரக்கருவிக்கும் பயன்படுத்தலாம்', 'This time can also set the check-in timer')}</span>
       <input name="expected_time" type="time" value="${esc(saved.expected_time || '')}"></label>
     <button type="button" class="btn ghost block" id="tripLocBtn">${icon('mapPin')}
-      ${L('Location attach pannunga (tap panna mattum)', 'Attach location (only on tap)')}</button>
+      ${L('இருப்பிடத்தை இணைக்கவும் (தட்டும்போது மட்டும்)', 'Attach location (only on tap)')}</button>
     <p class="small" id="tripLocStatus">${locationStatusHtml(state.tripLocation, 'trip')}</p>
     <div class="btn-row">
       <a class="btn" id="tripShare" target="_blank" rel="noopener" href="${waLink('')}">${icon('message')}
-        ${L('WhatsApp-la share pannunga', 'Share on WhatsApp')}</a>
-      <button type="submit" class="btn ghost">${icon('check')} ${L('Trip save pannunga', 'Save trip')}</button>
+        ${L('WhatsApp-இல் பகிரவும்', 'Share on WhatsApp')}</a>
+      <button type="submit" class="btn ghost">${icon('check')} ${L('பயணத்தைச் சேமிக்கவும்', 'Save trip')}</button>
     </div>
-    <p class="small muted">${L('Neenga WhatsApp-la Send tap panna dhaan message pogum. Live tracking illa. Indha nimisham location mattum.',
+    <p class="small muted">${L('WhatsApp-இல் நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செய்தி செல்லும். நேரடி கண்காணிப்பு இல்லை. இந்த நேரத்தின் இருப்பிடம் மட்டும்.',
       'The message goes only when you tap Send in WhatsApp. No live tracking. One-time location only.')}
-      ${state.user ? '' : L('Save panna trip indha phone-la mattum irukum.', 'A saved trip stays on this phone only.')}</p>
+      ${state.user ? '' : L('சேமித்த பயணம் இந்தத் தொலைபேசியில் மட்டுமே இருக்கும்.', 'A saved trip stays on this phone only.')}</p>
   </form>
 
   <div id="checkinBox">${checkinCardHtml()}</div>
 
-  <div class="card"><h2>${icon('phone')} ${L('Fake call (safety tool)', 'Fake call (safety tool)')}</h2>
-    <p class="muted">${L('Yaavadhu thollai panna, call vandha maari kaattum. Idhu safety tool mattum, real call illa.',
+  <div class="card"><h2>${icon('phone')} ${L('போலி அழைப்பு (பாதுகாப்புக் கருவி)', 'Fake call (safety tool)')}</h2>
+    <p class="muted">${L('யாராவது தொந்தரவு செய்தால், இது வரும் அழைப்பு போலக் காட்டும். பாதுகாப்புக் கருவி மட்டும், உண்மையான அழைப்பு அல்ல.',
       'If someone is troubling you, this looks like an incoming call. Safety tool only, not a real call.')}</p>
-    <label class="field">${L('Caller peru', 'Caller name')}
-      <input id="fakeName" maxlength="40" value="Amma" autocomplete="off"></label>
-    <div class="chip-row" role="group" aria-label="${esc(L('Delay', 'Delay'))}">
-      <button type="button" class="chip" data-fake-delay="0" aria-pressed="true">${L('Udane', 'Now')}</button>
-      <button type="button" class="chip" data-fake-delay="10" aria-pressed="false">10 sec</button>
-      <button type="button" class="chip" data-fake-delay="30" aria-pressed="false">30 sec</button>
+    <label class="field">${L('அழைப்பவர் பெயர்', 'Caller name')}
+      <input id="fakeName" maxlength="40" value="${esc(L('அம்மா', 'Mother'))}" autocomplete="off"></label>
+    <div class="chip-row" role="group" aria-label="${esc(L('தாமதம்', 'Delay'))}">
+      <button type="button" class="chip" data-fake-delay="0" aria-pressed="true">${L('இப்போது', 'Now')}</button>
+      <button type="button" class="chip" data-fake-delay="10" aria-pressed="false">${L('10 வினாடிகள்', '10 sec')}</button>
+      <button type="button" class="chip" data-fake-delay="30" aria-pressed="false">${L('30 வினாடிகள்', '30 sec')}</button>
     </div>
-    <button type="button" class="btn block" id="fakeCallStart">${L('Fake call start pannunga', 'Start fake call')}</button>
+    <button type="button" class="btn block" id="fakeCallStart">${L('போலி அழைப்பைத் தொடங்கவும்', 'Start fake call')}</button>
   </div>
 
-  <div class="card"><h2>${icon('siren')} ${L('Silent SOS', 'Silent SOS')}</h2>
-    <p class="muted">${L('Pesamudiyaadha situation-na, sound illama SOS message ready pannunga. Neenga WhatsApp / SMS-la Send tap panna dhaan pogum.',
+  <div class="card"><h2>${icon('siren')} ${L('அமைதியான SOS', 'Silent SOS')}</h2>
+    <p class="muted">${L('பேச முடியாவிட்டால், அமைதியான SOS செய்தியைத் தயாரிக்கவும். WhatsApp / SMS-இல் நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செல்லும்.',
       'If you cannot speak, prepare a silent SOS message. It goes only when you tap Send in WhatsApp / SMS.')}</p>
-    <button type="button" class="btn sos block" id="silentSosBtn">${L('Silent SOS message ready pannunga', 'Prepare silent SOS message')}</button>
+    <button type="button" class="btn sos block" id="silentSosBtn">${L('அமைதியான SOS செய்தியைத் தயாரிக்கவும்', 'Prepare silent SOS message')}</button>
   </div>
 
-  <h2>${icon('users')} ${L('SOS contacts', 'SOS contacts')}</h2>
+  <h2>${icon('users')} ${L('SOS தொடர்புகள்', 'SOS contacts')}</h2>
   <div id="sosContacts">${state.user ? skeletonCards(1)
-    : loginPrompt('Contacts save panna login venum, appo orey tap-la SOS anuppalam. Trip share, fake call, 112/181 ellame guest-a work aagum.',
+    : loginPrompt('தொடர்புகளைச் சேமிக்க உள்நுழையவும், அப்போது ஒரு தட்டில் SOS அனுப்பலாம். பயணப் பகிர்வு, போலி அழைப்பு, 112/181 எல்லாம் விருந்தினராகவே வேலை செய்யும்.',
         'Login to save contacts for one-tap SOS. Trip share, fake call and 112/181 all work as guest.')}</div>
-  <h2>${L('Save panna trips', 'Saved trips')}</h2>
+  <h2>${L('சேமித்த பயணங்கள்', 'Saved trips')}</h2>
   <div id="tripList">${state.user ? skeletonCards(1)
-    : `<p class="muted">${L('Guest trips indha phone-la mattum save aagum (mela form). Account trips-ku login pannunga.',
+    : `<p class="muted">${L('விருந்தினர் பயணங்கள் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும் (மேலுள்ள படிவம்). கணக்குப் பயணங்களுக்கு உள்நுழையவும்.',
         'Guest trips save on this phone only (form above). Login for account trips.')}</p>`}</div>`;
 }
 function refreshTripShare() {
@@ -836,12 +859,12 @@ async function loadWomenExtras() {
           ${c.relation ? `<span class="badge">${esc(c.relation)}</span>` : ''}</div>
           <span class="muted">${esc(c.phone)}</span>
           <div class="actions">
-            <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} Call</a>
+            <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
             <a class="btn small" target="_blank" rel="noopener" href="${waLink(sosPresetText('danger'), c.phone)}">${icon('message')} WhatsApp SOS</a>
           </div></div>`).join('')
-        : emptyState('users', L('Contacts innum illa', 'No contacts yet'),
-          L('Trusted person add panna, orey tap-la SOS anuppalam.', 'Add a trusted person for one-tap SOS.'),
-          `<a class="btn" href="#/account">${L('Contact add pannunga', 'Add a contact')}</a>`);
+        : emptyState('users', L('இன்னும் தொடர்புகள் இல்லை', 'No contacts yet'),
+          L('ஒரு தட்டில் SOS அனுப்ப நம்பிக்கையான நபரைச் சேர்க்கவும்.', 'Add a trusted person for one-tap SOS.'),
+          `<a class="btn" href="#/account">${L('தொடர்பைச் சேர்க்கவும்', 'Add a contact')}</a>`);
     }
     if (list) {
       list.innerHTML = trips.length ? trips.map((t) => `
@@ -849,16 +872,16 @@ async function loadWomenExtras() {
           <span class="muted small">${t.vehicle_number ? `${esc(t.vehicle_number)} · ` : ''}${esc(fmtDate(t.created_at))}</span>
           <div class="actions">
             <a class="btn small ghost" target="_blank" rel="noopener"
-              href="${waLink(`${L('En trip', 'My trip')}: ${t.from_place} → ${t.to_place}${t.vehicle_number ? `, ${L('vehicle', 'vehicle')} ${t.vehicle_number}` : ''}. ${L('Aabathu-na 112.', 'Emergency: 112.')}`)}">
-              ${icon('share')} ${L('Share again', 'Share again')}</a>
-            <button type="button" class="btn small danger-ghost" data-del-trip="${esc(t.id)}">${icon('trash')} ${L('Delete', 'Delete')}</button>
+              href="${waLink(`${L('என் பயணம்', 'My trip')}: ${t.from_place} → ${t.to_place}${t.vehicle_number ? `, ${L('வாகனம்', 'vehicle')} ${t.vehicle_number}` : ''}. ${L('அவசரம்: 112.', 'Emergency: 112.')}`)}">
+              ${icon('share')} ${L('மீண்டும் பகிரவும்', 'Share again')}</a>
+            <button type="button" class="btn small danger-ghost" data-del-trip="${esc(t.id)}">${icon('trash')} ${L('நீக்கவும்', 'Delete')}</button>
           </div></div>`).join('')
-        : emptyState('navigation', L('Save panna trip illa', 'No saved trips'),
-          L('Mela form-la trip save pannunga.', 'Save a trip using the form above.'));
+        : emptyState('navigation', L('சேமித்த பயணங்கள் இல்லை', 'No saved trips'),
+          L('மேலுள்ள படிவத்தில் பயணத்தைச் சேமிக்கவும்.', 'Save a trip using the form above.'));
       $$('[data-del-trip]', list).forEach((b) => b.addEventListener('click', async () => {
-        const ok = await confirmSheet({ title: L('Trip delete pannalama?', 'Delete this trip?'),
-          body: L('Indha saved trip remove aayidum.', 'This saved trip will be removed.'),
-          confirmLabel: L('Delete pannunga', 'Delete') });
+        const ok = await confirmSheet({ title: L('இந்தப் பயணத்தை நீக்கவா?', 'Delete this trip?'),
+          body: L('இந்தச் சேமித்த பயணம் நீக்கப்படும்.', 'This saved trip will be removed.'),
+          confirmLabel: L('நீக்கவும்', 'Delete') });
         if (!ok) return;
         try { await api(`/api/trips/${encodeURIComponent(b.dataset.delTrip)}`, { method: 'DELETE' }); loadWomenExtras(); }
         catch (err) { toast(err.message); }
@@ -887,20 +910,20 @@ function bindWomen() {
           await api('/api/trips', { method: 'POST', body: {
             from_place: data.from_place, to_place: data.to_place,
             vehicle_number: data.vehicle_number || '', note: data.note || '' } });
-          toast(L('Trip account-la save panniten.', 'Trip saved to your account.'));
+          toast(L('பயணம் உங்கள் கணக்கில் சேமிக்கப்பட்டது.', 'Trip saved to your account.'));
           loadWomenExtras();
         } catch (err) {
-          toast(`${err.message} ${L('Phone-la save panniten.', 'Saved on this phone.')}`);
+          toast(`${err.message} ${L('இந்தத் தொலைபேசியில் சேமிக்கப்பட்டது.', 'Saved on this phone.')}`);
         }
       } else {
-        toast(L('Trip indha phone-la save panniten.', 'Trip saved on this phone.'));
+        toast(L('பயணம் இந்தத் தொலைபேசியில் சேமிக்கப்பட்டது.', 'Trip saved on this phone.'));
       }
     });
   }
   const locBtn = $('#tripLocBtn');
   if (locBtn) locBtn.addEventListener('click', () => {
     const status = $('#tripLocStatus');
-    status.textContent = L('Location edukuren…', 'Getting location…');
+    status.textContent = L('இருப்பிடத்தைப் பெறுகிறது…', 'Getting location…');
     getLocationOnce((loc) => {
       state.tripLocation = loc;
       status.innerHTML = locationStatusHtml(loc, 'trip');
@@ -908,9 +931,9 @@ function bindWomen() {
       refreshTripShare();
     }, (why) => {
       status.innerHTML = why === 'denied'
-        ? L('Location permission varala. Paravala — location illamaalum trip share pannalam.',
+        ? L('இருப்பிட அனுமதி மறுக்கப்பட்டது. பரவாயில்லை — இருப்பிடம் இல்லாமலும் பயணத்தைப் பகிரலாம்.',
             'Location permission denied. No problem — you can still share the trip without it.')
-        : L('Location kedakala. Paravala — place peru type panni share pannunga.',
+        : L('இருப்பிடம் கிடைக்கவில்லை. பரவாயில்லை — இடத்தின் பெயரை எழுதிப் பகிரவும்.',
             'Location unavailable. No problem — type the place name and share.');
     });
   });
@@ -924,33 +947,33 @@ function bindWomen() {
   if (start) start.addEventListener('click', () => {
     const now = Date.now();
     store.set('uyir_checkin', { startedAt: now, endAt: now + selectedCheckinMin * 60000, notified: false });
-    toast(L(`Check-in timer start: ${selectedCheckinMin} nimisham. Reach aana apram "Naan safe" tap pannunga.`,
+    toast(L(`சரிபார்ப்பு நேரக்கருவி தொடங்கியது: ${selectedCheckinMin} நிமிடங்கள். சென்றடைந்ததும் "நான் பாதுகாப்பாக இருக்கிறேன்" எனத் தட்டவும்.`,
       `Check-in timer started: ${selectedCheckinMin} minutes. Tap "I am safe" when you reach.`));
     render(false);
   });
   const safe = $('#checkinSafe');
   if (safe) safe.addEventListener('click', () => {
     store.del('uyir_checkin');
-    toast(L('Nalla vishayam — safe-a reach aaitinga.', 'Good — you reached safely.'));
+    toast(L('நல்லது — நீங்கள் பாதுகாப்பாகச் சென்றடைந்தீர்கள்.', 'Good — you reached safely.'));
     render(false);
     const box = $('#checkinBox');
     if (box) box.insertAdjacentHTML('beforeend',
-      `<div class="card"><p>${L('Trusted person-ku "reach aaiten" sollalama?', 'Tell your trusted person you reached?')}</p>
-       <a class="btn" target="_blank" rel="noopener" href="${waLink(L('Naan safe-a reach aaiten. Nandri!', 'I reached safely. Thank you!'))}">
+      `<div class="card"><p>${L('நீங்கள் சென்றடைந்ததை நம்பிக்கையான நபருக்குச் சொல்லவா?', 'Tell your trusted person you reached?')}</p>
+       <a class="btn" target="_blank" rel="noopener" href="${waLink(L('நான் பாதுகாப்பாகச் சென்றடைந்தேன். நன்றி!', 'I reached safely. Thank you!'))}">
        ${icon('message')} WhatsApp</a></div>`);
   });
   const extend = $('#checkinExtend');
   if (extend) extend.addEventListener('click', () => {
     const c = checkinState(); if (!c) return;
     c.endAt += 10 * 60000; c.notified = false; store.set('uyir_checkin', c);
-    toast(L('+10 nimisham add panniten.', 'Added 10 minutes.'));
+    toast(L('10 நிமிடங்கள் சேர்க்கப்பட்டது.', 'Added 10 minutes.'));
     render(false);
   });
   const cancel = $('#checkinCancel');
   if (cancel) cancel.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: L('Timer cancel pannalama?', 'Cancel the timer?'),
-      body: L('Check-in reminder varadhu.', 'No check-in reminder will come.'),
-      confirmLabel: L('Cancel pannunga', 'Cancel timer') });
+    const ok = await confirmSheet({ title: L('நேரக்கருவியை ரத்து செய்யவா?', 'Cancel the timer?'),
+      body: L('சரிபார்ப்பு நினைவூட்டல் வராது.', 'No check-in reminder will come.'),
+      confirmLabel: L('நேரக்கருவியை ரத்து செய்', 'Cancel timer') });
     if (ok) { store.del('uyir_checkin'); render(false); }
   });
 
@@ -961,7 +984,7 @@ function bindWomen() {
   const fakeBtn = $('#fakeCallStart');
   if (fakeBtn) fakeBtn.addEventListener('click', () => {
     if (selectedFakeDelay > 0) {
-      toast(L(`${selectedFakeDelay} seconds-la fake call varum.`, `Fake call in ${selectedFakeDelay} seconds.`));
+      toast(L(`${selectedFakeDelay} வினாடிகளில் போலி அழைப்பு வரும்.`, `Fake call in ${selectedFakeDelay} seconds.`));
       setTimeout(showFakeCall, selectedFakeDelay * 1000);
     } else showFakeCall();
   });
@@ -984,20 +1007,20 @@ function bindLocRemove(prefix, onRemove) {
 /* Fake call overlay */
 let fakeCallState = { timer: null, startedAt: 0, returnFocus: null };
 function showFakeCall() {
-  const name = ($('#fakeName') && $('#fakeName').value.trim()) || 'Amma';
+  const name = ($('#fakeName') && $('#fakeName').value.trim()) || L('அம்மா', 'Mother');
   const box = $('#fakeCall');
   fakeCallState.returnFocus = document.activeElement;
   box.innerHTML = `<div>
       <div class="fc-avatar">${icon('user')}</div>
       <div class="fc-name">${esc(name)}</div>
-      <div class="fc-status" id="fcStatus">${L('Call varudhu…', 'Incoming call…')}</div>
+      <div class="fc-status" id="fcStatus">${L('அழைப்பு வருகிறது…', 'Incoming call…')}</div>
     </div>
     <div>
       <div class="fc-actions">
-        <button type="button" class="fc-btn fc-decline" id="fcDecline" aria-label="${esc(L('Call cut pannunga', 'Decline call'))}">${icon('phone')}</button>
-        <button type="button" class="fc-btn fc-accept" id="fcAccept" aria-label="${esc(L('Call edunga', 'Accept call'))}">${icon('phone')}</button>
+        <button type="button" class="fc-btn fc-decline" id="fcDecline" aria-label="${esc(L('அழைப்பை மறுக்கவும்', 'Decline call'))}">${icon('phone')}</button>
+        <button type="button" class="fc-btn fc-accept" id="fcAccept" aria-label="${esc(L('அழைப்பை ஏற்கவும்', 'Accept call'))}">${icon('phone')}</button>
       </div>
-      <p class="fc-note">${L('Safety tool — real call illa', 'Safety tool — not a real call')}</p>
+      <p class="fc-note">${L('பாதுகாப்புக் கருவி — உண்மையான அழைப்பு அல்ல', 'Safety tool — not a real call')}</p>
     </div>`;
   box.classList.remove('hidden');
   $('#sosPill').classList.add('hidden');
@@ -1029,28 +1052,28 @@ function hideFakeCall() {
 
 /* ---------------- SOS builder ---------------- */
 const SOS_TEMPLATES = [
-  { id: 'help', t: 'Enakku help venum', e: 'I need help' },
-  { id: 'danger', t: 'Naan aabathula iruken', e: 'I am in danger' },
-  { id: 'vehicle', t: 'Vehicle-la prachanai', e: 'Problem in the vehicle' },
-  { id: 'accident', t: 'Accident aayiduchu', e: 'An accident happened' },
-  { id: 'noreach', t: 'Reach aagala, call pannunga', e: 'I have not reached, please call' },
+  { id: 'help', ta: 'எனக்கு உதவி தேவை', en: 'I need help' },
+  { id: 'danger', ta: 'நான் ஆபத்தில் இருக்கிறேன்', en: 'I am in danger' },
+  { id: 'vehicle', ta: 'வாகனத்தில் பிரச்சினை', en: 'Problem in the vehicle' },
+  { id: 'accident', ta: 'விபத்து நடந்தது', en: 'An accident happened' },
+  { id: 'noreach', ta: 'நான் சென்றடையவில்லை, தயவுசெய்து அழைக்கவும்', en: 'I have not reached, please call' },
 ];
 function sosPresetText(templateId) {
   const tpl = SOS_TEMPLATES.find((x) => x.id === templateId) || SOS_TEMPLATES[0];
-  return `${L(tpl.t, tpl.e)}. ${L('Aabathu-na 112 call pannunga.', 'Emergency: call 112.')}`;
+  return `${L(tpl.ta, tpl.en)}. ${L('அவசரம்: 112-ஐ அழைக்கவும்.', 'Emergency: call 112.')}`;
 }
 function sosMessageFromForm() {
   const draft = store.get('uyir_sos_draft', {});
   const tpl = SOS_TEMPLATES.find((x) => x.id === draft.template) || SOS_TEMPLATES[0];
-  const lines = [`${L('SOS — Uyir Nanban', 'SOS — Uyir Nanban')}: ${L(tpl.t, tpl.e)}.`];
-  if (draft.name) lines.push(`${L('Peru', 'Name')}: ${draft.name}`);
-  if (draft.what) lines.push(`${L('Enna aachu', 'What happened')}: ${draft.what}`);
-  if (draft.place) lines.push(`${L('Place / landmark', 'Place / landmark')}: ${draft.place}`);
-  if (draft.vehicle) lines.push(`${L('Vehicle number', 'Vehicle number')}: ${draft.vehicle.toUpperCase()}`);
+  const lines = [`${L('SOS — Uyir Nanban', 'SOS — Uyir Nanban')}: ${L(tpl.ta, tpl.en)}.`];
+  if (draft.name) lines.push(`${L('பெயர்', 'Name')}: ${draft.name}`);
+  if (draft.what) lines.push(`${L('என்ன நடந்தது', 'What happened')}: ${draft.what}`);
+  if (draft.place) lines.push(`${L('இடம் / அடையாளம்', 'Place / landmark')}: ${draft.place}`);
+  if (draft.vehicle) lines.push(`${L('வாகன எண்', 'Vehicle number')}: ${draft.vehicle.toUpperCase()}`);
   if (state.sosLocation) {
-    lines.push(`${L('En location (indha nimisham mattum)', 'My location (one-time only)')}: ${mapsPointLink(state.sosLocation.lat, state.sosLocation.lng)}`);
+    lines.push(`${L('என் இருப்பிடம் (இந்த நேரத்திற்கு மட்டும்)', 'My location (one-time only)')}: ${mapsPointLink(state.sosLocation.lat, state.sosLocation.lng)}`);
   }
-  lines.push(L('Udane call pannunga. Aabathu perusu-na 112 call pannunga.',
+  lines.push(L('உடனே என்னை அழைக்கவும். தீவிரம் என்றால் 112-ஐ அழைக்கவும்.',
     'Please call me at once. If serious, call 112.'));
   return lines.join('\n');
 }
@@ -1058,52 +1081,52 @@ function viewSosBuilder() {
   const draft = store.get('uyir_sos_draft', {});
   if (!draft.template) draft.template = 'help';
   if (!draft.name && state.user) draft.name = state.user.name;
-  return `<h1 tabindex="-1">${L('SOS Message Builder', 'SOS Message Builder')}</h1>
-  <p class="muted">${L('20 seconds-la clear help message ready pannunga. App automatic-a message anuppadhu — neenga Send tap panna dhaan pogum.',
+  return `<h1 tabindex="-1">${L('SOS செய்தி உருவாக்கி', 'SOS Message Builder')}</h1>
+  <p class="muted">${L('20 வினாடிகளில் தெளிவான உதவிச் செய்தியை உருவாக்கவும். செயலி தானாக அனுப்பாது — நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செல்லும்.',
     'Build a clear help message in 20 seconds. The app never sends automatically — it goes only when you tap Send.')}</p>
   <div class="card">
-    <h2>${L('Enna situation?', 'What is the situation?')}</h2>
-    <div class="chip-row" role="group" aria-label="${esc(L('Template', 'Template'))}">
+    <h2>${L('என்ன நிலைமை?', 'What is the situation?')}</h2>
+    <div class="chip-row" role="group" aria-label="${esc(L('வார்ப்புரு', 'Template'))}">
       ${SOS_TEMPLATES.map((tpl) => `<button type="button" class="chip" data-sos-template="${tpl.id}"
-        aria-pressed="${draft.template === tpl.id}">${esc(L(tpl.t, tpl.e))}</button>`).join('')}
+        aria-pressed="${draft.template === tpl.id}">${esc(L(tpl.ta, tpl.en))}</button>`).join('')}
     </div>
     <form id="sosForm">
-      <label class="field">${L('Unga peru', 'Your name')}
+      <label class="field">${L('உங்கள் பெயர்', 'Your name')}
         <input name="name" maxlength="80" autocomplete="name" value="${esc(draft.name || '')}"></label>
-      <label class="field">${L('Enna aachu (short-a)', 'What happened (short)')}
+      <label class="field">${L('என்ன நடந்தது (சுருக்கமாக)', 'What happened (short)')}
         <input name="what" maxlength="200" autocomplete="off" value="${esc(draft.what || '')}"
-          placeholder="${esc(L('e.g. Oru aalu follow pandraan', 'e.g. A man is following me'))}"></label>
-      <label class="field">${L('Place / landmark', 'Place / landmark')}
+          placeholder="${esc(L('எ.கா. ஒரு நபர் என்னைப் பின்தொடர்கிறார்', 'e.g. A man is following me'))}"></label>
+      <label class="field">${L('இடம் / அடையாளம்', 'Place / landmark')}
         <input name="place" maxlength="120" autocomplete="off" value="${esc(draft.place || '')}"></label>
-      <label class="field">${L('Vehicle number (irundha)', 'Vehicle number (if any)')}
+      <label class="field">${L('வாகன எண் (இருந்தால்)', 'Vehicle number (if any)')}
         <input name="vehicle" class="upper" maxlength="30" autocomplete="off" value="${esc(draft.vehicle || '')}"></label>
     </form>
     <button type="button" class="btn ghost block" id="sosLocBtn">${icon('mapPin')}
-      ${L('Location attach pannunga (tap panna mattum)', 'Attach location (only on tap)')}</button>
+      ${L('இருப்பிடத்தை இணைக்கவும் (தட்டும்போது மட்டும்)', 'Attach location (only on tap)')}</button>
     <p class="small" id="sosLocStatus">${locationStatusHtml(state.sosLocation, 'sos')}</p>
-    <h2>${L('Message preview', 'Message preview')}</h2>
+    <h2>${L('செய்தி முன்னோட்டம்', 'Message preview')}</h2>
     <div class="preview-box" id="sosPreview" aria-live="polite"></div>
-    <p class="caption"><span id="sosCharCount">0</span> ${L('letters', 'characters')}</p>
+    <p class="caption"><span id="sosCharCount">0</span> ${L('எழுத்துகள்', 'characters')}</p>
     <div class="btn-row">
-      <button type="button" class="btn ghost" id="sosCopy">${icon('copy')} Copy</button>
-      <button type="button" class="btn danger-ghost" id="sosClear">${L('Clear pannunga', 'Clear')}</button>
+      <button type="button" class="btn ghost" id="sosCopy">${icon('copy')} ${L('நகலெடுக்கவும்', 'Copy')}</button>
+      <button type="button" class="btn danger-ghost" id="sosClear">${L('அழிக்கவும்', 'Clear')}</button>
     </div>
   </div>
-  <h2>${L('Yaarku anuppalam?', 'Who to send to?')}</h2>
+  <h2>${L('யாருக்கு அனுப்பலாம்?', 'Who to send to?')}</h2>
   <div id="sosRecipients">${state.user ? skeletonCards(1) : `
     <div class="card"><div class="btn-row">
       <a class="btn" id="sosWaGeneric" target="_blank" rel="noopener" href="${waLink('')}">${icon('message')}
-        ${L('WhatsApp-la yaarkavadhu anuppunga', 'Send to someone on WhatsApp')}</a>
+        ${L('WhatsApp-இல் யாருக்காவது அனுப்பவும்', 'Send to someone on WhatsApp')}</a>
       <a class="btn ghost" id="sosSmsGeneric" href="${smsLink('')}">${icon('message')} SMS</a>
     </div>
-    <p class="small muted">${L('Contacts save panna login pannunga — appo orey tap-la anuppalam. Emergency help-ku login thevai illa.',
+    <p class="small muted">${L('ஒரு தட்டில் அனுப்பத் தொடர்புகளைச் சேமிக்க உள்நுழையவும். அவசர உதவிக்கு எப்போதும் உள்நுழைவு தேவையில்லை.',
       'Login to save contacts for one-tap sending. Emergency help never needs login.')}
-      <a href="#/account">Login</a></p></div>`}</div>
+      <a href="#/account">${L('உள்நுழைவு', 'Login')}</a></p></div>`}</div>
   <div class="sticky-actions">
     <a class="btn sos" href="tel:112">${icon('phone')} 112</a>
     <a class="btn" id="sosWaSticky" target="_blank" rel="noopener" href="${waLink('')}">${icon('message')} WhatsApp SOS</a>
   </div>
-  <p class="small muted">${L('App automatic-a message anuppadhu. Neenga Send tap panna dhaan pogum. Aabathu perusu-na 112 call pannunga.',
+  <p class="small muted">${L('செயலி தானாக அனுப்பாது. நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செல்லும். தீவிரம் என்றால் 112-ஐ அழைக்கவும்.',
     'The app never sends automatically. It goes only when you tap Send. If serious, call 112.')}</p>`;
 }
 function refreshSosPreview() {
@@ -1132,12 +1155,12 @@ async function loadSosRecipients() {
         <div class="actions">
           <a class="btn small" target="_blank" rel="noopener" data-sos-wa="${esc(c.phone)}" href="${waLink(sosMessageFromForm(), c.phone)}">${icon('message')} WhatsApp</a>
           <a class="btn small ghost" data-sos-sms="${esc(c.phone)}" href="${smsLink(sosMessageFromForm(), c.phone)}">SMS</a>
-          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} Call</a>
+          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
         </div></div>`).join('')
-      : emptyState('users', L('Contacts innum illa', 'No contacts yet'),
-        L('Trusted person add pannunga, illa keela generic share use pannunga.', 'Add a trusted person, or use generic share below.'),
-        `<div class="btn-row"><a class="btn" href="#/account">${L('Contact add pannunga', 'Add a contact')}</a>
-         <a class="btn ghost" target="_blank" rel="noopener" href="${waLink(sosMessageFromForm())}">WhatsApp share</a></div>`);
+      : emptyState('users', L('இன்னும் தொடர்புகள் இல்லை', 'No contacts yet'),
+        L('நம்பிக்கையான நபரைச் சேர்க்கவும், அல்லது கீழே பொதுப் பகிர்வைப் பயன்படுத்தவும்.', 'Add a trusted person, or use generic share below.'),
+        `<div class="btn-row"><a class="btn" href="#/account">${L('தொடர்பைச் சேர்க்கவும்', 'Add a contact')}</a>
+         <a class="btn ghost" target="_blank" rel="noopener" href="${waLink(sosMessageFromForm())}">${L('WhatsApp-இல் பகிரவும்', 'WhatsApp share')}</a></div>`);
     refreshSosPreview();
   } catch (err) {
     if (box) box.innerHTML = errorState(err.message, 'sosRetry');
@@ -1165,7 +1188,7 @@ function bindSosBuilder() {
   const locBtn = $('#sosLocBtn');
   if (locBtn) locBtn.addEventListener('click', () => {
     const status = $('#sosLocStatus');
-    status.textContent = L('Location edukuren…', 'Getting location…');
+    status.textContent = L('இருப்பிடத்தைப் பெறுகிறது…', 'Getting location…');
     getLocationOnce((loc) => {
       state.sosLocation = loc;
       status.innerHTML = locationStatusHtml(loc, 'sos');
@@ -1173,9 +1196,9 @@ function bindSosBuilder() {
       refreshSosPreview();
     }, (why) => {
       status.innerHTML = why === 'denied'
-        ? L('Location permission varala. Paravala — place peru type panni message anuppalam.',
+        ? L('இருப்பிட அனுமதி மறுக்கப்பட்டது. பரவாயில்லை — இடத்தின் பெயரை எழுதி அனுப்பவும்.',
             'Location permission denied. No problem — type the place name and send.')
-        : L('Location kedakala. Paravala — place peru type pannunga.',
+        : L('இருப்பிடம் கிடைக்கவில்லை. பரவாயில்லை — இடத்தின் பெயரை எழுதவும்.',
             'Location unavailable. No problem — type the place name.');
     });
   });
@@ -1187,7 +1210,7 @@ function bindSosBuilder() {
     store.del('uyir_sos_draft');
     state.sosLocation = null;
     render(false);
-    toast(L('SOS draft clear panniten.', 'SOS draft cleared.'));
+    toast(L('SOS வரைவு அழிக்கப்பட்டது.', 'SOS draft cleared.'));
   });
   refreshSosPreview();
   loadSosRecipients();
@@ -1195,10 +1218,10 @@ function bindSosBuilder() {
 
 /* ---------------- Nearby Help (free maps links, no paid key) ---------------- */
 const NEARBY_CATS = [
-  { id: 'hospital', icon: 'hospital', t: 'Hospital', e: 'Hospital', q: 'hospital' },
-  { id: 'police', icon: 'police', t: 'Police station', e: 'Police station', q: 'police station' },
-  { id: 'bloodbank', icon: 'droplet', t: 'Blood bank', e: 'Blood bank', q: 'blood bank' },
-  { id: 'pharmacy', icon: 'pharmacy', t: 'Pharmacy / medical shop', e: 'Pharmacy', q: 'pharmacy medical shop' },
+  { id: 'hospital', icon: 'hospital', ta: 'மருத்துவமனை', en: 'Hospital', q: 'hospital' },
+  { id: 'police', icon: 'police', ta: 'காவல் நிலையம்', en: 'Police station', q: 'police station' },
+  { id: 'bloodbank', icon: 'droplet', ta: 'இரத்த வங்கி', en: 'Blood bank', q: 'blood bank' },
+  { id: 'pharmacy', icon: 'pharmacy', ta: 'மருந்தகம்', en: 'Pharmacy', q: 'pharmacy medical shop' },
 ];
 function nearbyLinks(cat) {
   const n = state.nearby;
@@ -1218,70 +1241,70 @@ function nearbyCardsHtml() {
     const links = nearbyLinks(cat);
     return `<div class="card list-card nearby-card">
       <div class="row-top"><span class="tile-icon">${icon(cat.icon)}</span>
-        <strong>${esc(L(cat.t, cat.e))}</strong>
-        ${cat.id === n.category ? `<span class="badge open">${L('Select pannirukinga', 'Selected')}</span>` : ''}</div>
+        <strong>${esc(L(cat.ta, cat.en))}</strong>
+        ${cat.id === n.category ? `<span class="badge open">${L('தேர்ந்தெடுக்கப்பட்டது', 'Selected')}</span>` : ''}</div>
       <p class="muted small">${ready
         ? (n.coords
-          ? L(`Unga location pakkathula (${n.radiusKm} km area) ${L(cat.t, cat.e)} theda maps open aagum.`,
-              `Opens maps to find ${cat.e} near your location (${n.radiusKm} km area).`)
-          : L(`"${n.area}" pakkathula ${L(cat.t, cat.e)} theda maps open aagum.`,
-              `Opens maps to find ${cat.e} near "${n.area}".`))
-        : L('Location illa area kudutha, pakathula irukura idam maps-la kaattum.',
+          ? L(`உங்கள் இருப்பிடத்திற்கு அருகில் (${n.radiusKm} கி.மீ. பகுதி) ${L(cat.ta, cat.en)} தேட வரைபடம் திறக்கும்.`,
+              `Opens maps to find ${cat.en} near your location (${n.radiusKm} km area).`)
+          : L(`"${n.area}" அருகில் ${L(cat.ta, cat.en)} தேட வரைபடம் திறக்கும்.`,
+              `Opens maps to find ${cat.en} near "${n.area}".`))
+        : L('இருப்பிடம் அல்லது பகுதியைக் கொடுத்தால், அருகிலுள்ள இடங்களை வரைபடம் காட்டும்.',
             'Give location or an area and maps will show places nearby.')}</p>
       <div class="actions">
         <a class="btn small ${ready ? '' : 'ghost'}" target="_blank" rel="noopener" href="${links.google}">
-          ${icon('navigation')} ${L('Google Maps-la paarunga', 'See on Google Maps')}</a>
+          ${icon('navigation')} ${L('Google Maps-இல் பார்க்கவும்', 'See on Google Maps')}</a>
         <a class="btn small ghost" target="_blank" rel="noopener" href="${links.osm}">
           ${icon('mapPin')} OpenStreetMap</a>
       </div></div>`;
   }).join('')}</div>
-  <p class="small muted">${L('Details Google Maps / OpenStreetMap-la irundhu varum. Pogum munna call panni confirm pannunga. List complete-nu guarantee illa — aabathu-na 112 call pannunga, avanga pakathula hospital solluvaanga.',
+  <p class="small muted">${L('விவரங்கள் Google Maps / OpenStreetMap-இலிருந்து வருகின்றன. செல்வதற்கு முன் அழைத்து உறுதி செய்யவும். பட்டியல் முழுமையானது என உறுதி இல்லை — ஆபத்தில் 112-ஐ அழைக்கவும், அவர்கள் மருத்துவமனைக்கு வழிகாட்டுவார்கள்.',
     'Details come from Google Maps / OpenStreetMap. Call and confirm before going. The list is not guaranteed complete — in danger call 112 and they will guide you to a hospital.')}</p>`;
 }
 function viewNearby() {
   const n = state.nearby;
   let statusBox = '';
   if (n.status === 'denied') {
-    statusBox = `<div class="panel warn">${icon('alert')}<p>${L('Location permission varala. Paravala — area peru type panni thedunga, illa 112/108 call pannunga.',
+    statusBox = `<div class="panel warn">${icon('alert')}<p>${L('இருப்பிட அனுமதி மறுக்கப்பட்டது. பரவாயில்லை — பகுதிப் பெயரால் தேடவும், அல்லது 112/108-ஐ அழைக்கவும்.',
       'Location permission denied. No problem — search by area name, or call 112/108.')}</p></div>`;
   } else if (n.status === 'unavailable' || n.status === 'unsupported') {
-    statusBox = `<div class="panel warn">${icon('alert')}<p>${L('Indha phone-la location kedakala. Area peru type panni thedunga.',
+    statusBox = `<div class="panel warn">${icon('alert')}<p>${L('இந்தத் தொலைபேசியில் இருப்பிடம் கிடைக்கவில்லை. பகுதிப் பெயரால் தேடவும்.',
       'Location is unavailable on this phone. Search by area name.')}</p></div>`;
   } else if (!navigator.onLine) {
-    statusBox = `<div class="panel warn">${icon('wifiOff')}<p>${L('Offline irukinga — maps open aaga internet venum. Emergency numbers keela iruku, call pannalam.',
+    statusBox = `<div class="panel warn">${icon('wifiOff')}<p>${L('நீங்கள் ஆஃப்லைனில் இருக்கிறீர்கள் — வரைபடத்திற்கு இணையம் தேவை. கீழுள்ள அவசர எண்கள் அழைப்பில் தொடர்ந்து வேலை செய்யும்.',
       'You are offline — maps need internet. Emergency numbers below still work by call.')}</p></div>`;
   }
-  return `<h1 tabindex="-1">${L('Nearby Help', 'Nearby Help')}</h1>
-  <p class="muted">${L('Pakathula hospital, police station, blood bank, pharmacy — free maps-la thedunga.',
+  return `<h1 tabindex="-1">${L('அருகிலுள்ள உதவி', 'Nearby Help')}</h1>
+  <p class="muted">${L('அருகிலுள்ள மருத்துவமனை, காவல் நிலையம், இரத்த வங்கி அல்லது மருந்தகத்தைக் கண்டறியவும் — இலவச வரைபடத் தேடல்.',
     'Find a hospital, police station, blood bank or pharmacy nearby — free maps search.')}</p>
   <div class="btn-row">
     <a class="btn sos" href="tel:112">${icon('phone')} 112</a>
-    <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 Ambulance</a>
+    <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 ${L('ஆம்புலன்ஸ்', 'Ambulance')}</a>
   </div>
   ${statusBox}
-  <div class="chip-row" role="group" aria-label="${esc(L('Category', 'Category'))}">
+  <div class="chip-row" role="group" aria-label="${esc(L('வகை', 'Category'))}">
     ${NEARBY_CATS.map((c) => `<button type="button" class="chip" data-nearby-cat="${c.id}"
-      aria-pressed="${n.category === c.id}">${icon(c.icon)} ${esc(L(c.t, c.e))}</button>`).join('')}
+      aria-pressed="${n.category === c.id}">${icon(c.icon)} ${esc(L(c.ta, c.en))}</button>`).join('')}
   </div>
   <div class="card">
-    <h2>${icon('mapPin')} ${L('Enga thedanum?', 'Where to search?')}</h2>
-    <p class="muted">${L('Pakathula irukura help kaatta location venum. Tap panna mattum ketkum, save panna maatom. Indha nimisham location mattum, live tracking illa.',
+    <h2>${icon('mapPin')} ${L('எங்கே தேட வேண்டும்?', 'Where to search?')}</h2>
+    <p class="muted">${L('அருகிலுள்ள உதவியைக் காட்ட இருப்பிடம் உதவும். நீங்கள் தட்டும்போது மட்டுமே கேட்கும், ஒருபோதும் சேமிக்காது. இந்த நேரத்தின் இருப்பிடம் மட்டும், நேரடி கண்காணிப்பு இல்லை.',
       'Location helps show nearby help. Asked only when you tap, never saved. One-time location only, no live tracking.')}</p>
     <button type="button" class="btn block" id="nearbyLocBtn">${icon('navigation')}
-      ${L('En location use pannunga', 'Use my location')}</button>
+      ${L('என் இருப்பிடத்தைப் பயன்படுத்தவும்', 'Use my location')}</button>
     <p class="small" id="nearbyLocStatus">${n.coords
-      ? `${icon('check')} ${L('Location kedachiduchu', 'Location found')}: <a href="${mapsPointLink(n.coords.lat, n.coords.lng)}" target="_blank" rel="noopener">${n.coords.lat.toFixed(5)}, ${n.coords.lng.toFixed(5)}</a>`
-      : L('Location innum edukala.', 'Location not taken yet.')}</p>
-    ${n.coords ? `<div class="chip-row" role="group" aria-label="${esc(L('Radius', 'Radius'))}">
+      ? `${icon('check')} ${L('இருப்பிடம் கிடைத்தது', 'Location found')}: <a href="${mapsPointLink(n.coords.lat, n.coords.lng)}" target="_blank" rel="noopener">${n.coords.lat.toFixed(5)}, ${n.coords.lng.toFixed(5)}</a>`
+      : L('இருப்பிடம் இன்னும் எடுக்கப்படவில்லை.', 'Location not taken yet.')}</p>
+    ${n.coords ? `<div class="chip-row" role="group" aria-label="${esc(L('சுற்றளவு', 'Radius'))}">
       ${[2, 5, 10].map((km) => `<button type="button" class="chip" data-nearby-radius="${km}"
-        aria-pressed="${n.radiusKm === km}">${km} km</button>`).join('')}</div>` : ''}
+        aria-pressed="${n.radiusKm === km}">${km} ${L('கி.மீ.', 'km')}</button>`).join('')}</div>` : ''}
     <form id="nearbyAreaForm">
-      <label class="field">${L('Illa area / city peru type pannunga', 'Or type an area / city name')}
+      <label class="field">${L('அல்லது பகுதி / நகரப் பெயரை எழுதவும்', 'Or type an area / city name')}
         <input name="area" maxlength="80" autocomplete="off" value="${esc(n.area)}"
-          placeholder="${esc(L('e.g. Velachery, Chennai', 'e.g. Velachery, Chennai'))}"></label>
+          placeholder="${esc(L('எ.கா. வேளச்சேரி, சென்னை', 'e.g. Velachery, Chennai'))}"></label>
       <button type="submit" class="btn ghost block" ${navigator.onLine ? '' : 'disabled'}>
-        ${icon('search')} ${L('Indha area-la thedunga', 'Search in this area')}</button>
-      ${navigator.onLine ? '' : `<p class="small muted">${L('Offline-la area search work aagadhu. Online vandha try pannunga.',
+        ${icon('search')} ${L('இந்தப் பகுதியில் தேடவும்', 'Search in this area')}</button>
+      ${navigator.onLine ? '' : `<p class="small muted">${L('ஆஃப்லைனில் பகுதித் தேடல் வேலை செய்யாது. மீண்டும் ஆன்லைன் வந்ததும் முயற்சிக்கவும்.',
         'Area search does not work offline. Try when back online.')}</p>`}
     </form>
   </div>
@@ -1299,11 +1322,11 @@ function bindNearby() {
   const locBtn = $('#nearbyLocBtn');
   if (locBtn) locBtn.addEventListener('click', () => {
     const status = $('#nearbyLocStatus');
-    if (status) status.textContent = L('Location edukuren…', 'Getting location…');
+    if (status) status.textContent = L('இருப்பிடத்தைப் பெறுகிறது…', 'Getting location…');
     getLocationOnce((loc) => {
       state.nearby.coords = loc;
       state.nearby.status = 'granted';
-      toast(L('Location kedachiduchu. Keela maps-la paarunga.', 'Location found. See maps below.'));
+      toast(L('இருப்பிடம் கிடைத்தது. கீழே வரைபடத்தில் பார்க்கவும்.', 'Location found. See maps below.'));
       render(false);
     }, (why) => {
       state.nearby.status = why;
@@ -1326,71 +1349,86 @@ function bindNearby() {
 /* ---------------- Blood ---------------- */
 function donorBadgeHtml(donor) {
   return donor && donor.verified
-    ? `<span class="badge verified">${icon('checkShield')} ${L('Admin verified', 'Admin verified')}</span>`
-    : `<span class="badge">${icon('user')} ${L('Self-declared', 'Self-declared')}</span>`;
+    ? `<span class="badge verified">${icon('checkShield')} ${L('நிர்வாகி சரிபார்த்தார்', 'Admin verified')}</span>`
+    : `<span class="badge">${icon('user')} ${L('தானே அறிவித்தது', 'Self-declared')}</span>`;
 }
 function eligibilityHtml(lastDate) {
-  if (!lastDate) return `<span class="muted small">${L('Last donation date sollala', 'Last donation date not given')}</span>`;
+  if (!lastDate) return `<span class="muted small">${L('கடைசி இரத்த தானத் தேதி கொடுக்கப்படவில்லை', 'Last donation date not given')}</span>`;
   const days = Math.floor((Date.now() - new Date(lastDate).getTime()) / 86400000);
   if (Number.isNaN(days)) return '';
   if (days < 90) {
     return `<span class="badge urgent">${icon('clock')} ${L(
-      `Last donation ${fmtDate(lastDate)} — 90 naal aagala (${days} naal), donate panna mudiyaama irukalam. Blood bank-la confirm pannunga.`,
+      `கடைசி தானம் ${fmtDate(lastDate)} — 90 நாட்களுக்குள் (${days} நாட்கள்), தானம் செய்ய முடியாமல் இருக்கலாம். இரத்த வங்கியில் உறுதி செய்யவும்.`,
       `Last donation ${fmtDate(lastDate)} — under 90 days (${days} days), may not be able to donate. Confirm at the blood bank.`)}</span>`;
   }
-  return `<span class="muted small">${L('Last donation', 'Last donation')}: ${esc(fmtDate(lastDate))} (${days} ${L('naal munnadi', 'days ago')})</span>`;
+  return `<span class="muted small">${L('கடைசி தானம்', 'Last donation')}: ${esc(fmtDate(lastDate))} (${days} ${L('நாட்களுக்கு முன்', 'days ago')})</span>`;
 }
 function expiryHtml(r) {
   const exp = r.expiresAt || r.expires_at;
   if (!exp) return '';
   const leftMs = new Date(exp).getTime() - Date.now();
   if (Number.isNaN(leftMs)) return '';
-  if (leftMs <= 0) return `<span class="badge closed">${icon('clock')} ${L('Time mudinjudhu (expired)', 'Expired')}</span>`;
+  if (leftMs <= 0) return `<span class="badge closed">${icon('clock')} ${L('காலாவதியானது', 'Expired')}</span>`;
   const hours = Math.floor(leftMs / 3600000);
   const mins = Math.floor((leftMs % 3600000) / 60000);
-  const left = hours >= 24 ? `${Math.floor(hours / 24)} ${L('naal', 'days')}`
-    : hours >= 1 ? `${hours} ${L('hours', 'hours')}` : `${mins} ${L('nimisham', 'minutes')}`;
-  return `<span class="badge urgent">${icon('clock')} ${L(`Innum ${left} open`, `Open for ${left} more`)} · ${esc(fmtDateTime(exp))} ${L('varai', '')}</span>`;
+  const left = hours >= 24 ? `${Math.floor(hours / 24)} ${L('நாட்கள்', 'days')}`
+    : hours >= 1 ? `${hours} ${L('மணி நேரம்', 'hours')}` : `${mins} ${L('நிமிடம்', 'minutes')}`;
+  return `<span class="badge urgent">${icon('clock')} ${L(`மேலும் ${left} திறந்திருக்கும்`, `Open for ${left} more`)} · ${esc(fmtDateTime(exp))} ${L('வரை', '')}</span>`;
 }
 function urgencyBadge(u) {
-  const map = { critical: ['critical', 'alert', 'Critical — romba urgent', 'Critical'],
-    urgent: ['urgent', 'clock', 'Urgent', 'Urgent'], normal: ['', 'info', 'Normal', 'Normal'] };
+  const map = { critical: ['critical', 'alert', 'மிகவும் அவசரம்', 'Critical'],
+    urgent: ['urgent', 'clock', 'அவசரம்', 'Urgent'], normal: ['', 'info', 'சாதாரணம்', 'Normal'] };
   const m = map[u] || map.normal;
   return `<span class="badge ${m[0]}">${icon(m[1])} ${L(m[2], m[3])}</span>`;
 }
+function statusLabel(status) {
+  const map = { open: ['திறந்தது', 'Open'], fulfilled: ['நிறைவேற்றப்பட்டது', 'Fulfilled'],
+    expired: ['காலாவதியானது', 'Expired'], resolved: ['தீர்க்கப்பட்டது', 'Resolved'],
+    dismissed: ['நிராகரிக்கப்பட்டது', 'Dismissed'], removed: ['நீக்கப்பட்டது', 'Removed'],
+    new: ['புதியது', 'New'], read: ['படிக்கப்பட்டது', 'Read'] };
+  const pair = map[status];
+  return pair ? L(pair[0], pair[1]) : String(status || '');
+}
+function categoryLabel(category) {
+  const map = { problem: ['பிரச்சினை', 'Problem'], idea: ['யோசனை', 'Idea'],
+    blood_report: ['இரத்தப் புகார்', 'Blood report'], other: ['வேறு', 'Other'],
+    feedback: ['கருத்து', 'Feedback'] };
+  const pair = map[category];
+  return pair ? L(pair[0], pair[1]) : String(category || '');
+}
 function requestShareText(r) {
   return [
-    `${L('Blood thevai', 'Blood needed')}: ${r.blood_group} — ${r.units} ${L('units', 'units')}`,
-    `${L('Hospital', 'Hospital')}: ${r.hospital}, ${r.area}`,
-    r.note ? `${L('Note', 'Note')}: ${r.note}` : '',
-    `${L('Contact', 'Contact')}: ${r.contact_phone}`,
-    L('Blood-ku panam kudukkadhinga. Licensed blood bank / hospital-la mattum donate pannunga. (Uyir Nanban by CodeQor)',
+    `${L('இரத்தம் தேவை', 'Blood needed')}: ${r.blood_group} — ${r.units} ${L('அலகுகள்', 'units')}`,
+    `${L('மருத்துவமனை', 'Hospital')}: ${r.hospital}, ${r.area}`,
+    r.note ? `${L('குறிப்பு', 'Note')}: ${r.note}` : '',
+    `${L('தொடர்பு', 'Contact')}: ${r.contact_phone}`,
+    L('இரத்தத்திற்கு ஒருபோதும் பணம் கொடுக்காதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும். (Uyir Nanban by CodeQor)',
       'Never pay for blood. Donate only at a licensed blood bank / hospital. (Uyir Nanban by CodeQor)'),
   ].filter(Boolean).join('\n');
 }
 function reportSheet(targetType, targetId, label) {
   const reasons = [
-    ['fake', L('Fake request / donor', 'Fake request / donor')],
-    ['money_asked', L('Panam ketkaanga', 'Asking for money')],
-    ['wrong_number', L('Wrong number', 'Wrong number')],
-    ['already_fulfilled', L('Already fulfilled / mudinjudhu', 'Already fulfilled')],
-    ['other', L('Vera problem', 'Other problem')],
+    ['fake', L('போலி கோரிக்கை / தானம் செய்பவர்', 'Fake request / donor')],
+    ['money_asked', L('பணம் கேட்கிறார்கள்', 'Asking for money')],
+    ['wrong_number', L('தவறான எண்', 'Wrong number')],
+    ['already_fulfilled', L('ஏற்கனவே நிறைவேற்றப்பட்டது', 'Already fulfilled')],
+    ['other', L('வேறு பிரச்சினை', 'Other problem')],
   ];
   let selected = 'fake';
-  openSheet(`<h2>${icon('flag')} ${L('Fake-nu report pannunga', 'Report as fake')}</h2>
+  openSheet(`<h2>${icon('flag')} ${L('போலி எனப் புகாரளிக்கவும்', 'Report as fake')}</h2>
     <p class="muted">${esc(label)}</p>
-    <div class="chip-row" role="group" aria-label="${esc(L('Reason', 'Reason'))}">
+    <div class="chip-row" role="group" aria-label="${esc(L('காரணம்', 'Reason'))}">
       ${reasons.map(([id, text]) => `<button type="button" class="chip" data-report-reason="${id}"
         aria-pressed="${id === selected}">${esc(text)}</button>`).join('')}
     </div>
-    <label class="field">${L('Details (optional)', 'Details (optional)')}
-      <textarea id="reportDetails" maxlength="500" placeholder="${esc(L('Enna problem nu short-a sollunga', 'Briefly say what is wrong'))}"></textarea></label>
-    <p class="small muted">${L('Unga peru request owner-ku theriyaadhu. Admin check pannuvaanga.',
+    <label class="field">${L('விவரங்கள் (விருப்பம்)', 'Details (optional)')}
+      <textarea id="reportDetails" maxlength="500" placeholder="${esc(L('என்ன தவறு எனச் சுருக்கமாகச் சொல்லவும்', 'Briefly say what is wrong'))}"></textarea></label>
+    <p class="small muted">${L('உங்கள் பெயர் கோரிக்கையின் உரிமையாளருக்குக் காட்டப்படாது. நிர்வாகி சரிபார்ப்பார்.',
       'Your name is not shown to the request owner. Admin will check.')}</p>
     <div class="btn-row">
-      <button type="button" class="btn ghost" id="reportCancel">${L('Cancel', 'Cancel')}</button>
-      <button type="button" class="btn sos" id="reportSubmit">${L('Report anuppunga', 'Send report')}</button>
-    </div>`, L('Report', 'Report'));
+      <button type="button" class="btn ghost" id="reportCancel">${L('ரத்து செய்', 'Cancel')}</button>
+      <button type="button" class="btn sos" id="reportSubmit">${L('புகாரை அனுப்பவும்', 'Send report')}</button>
+    </div>`, L('புகார்', 'Report'));
   $$('[data-report-reason]').forEach((chip) => chip.addEventListener('click', () => {
     selected = chip.dataset.reportReason;
     $$('[data-report-reason]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
@@ -1398,95 +1436,95 @@ function reportSheet(targetType, targetId, label) {
   $('#reportCancel').addEventListener('click', closeSheet);
   $('#reportSubmit').addEventListener('click', async (ev) => {
     const btn = ev.currentTarget;
-    setBusy(btn, true, L('Anuppuren…', 'Sending…'));
+    setBusy(btn, true, L('அனுப்புகிறது…', 'Sending…'));
     try {
       await api('/api/reports', { method: 'POST', body: {
         targetType, targetId: String(targetId),
         target_type: targetType, target_id: String(targetId), reason: selected,
         details: ($('#reportDetails') && $('#reportDetails').value.trim()) || '' } });
       closeSheet();
-      toast(L('Report anuppiten. Admin check pannuvaanga. Nandri.',
+      toast(L('புகார் அனுப்பப்பட்டது. நிர்வாகி சரிபார்ப்பார். நன்றி.',
         'Report sent. Admin will check. Thank you.'));
     } catch (err) {
       setBusy(btn, false);
       toast(err.status === 429
-        ? L('Romba report pannitinga. Konjam wait pannunga.', 'Too many reports. Please wait a while.')
+        ? L('அதிகப் புகார்கள். சிறிது நேரம் காத்திருக்கவும்.', 'Too many reports. Please wait a while.')
         : err.message);
     }
   });
 }
 function viewBlood() {
-  return `<h1 tabindex="-1">${L('Blood Help', 'Blood Help')}</h1>
-  <div class="panel warn">${icon('alert')}<p>${L('Request verify pannunga. Blood-ku yaarkum panam kudukkadhinga. Licensed blood bank / hospital-la mattum donate pannunga.',
+  return `<h1 tabindex="-1">${L('இரத்த உதவி', 'Blood Help')}</h1>
+  <div class="panel warn">${icon('alert')}<p>${L('கோரிக்கையைச் சரிபார்க்கவும். இரத்தத்திற்கு யாருக்கும் ஒருபோதும் பணம் கொடுக்காதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும்.',
     'Verify the request. Never pay anyone for blood. Donate only at a licensed blood bank / hospital.')}</p></div>
 
-  <h2>${icon('search')} ${L('Donor thedunga', 'Find a donor')}</h2>
+  <h2>${icon('search')} ${L('தானம் செய்பவரைக் கண்டறியவும்', 'Find a donor')}</h2>
   <form class="card" id="donorSearchForm">
-    <label class="field">${L('Blood group (patient-oda group)', 'Blood group (patient group)')}
-      <span class="helper">${L('Compatible donors-um kaattum, exact group mudhal-la', 'Compatible donors shown too, exact group first')}</span>
-      <select name="group">${groupOptions('', L('Ellaa group-um', 'All groups'))}</select></label>
-    <label class="field">${L('Area / city', 'Area / city')}
-      <input name="area" maxlength="80" autocomplete="off" placeholder="${esc(L('e.g. Velachery', 'e.g. Velachery'))}"></label>
-    <button type="submit" class="btn block">${icon('search')} ${L('Donors thedunga', 'Search donors')}</button>
-    <p class="small muted">${icon('checkShield')} <strong>${L('Admin verified', 'Admin verified')}</strong> =
-      ${L('admin identity/group check pannirukaanga.', 'admin checked identity/group.')}
-      ${icon('user')} <strong>${L('Self-declared', 'Self-declared')}</strong> =
-      ${L('donor sonnadhu, innum check pannala. Eppovum verify pannunga.',
+    <label class="field">${L('இரத்த வகை (நோயாளியின் வகை)', 'Blood group (patient group)')}
+      <span class="helper">${L('பொருந்தும் தானம் செய்பவர்களும் காட்டப்படுவார்கள், சரியான வகை முதலில்', 'Compatible donors shown too, exact group first')}</span>
+      <select name="group">${groupOptions('', L('எல்லா வகைகளும்', 'All groups'))}</select></label>
+    <label class="field">${L('பகுதி / நகரம்', 'Area / city')}
+      <input name="area" maxlength="80" autocomplete="off" placeholder="${esc(L('எ.கா. வேளச்சேரி', 'e.g. Velachery'))}"></label>
+    <button type="submit" class="btn block">${icon('search')} ${L('தானம் செய்பவர்களைத் தேடவும்', 'Search donors')}</button>
+    <p class="small muted">${icon('checkShield')} <strong>${L('நிர்வாகி சரிபார்த்தார்', 'Admin verified')}</strong> =
+      ${L('நிர்வாகி அடையாளம்/வகையைச் சரிபார்த்தார்.', 'admin checked identity/group.')}
+      ${icon('user')} <strong>${L('தானே அறிவித்தது', 'Self-declared')}</strong> =
+      ${L('தானம் செய்பவர் சொன்னது, இன்னும் சரிபார்க்கப்படவில்லை. எப்போதும் சரிபார்க்கவும்.',
         'donor said so, not yet checked. Always verify.')}</p>
   </form>
-  <div id="donorResults"><p class="muted">${L('Group / area select panni search pannunga.', 'Select a group / area and search.')}</p></div>
+  <div id="donorResults"><p class="muted">${L('வகை / பகுதியைத் தேர்ந்தெடுத்துத் தேடவும்.', 'Select a group / area and search.')}</p></div>
 
-  <h2>${icon('droplet')} ${L('Blood requests (open)', 'Blood requests (open)')}</h2>
+  <h2>${icon('droplet')} ${L('இரத்தக் கோரிக்கைகள் (திறந்தவை)', 'Blood requests (open)')}</h2>
   <form class="card" id="requestFilterForm">
-    <label class="field">${L('Blood group filter', 'Blood group filter')}
-      <select name="group">${groupOptions('', L('Ellaa group-um', 'All groups'))}</select></label>
-    <label class="field">${L('Area filter', 'Area filter')}
+    <label class="field">${L('இரத்த வகை வடிகட்டி', 'Blood group filter')}
+      <select name="group">${groupOptions('', L('எல்லா வகைகளும்', 'All groups'))}</select></label>
+    <label class="field">${L('பகுதி வடிகட்டி', 'Area filter')}
       <input name="area" maxlength="80" autocomplete="off"></label>
-    <button type="submit" class="btn ghost block">${L('Filter pannunga', 'Apply filter')}</button>
+    <button type="submit" class="btn ghost block">${L('வடிகட்டியைப் பயன்படுத்தவும்', 'Apply filter')}</button>
   </form>
   <div id="requestList">${skeletonCards(2)}</div>
 
-  <h2>${L('Blood request create pannunga', 'Create a blood request')}</h2>
+  <h2>${L('இரத்தக் கோரிக்கையை உருவாக்கவும்', 'Create a blood request')}</h2>
   <div id="createRequestBox">${state.user ? `
   <form class="card" id="bloodRequestForm">
-    <label class="field">${L('Blood group', 'Blood group')}
+    <label class="field">${L('இரத்த வகை', 'Blood group')}
       <select name="blood_group" required>${groupOptions(state.user.blood_group || '')}</select></label>
-    <label class="field">${L('Units (1-20)', 'Units (1-20)')}
+    <label class="field">${L('அலகுகள் (1-20)', 'Units (1-20)')}
       <input name="units" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
-    <label class="field">${L('Hospital peru', 'Hospital name')}
+    <label class="field">${L('மருத்துவமனைப் பெயர்', 'Hospital name')}
       <input name="hospital" required maxlength="120" autocomplete="off"></label>
-    <label class="field">${L('Area', 'Area')}
+    <label class="field">${L('பகுதி', 'Area')}
       <input name="area" required maxlength="80" autocomplete="off" value="${esc(state.user.area || '')}"></label>
-    <label class="field">${L('Contact phone', 'Contact phone')}
+    <label class="field">${L('தொடர்புத் தொலைபேசி', 'Contact phone')}
       <input name="contact_phone" required maxlength="20" autocomplete="tel" inputmode="tel"
-        placeholder="${esc(L('10-digit number', '10-digit number'))}"></label>
-    <span class="field"><strong>${L('Urgency', 'Urgency')}</strong>
-      <span class="chip-row" role="group" aria-label="Urgency">
-        <button type="button" class="chip" data-urgency="normal" aria-pressed="false">Normal</button>
-        <button type="button" class="chip" data-urgency="urgent" aria-pressed="true">Urgent</button>
-        <button type="button" class="chip" data-urgency="critical" aria-pressed="false">Critical</button>
+        placeholder="${esc(L('10 இலக்க எண்', '10-digit number'))}"></label>
+    <span class="field"><strong>${L('அவசர நிலை', 'Urgency')}</strong>
+      <span class="chip-row" role="group" aria-label="${esc(L('அவசர நிலை', 'Urgency'))}">
+        <button type="button" class="chip" data-urgency="normal" aria-pressed="false">${L('சாதாரணம்', 'Normal')}</button>
+        <button type="button" class="chip" data-urgency="urgent" aria-pressed="true">${L('அவசரம்', 'Urgent')}</button>
+        <button type="button" class="chip" data-urgency="critical" aria-pressed="false">${L('மிகவும் அவசரம்', 'Critical')}</button>
       </span></span>
-    <label class="field">${L('Request evlo neram open irukkanum?', 'How long should the request stay open?')}
-      <span class="helper">${L('Time mudinjudhuna request automatic-a close aagum. Thevai-na renew pannalam.',
+    <label class="field">${L('கோரிக்கை எவ்வளவு நேரம் திறந்திருக்க வேண்டும்?', 'How long should the request stay open?')}
+      <span class="helper">${L('நேரம் முடிந்ததும் கோரிக்கை தானாக மூடப்படும். தேவைப்பட்டால் புதுப்பிக்கலாம்.',
         'When time ends the request closes automatically. You can renew if needed.')}</span>
       <select name="expiry_days">
-        <option value="1">1 ${L('naal', 'day')}</option>
-        <option value="3" selected>3 ${L('naal', 'days')}</option>
-        <option value="7">7 ${L('naal', 'days')}</option>
+        <option value="1">1 ${L('நாட்கள்', 'day')}</option>
+        <option value="3" selected>3 ${L('நாட்கள்', 'days')}</option>
+        <option value="7">7 ${L('நாட்கள்', 'days')}</option>
       </select></label>
-    <label class="field">${L('Note (optional)', 'Note (optional)')}
-      <textarea name="note" maxlength="300" placeholder="${esc(L('Patient details share pannadhinga — hospital + group mattum podhum',
+    <label class="field">${L('குறிப்பு (விருப்பம்)', 'Note (optional)')}
+      <textarea name="note" maxlength="300" placeholder="${esc(L('நோயாளி விவரங்களைப் பகிராதீர்கள் — மருத்துவமனை + வகை போதும்',
         'Do not share patient details — hospital + group is enough'))}"></textarea></label>
-    <button type="submit" class="btn block">${L('Request publish pannunga', 'Publish request')}</button>
-    <p class="small muted">${L('Fake request podadhinga — report vandha admin remove pannuvaanga. Blood-ku panam kekkadhinga, kudukkadhinga.',
+    <button type="submit" class="btn block">${L('கோரிக்கையை வெளியிடவும்', 'Publish request')}</button>
+    <p class="small muted">${L('போலிக் கோரிக்கைகளை இடாதீர்கள் — புகாரளிக்கப்பட்டவற்றை நிர்வாகி நீக்குவார். இரத்தத்திற்கு ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ செய்யாதீர்கள்.',
       'Do not post fake requests — admin removes reported ones. Never ask or pay money for blood.')}</p>
-  </form>` : loginPrompt('Request create panna login venum, appo unga request-a neenga manage / renew pannalam. Donor search + request board guest-a paakalam.',
+  </form>` : loginPrompt('கோரிக்கையை உருவாக்க உள்நுழையவும், அப்போது உங்கள் கோரிக்கையை நிர்வகிக்க / புதுப்பிக்கலாம். தானம் செய்பவர் தேடல் + கோரிக்கைப் பலகையை விருந்தினராகப் பார்க்கலாம்.',
       'Login to create a request so you can manage / renew it. Donor search and the request board work as guest.')}</div>
   <div id="requestSuccess"></div>
 
-  <h2>${L('Donor-a register pannunga', 'Register as a donor')}</h2>
+  <h2>${L('தானம் செய்பவராகப் பதிவு செய்யவும்', 'Register as a donor')}</h2>
   <div id="donorBox">${state.user ? skeletonCards(1)
-    : loginPrompt('Donor list-la vara login venum. Unga phone kaatanuma nu neenga dhaan decide pannuvinga.',
+    : loginPrompt('தானம் செய்பவர் பட்டியலில் வர உள்நுழையவும். உங்கள் தொலைபேசியைக் காட்ட வேண்டுமா என நீங்களே முடிவு செய்வீர்கள்.',
         'Login to join the donor list. You decide whether your phone is shown.')}</div>`;
 }
 let selectedUrgency = 'urgent';
@@ -1508,36 +1546,36 @@ async function loadRequests(group = '', area = '') {
       return ea - eb;
     });
     if (!sorted.length) {
-      list.innerHTML = emptyState('droplet', L('Open request illa', 'No open requests'),
-        L('Indha filter-la request illa. Thevai-na neenga request create pannunga, illa pakathula blood bank paarunga.',
+      list.innerHTML = emptyState('droplet', L('திறந்த கோரிக்கைகள் இல்லை', 'No open requests'),
+        L('இந்த வடிகட்டிக்குக் கோரிக்கைகள் இல்லை. தேவைப்பட்டால் ஒன்றை உருவாக்கவும், அல்லது அருகிலுள்ள இரத்த வங்கியைப் பார்க்கவும்.',
           'No requests for this filter. Create one if needed, or check a blood bank nearby.'),
-        `<a class="btn ghost" href="#/nearby">${L('Blood bank nearby', 'Blood bank nearby')}</a>`);
+        `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள இரத்த வங்கி', 'Blood bank nearby')}</a>`);
       return;
     }
     list.innerHTML = sorted.map((r) => {
       const mine = state.user && (r.user_id === state.user.id || r.ownerId === state.user.id);
       return `<div class="card list-card">
         <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(r.blood_group)}</span>
-          ${urgencyBadge(r.urgency)} <strong>${esc(String(r.units))} ${L('units', 'units')}</strong>
+          ${urgencyBadge(r.urgency)} <strong>${esc(String(r.units))} ${L('அலகுகள்', 'units')}</strong>
           ${expiryHtml(r)}</div>
         <span><strong>${esc(r.hospital)}</strong> · ${esc(r.area)}</span>
-        ${r.requester_name ? `<span class="muted small">${L('Request panna var', 'Requested by')}: ${esc(r.requester_name)}</span>` : ''}
+        ${r.requester_name ? `<span class="muted small">${L('கோரியவர்', 'Requested by')}: ${esc(r.requester_name)}</span>` : ''}
         ${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
-        <span class="caption">${L('Posted', 'Posted')}: ${esc(fmtDateTime(r.created_at || r.createdAt))}</span>
+        <span class="caption">${L('இடப்பட்டது', 'Posted')}: ${esc(fmtDateTime(r.created_at || r.createdAt))}</span>
         <div class="actions">
-          <a class="btn small sos" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} ${L('Call pannunga', 'Call')}</a>
-          <a class="btn small" target="_blank" rel="noopener" href="${waLink(requestShareText(r))}">${icon('share')} WhatsApp share</a>
-          ${mine ? `<button type="button" class="btn small ghost" data-renew-request="${esc(r.id)}">${icon('refresh')} ${L('Renew pannunga', 'Renew')}</button>
-                    <button type="button" class="btn small ghost" data-fulfil="${esc(r.id)}">${icon('check')} ${L('Fulfilled', 'Fulfilled')}</button>
-                    <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('Remove', 'Remove')}</button>`
+          <a class="btn small sos" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} ${L('இப்போது அழைக்கவும்', 'Call')}</a>
+          <a class="btn small" target="_blank" rel="noopener" href="${waLink(requestShareText(r))}">${icon('share')} ${L('WhatsApp-இல் பகிரவும்', 'WhatsApp share')}</a>
+          ${mine ? `<button type="button" class="btn small ghost" data-renew-request="${esc(r.id)}">${icon('refresh')} ${L('புதுப்பிக்கவும்', 'Renew')}</button>
+                    <button type="button" class="btn small ghost" data-fulfil="${esc(r.id)}">${icon('check')} ${L('நிறைவேற்றப்பட்டது', 'Fulfilled')}</button>
+                    <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('நீக்கவும்', 'Remove')}</button>`
                  : `<button type="button" class="btn small danger-ghost" data-report-request="${esc(r.id)}"
-                      data-report-label="${esc(`${r.blood_group} · ${r.hospital}, ${r.area}`)}">${icon('flag')} ${L('Fake-nu report', 'Report fake')}</button>`}
+                      data-report-label="${esc(`${r.blood_group} · ${r.hospital}, ${r.area}`)}">${icon('flag')} ${L('போலி எனப் புகாரளிக்கவும்', 'Report fake')}</button>`}
         </div></div>`;
     }).join('');
     bindRequestActions(list, () => loadRequests(group, area));
   } catch (err) {
     list.innerHTML = navigator.onLine ? errorState(err.message, 'requestRetry')
-      : errorState(L('Offline — pazhaya list kaatta mudiyala. Online vandha board load aagum. Emergency-na 112.',
+      : errorState(L('ஆஃப்லைன் — பலகையைக் காட்ட முடியவில்லை. ஆன்லைன் வந்ததும் ஏற்றும். அவசரம்: 112.',
           'Offline — cannot show the board. It will load when online. Emergency: 112.'), 'requestRetry');
     const retry = $('#requestRetry');
     if (retry) retry.addEventListener('click', () => loadRequests(group, area));
@@ -1550,25 +1588,25 @@ function bindRequestActions(root, reload) {
     try {
       await api(`/api/blood-requests/${encodeURIComponent(b.dataset.renewRequest)}/renew`,
         { method: 'POST', body: {} });
-      toast(L('Request renew panniten — open time extend aayiduchu.', 'Request renewed — open time extended.'));
+      toast(L('கோரிக்கை புதுப்பிக்கப்பட்டது — திறந்திருக்கும் நேரம் நீட்டிக்கப்பட்டது.', 'Request renewed — open time extended.'));
       reload();
     } catch (err) { toast(err.message); }
   }));
   $$('[data-fulfil]', root).forEach((b) => b.addEventListener('click', async () => {
     try {
       await api(`/api/blood-requests/${encodeURIComponent(b.dataset.fulfil)}/fulfil`, { method: 'PATCH', body: {} });
-      toast(L('Fulfilled nu mark panniten. Nandri!', 'Marked fulfilled. Thank you!'));
+      toast(L('நிறைவேற்றப்பட்டதாகக் குறிக்கப்பட்டது. நன்றி!', 'Marked fulfilled. Thank you!'));
       reload();
     } catch (err) { toast(err.message); }
   }));
   $$('[data-del-request]', root).forEach((b) => b.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: L('Request remove pannalama?', 'Remove this request?'),
-      body: L('Board-la irundhu indha request poyidum.', 'This request will leave the board.'),
-      confirmLabel: L('Remove pannunga', 'Remove') });
+    const ok = await confirmSheet({ title: L('இந்தக் கோரிக்கையை நீக்கவா?', 'Remove this request?'),
+      body: L('இந்தக் கோரிக்கை பலகையிலிருந்து நீங்கும்.', 'This request will leave the board.'),
+      confirmLabel: L('நீக்கவும்', 'Remove') });
     if (!ok) return;
     try {
       await api(`/api/blood-requests/${encodeURIComponent(b.dataset.delRequest)}`, { method: 'DELETE' });
-      toast(L('Request remove panniten.', 'Request removed.'));
+      toast(L('கோரிக்கை நீக்கப்பட்டது.', 'Request removed.'));
       reload();
     } catch (err) { toast(err.message); }
   }));
@@ -1580,56 +1618,56 @@ async function loadDonorBox() {
   try { donor = (await api('/api/donor/me')).donor; } catch { donor = null; }
   box.innerHTML = `
     ${donor && donor.is_active ? `<div class="panel good">${icon('checkShield')}<p>
-      ${L('Neenga donor list-la irukinga.', 'You are on the donor list.')} ${donorBadgeHtml(donor)}<br>
+      ${L('நீங்கள் தானம் செய்பவர் பட்டியலில் இருக்கிறீர்கள்.', 'You are on the donor list.')} ${donorBadgeHtml(donor)}<br>
       <small>${donor.verified
-        ? L('Admin unga details verify pannirukaanga.', 'Admin has verified your details.')
-        : L('Self-declared — admin verify panna badge maarum.', 'Self-declared — the badge changes when admin verifies.')}</small></p></div>` : ''}
+        ? L('நிர்வாகி உங்கள் விவரங்களைச் சரிபார்த்துள்ளார்.', 'Admin has verified your details.')
+        : L('தானே அறிவித்தது — நிர்வாகி சரிபார்க்கும்போது அடையாளம் மாறும்.', 'Self-declared — the badge changes when admin verifies.')}</small></p></div>` : ''}
     <form class="card" id="donorForm">
-      <label class="field">${L('Blood group', 'Blood group')}
+      <label class="field">${L('இரத்த வகை', 'Blood group')}
         <select name="blood_group" required>${groupOptions((donor && donor.blood_group) || state.user.blood_group || '')}</select></label>
-      <label class="field">${L('Area', 'Area')}
+      <label class="field">${L('பகுதி', 'Area')}
         <input name="area" required maxlength="80" autocomplete="off" value="${esc((donor && donor.area) || state.user.area || '')}"></label>
-      <label class="field">${L('City', 'City')}
+      <label class="field">${L('நகரம்', 'City')}
         <input name="city" maxlength="80" autocomplete="off" value="${esc((donor && donor.city) || '')}"></label>
-      <label class="field">${L('Phone number', 'Phone number')}
+      <label class="field">${L('தொலைபேசி எண்', 'Phone number')}
         <input name="phone" required maxlength="20" autocomplete="tel" inputmode="tel" value="${esc((donor && donor.phone) || '')}"></label>
-      <label class="field">${L('Last donation date (therindha)', 'Last donation date (if known)')}
-        <span class="helper">${L('90 naal gap irundha dhaan marupadiyum donate panna mudiyum nu blood bank solluvaanga.',
+      <label class="field">${L('கடைசி இரத்த தானத் தேதி (தெரிந்தால்)', 'Last donation date (if known)')}
+        <span class="helper">${L('மீண்டும் தானம் செய்வதற்கு முன் இரத்த வங்கிகளுக்குப் பொதுவாக 90 நாள் இடைவெளி தேவை.',
           'Blood banks usually need a 90-day gap before donating again.')}</span>
         <input name="last_donation_date" type="date" value="${esc((donor && donor.last_donation_date) || '')}"></label>
       <label class="check-row"><input type="checkbox" name="consent" ${donor ? 'checked' : ''}>
-        <span>${L('En peru, blood group, area donor list-la kaattalam. (Consent)', 'Show my name, blood group and area in the donor list. (Consent)')}</span></label>
+        <span>${L('என் பெயர், இரத்த வகை மற்றும் பகுதியைத் தானம் செய்பவர் பட்டியலில் காட்டவும். (ஒப்புதல்)', 'Show my name, blood group and area in the donor list. (Consent)')}</span></label>
       <label class="check-row"><input type="checkbox" name="phone_visible" ${donor && donor.phone_visible ? 'checked' : ''}>
-        <span>${L('En phone number-um kaattalam. (Separate consent — vendam-na tick pannadhinga)',
+        <span>${L('என் தொலைபேசி எண்ணையும் காட்டவும். (தனி ஒப்புதல் — வேண்டாம் என்றால் தேர்வு செய்யாதீர்கள்)',
           'Also show my phone number. (Separate consent — leave unticked if not)')}</span></label>
-      <button type="submit" class="btn block">${donor ? L('Donor details update pannunga', 'Update donor details') : L('Donor-a register pannunga', 'Register as donor')}</button>
+      <button type="submit" class="btn block">${donor ? L('தானம் செய்பவர் விவரங்களைப் புதுப்பிக்கவும்', 'Update donor details') : L('தானம் செய்பவராகப் பதிவு செய்யவும்', 'Register as donor')}</button>
       ${donor && donor.is_active ? `<button type="button" class="btn danger-ghost block" id="donorRemove">
-        ${icon('trash')} ${L('Donor list-la irundhu remove pannunga', 'Remove me from donor list')}</button>` : ''}
+        ${icon('trash')} ${L('தானம் செய்பவர் பட்டியலிலிருந்து என்னை நீக்கவும்', 'Remove me from donor list')}</button>` : ''}
     </form>`;
   const form = $('#donorForm');
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const data = formData(form);
     const btn = $('button[type="submit"]', form);
-    setBusy(btn, true, L('Save pandren…', 'Saving…'));
+    setBusy(btn, true, L('சேமிக்கிறது…', 'Saving…'));
     try {
       await api('/api/donor', { method: 'PUT', body: {
         blood_group: data.blood_group, area: data.area, city: data.city || '',
         phone: data.phone, phone_visible: !!data.phone_visible, consent: !!data.consent,
         last_donation_date: data.last_donation_date || null } });
-      toast(L('Donor details save panniten. Badge: Self-declared — admin verify panna maarum.',
+      toast(L('தானம் செய்பவர் விவரங்கள் சேமிக்கப்பட்டது. அடையாளம்: தானே அறிவித்தது — நிர்வாகி சரிபார்க்கும்போது மாறும்.',
         'Donor details saved. Badge: Self-declared — changes when admin verifies.'));
       loadDonorBox();
     } catch (err) { setBusy(btn, false); toast(err.message); }
   });
   const remove = $('#donorRemove');
   if (remove) remove.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: L('Donor list-la irundhu remove pannalama?', 'Remove from donor list?'),
-      body: L('Unga donor card search-la varadhu. Apram venum-na marupadiyum register pannalam.',
+    const ok = await confirmSheet({ title: L('தானம் செய்பவர் பட்டியலிலிருந்து நீக்கவா?', 'Remove from donor list?'),
+      body: L('உங்கள் தானம் செய்பவர் அட்டை தேடலிலிருந்து நீங்கும். பிறகு மீண்டும் பதிவு செய்யலாம்.',
         'Your donor card will leave search. You can register again later.'),
-      confirmLabel: L('Remove pannunga', 'Remove') });
+      confirmLabel: L('நீக்கவும்', 'Remove') });
     if (!ok) return;
-    try { await api('/api/donor', { method: 'DELETE' }); toast(L('Donor list-la irundhu remove panniten.', 'Removed from donor list.')); loadDonorBox(); }
+    try { await api('/api/donor', { method: 'DELETE' }); toast(L('தானம் செய்பவர் பட்டியலிலிருந்து நீக்கப்பட்டது.', 'Removed from donor list.')); loadDonorBox(); }
     catch (err) { toast(err.message); }
   });
 }
@@ -1648,10 +1686,10 @@ function bindBlood() {
       if (data.area) qs.set('area', data.area);
       const { donors } = await api(`/api/donors?${qs}`);
       if (!donors.length) {
-        box.innerHTML = emptyState('droplet', L('Donor kedakala', 'No donors found'),
-          L('Indha group/area-la donor illa. Pakathula blood bank paarunga, illa request create pannunga.',
+        box.innerHTML = emptyState('droplet', L('தானம் செய்பவர்கள் கிடைக்கவில்லை', 'No donors found'),
+          L('இந்த வகை/பகுதிக்குத் தானம் செய்பவர் இல்லை. அருகிலுள்ள இரத்த வங்கியைப் பார்க்கவும், அல்லது கோரிக்கையை உருவாக்கவும்.',
             'No donor for this group/area. Check a blood bank nearby, or create a request.'),
-          `<a class="btn ghost" href="#/nearby">${L('Blood bank nearby', 'Blood bank nearby')}</a>`);
+          `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள இரத்த வங்கி', 'Blood bank nearby')}</a>`);
         return;
       }
       box.innerHTML = donors.map((d) => `
@@ -1662,14 +1700,14 @@ function bindBlood() {
           ${eligibilityHtml(d.last_donation_date)}
           <div class="actions">
             ${d.phone
-              ? `<a class="btn small" href="tel:${esc(digits(d.phone))}">${icon('phone')} ${L('Call pannunga', 'Call')}</a>
+              ? `<a class="btn small" href="tel:${esc(digits(d.phone))}">${icon('phone')} ${L('இப்போது அழைக்கவும்', 'Call')}</a>
                  <a class="btn small ghost" target="_blank" rel="noopener"
-                   href="${waLink(L(`Vanakkam, Uyir Nanban-la unga donor details paathen. ${d.blood_group} blood thevai. Donate panna mudiyuma? Licensed blood bank-la dhaan.`,
+                   href="${waLink(L(`வணக்கம், Uyir Nanban-இல் உங்கள் தானம் செய்பவர் விவரங்களைப் பார்த்தேன். எங்களுக்கு ${d.blood_group} இரத்தம் தேவை. நீங்கள் தானம் செய்ய முடியுமா? உரிமம் பெற்ற இரத்த வங்கியில் மட்டுமே.`,
                      `Hello, I saw your donor details on Uyir Nanban. We need ${d.blood_group} blood. Can you donate? At a licensed blood bank only.`), d.phone)}">
                    ${icon('message')} WhatsApp</a>`
-              : `<span class="badge">${icon('lock')} ${L('Phone maraichiruku (donor consent illa)', 'Phone hidden (no donor consent)')}</span>`}
+              : `<span class="badge">${icon('lock')} ${L('தொலைபேசி மறைக்கப்பட்டது (தானம் செய்பவர் ஒப்புதல் இல்லை)', 'Phone hidden (no donor consent)')}</span>`}
             <button type="button" class="btn small danger-ghost" data-report-donor="${esc(d.user_id || d.id || '')}"
-              data-report-label="${esc(`${d.name} · ${d.blood_group} · ${d.area}`)}">${icon('flag')} ${L('Report', 'Report')}</button>
+              data-report-label="${esc(`${d.name} · ${d.blood_group} · ${d.area}`)}">${icon('flag')} ${L('புகார்', 'Report')}</button>
           </div></div>`).join('');
       $$('[data-report-donor]', box).forEach((b) => b.addEventListener('click', () =>
         reportSheet('donor', b.dataset.reportDonor, b.dataset.reportLabel)));
@@ -1694,7 +1732,7 @@ function bindBlood() {
     ev.preventDefault();
     const data = formData(reqForm);
     const btn = $('button[type="submit"]', reqForm);
-    setBusy(btn, true, L('Publish pandren…', 'Publishing…'));
+    setBusy(btn, true, L('வெளியிடுகிறது…', 'Publishing…'));
     try {
       const { request } = await api('/api/blood-requests', { method: 'POST', body: {
         blood_group: data.blood_group, units: Number(data.units), hospital: data.hospital,
@@ -1702,16 +1740,16 @@ function bindBlood() {
         note: data.note || '', expiry_days: Number(data.expiry_days) || 3 } });
       const box = $('#requestSuccess');
       if (box) box.innerHTML = `<div class="panel good">${icon('check')}<div>
-        <p><strong>${L('Request publish aayiduchu.', 'Request published.')}</strong>
+        <p><strong>${L('கோரிக்கை வெளியிடப்பட்டது.', 'Request published.')}</strong>
         ${expiryHtml(request)}</p>
         <div class="preview-box">${esc(requestShareText(request))}</div>
         <div class="btn-row">
-          <a class="btn" target="_blank" rel="noopener" href="${waLink(requestShareText(request))}">${icon('share')} WhatsApp share</a>
-          <button type="button" class="btn ghost" id="copyRequestShare">${icon('copy')} Copy</button>
+          <a class="btn" target="_blank" rel="noopener" href="${waLink(requestShareText(request))}">${icon('share')} ${L('WhatsApp-இல் பகிரவும்', 'WhatsApp share')}</a>
+          <button type="button" class="btn ghost" id="copyRequestShare">${icon('copy')} ${L('நகலெடுக்கவும்', 'Copy')}</button>
         </div></div></div>`;
       const copyBtn = $('#copyRequestShare');
       if (copyBtn) copyBtn.addEventListener('click', () => copyText(requestShareText(request)));
-      toast(L('Blood request publish panniten.', 'Blood request published.'));
+      toast(L('இரத்தக் கோரிக்கை வெளியிடப்பட்டது.', 'Blood request published.'));
       loadRequests();
       if (box) box.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
     } catch (err) { toast(err.message); }
@@ -1719,14 +1757,14 @@ function bindBlood() {
   });
 }
 
-/* ---------------- Student Manasu ---------------- */
+/* ---------------- Student Mind (route: #/manasu) ---------------- */
 const MOOD_LABELS = [
-  ['Romba kashtam', 'Very low'], ['Kashtam', 'Low'], ['Paravala', 'Okay'],
-  ['Nalla', 'Good'], ['Romba nalla', 'Very good'],
+  ['மிகவும் கஷ்டம்', 'Very low'], ['கஷ்டம்', 'Low'], ['பரவாயில்லை', 'Okay'],
+  ['நன்றாக', 'Good'], ['மிகவும் நன்றாக', 'Very good'],
 ];
 function trustedMessage() {
   const name = state.user ? state.user.name : '';
-  return L(`Vanakkam, naan ${name || '…'} pesuren. Konja naala manasu romba kashtama iruku, thaniya feel pandren. Konjam pesa mudiyuma? Neenga kekuradhu enakku periya help.`,
+  return L(`வணக்கம், நான் ${name || '…'}. சில நாட்களாக மனம் மிகவும் கஷ்டமாகவும் தனிமையாகவும் உணர்கிறேன். சிறிது நேரம் பேச முடியுமா? நீங்கள் கேட்பதே எனக்குப் பெரிய உதவியாக இருக்கும்.`,
     `Hello, this is ${name || '…'}. I have been feeling very low and lonely for a few days. Can we talk for a while? Just listening would help me a lot.`);
 }
 function reminderState() {
@@ -1739,8 +1777,8 @@ function viewManasu() {
   const tip = EMBEDDED.examTips[new Date().getDate() % EMBEDDED.examTips.length];
   const reminder = reminderState();
   const notifSupported = 'Notification' in window;
-  return `<h1 tabindex="-1">${L('Student Manasu', 'Student Manasu')}</h1>
-  <div class="panel info">${icon('heartPulse')}<p>${L('Idhu diagnosis illa, medical advice-um illa. Manasu romba kashtam-na Tele-MANAS 14416 free-a pesalam (Tamil-um iruku). Ungaluke aabathu thonina 112.',
+  return `<h1 tabindex="-1">${L('மாணவர் மனம்', 'Student Mind')}</h1>
+  <div class="panel info">${icon('heartPulse')}<p>${L('இது நோயறிதலோ மருத்துவ ஆலோசனையோ அல்ல. மனம் மிகவும் கஷ்டமாக இருந்தால், Tele-MANAS 14416-ஐ இலவசமாக அழைக்கலாம். உங்களுக்கே தீங்கு செய்யத் தோன்றினால் 112-ஐ அழைக்கவும்.',
     'This is not a diagnosis or medical advice. If you feel very low, Tele-MANAS 14416 is free to call. If you may harm yourself, call 112.')}</p></div>
   <div class="btn-row">
     <a class="btn" href="tel:14416">${icon('phone')} 14416 Tele-MANAS</a>
@@ -1748,69 +1786,69 @@ function viewManasu() {
   </div>
   <div id="lowMoodSupport"></div>
 
-  <div class="card"><h2>${L('Inniki eppadi feel pandringa?', 'How do you feel today?')}</h2>
+  <div class="card"><h2>${L('இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?', 'How do you feel today?')}</h2>
   ${state.user ? `
-    <div class="mood-row" role="group" aria-label="${esc(L('Mood', 'Mood'))}">
+    <div class="mood-row" role="group" aria-label="${esc(L('மனநிலை', 'Mood'))}">
       ${MOOD_LABELS.map(([t, e], i) => `<button type="button" class="mood-btn" data-mood="${i + 1}"
         aria-pressed="false">${moodFace(i)}<span>${esc(L(t, e))}</span></button>`).join('')}
     </div>
     <form id="moodForm">
-      <label class="field">${L('Note (optional)', 'Note (optional)')}
-        <textarea name="note" maxlength="500" placeholder="${esc(L('Inniki enna aachu nu short-a…', 'What happened today, briefly…'))}"></textarea></label>
-      <label class="field">${L('Nethu sleep hours (optional)', 'Sleep hours last night (optional)')}
+      <label class="field">${L('குறிப்பு (விருப்பம்)', 'Note (optional)')}
+        <textarea name="note" maxlength="500" placeholder="${esc(L('இன்று என்ன நடந்தது, சுருக்கமாக…', 'What happened today, briefly…'))}"></textarea></label>
+      <label class="field">${L('நேற்று இரவு தூக்க நேரம் (விருப்பம்)', 'Sleep hours last night (optional)')}
         <input name="sleep_hours" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label>
-      <button type="submit" class="btn block">${L('Check-in save pannunga', 'Save check-in')}</button>
+      <button type="submit" class="btn block">${L('சரிபார்ப்பைச் சேமிக்கவும்', 'Save check-in')}</button>
     </form>
     <div id="moodHistory">${skeletonCards(1)}</div>`
-  : `<p class="muted">${L('Mood history save panna login venum. Breathing, daily task, trusted message ellame guest-a work aagum.',
+  : `<p class="muted">${L('மனநிலை வரலாற்றைச் சேமிக்க உள்நுழையவும். மூச்சுப் பயிற்சி, தினசரி பணி மற்றும் நம்பிக்கையான நபருக்கான செய்தி எல்லாம் விருந்தினராகவே வேலை செய்யும்.',
       'Login to save mood history. Breathing, daily task and the trusted message all work as guest.')}</p>
      <div class="mood-row" aria-hidden="true">
        ${MOOD_LABELS.map(([t, e], i) => `<span class="mood-btn">${moodFace(i)}<span>${esc(L(t, e))}</span></span>`).join('')}
      </div>
-     <div class="btn-row"><a class="btn" href="#/account">Login / Register</a></div>`}
+     <div class="btn-row"><a class="btn" href="#/account">${L('உள்நுழைவு / பதிவு', 'Login / Register')}</a></div>`}
   </div>
 
-  <div class="card"><h2>${icon('wind')} ${L('Breathing 4-4-4-4', 'Breathing 4-4-4-4')}</h2>
-    <p class="muted">${L('Moochu ulla (4) — hold (4) — veliya (4) — hold (4). Kashtama irundha niruthunga.',
+  <div class="card"><h2>${icon('wind')} ${L('மூச்சுப் பயிற்சி 4-4-4-4', 'Breathing 4-4-4-4')}</h2>
+    <p class="muted">${L('மூச்சை உள்ளிழுக்கவும் (4) — நிறுத்தவும் (4) — வெளியிடவும் (4) — நிறுத்தவும் (4). சிரமமாக இருந்தால் நிறுத்தவும்.',
       'Breathe in (4) — hold (4) — out (4) — hold (4). Stop if uncomfortable.')}</p>
     <div class="breath-circle" id="breathCircle"><span>
-      <span class="breath-phase" id="breathPhase">${L('Ready-a?', 'Ready?')}</span><br>
+      <span class="breath-phase" id="breathPhase">${L('தயாரா?', 'Ready?')}</span><br>
       <span class="breath-count" id="breathCount"></span></span></div>
     <p class="center muted" id="breathCycles"></p>
-    <button type="button" class="btn block" id="breathToggle">${L('Breathing start pannunga', 'Start breathing')}</button>
+    <button type="button" class="btn block" id="breathToggle">${L('மூச்சுப் பயிற்சியைத் தொடங்கவும்', 'Start breathing')}</button>
   </div>
 
-  <div class="card"><h2>${icon('calendar')} ${L('Inniki chinna task', 'Today\'s small task')}</h2>
-    <p><strong>${esc(L(task.t, task.e))}</strong></p>
-    <h3>${L('Exam tip', 'Exam tip')}</h3><p class="muted">${esc(L(tip.t, tip.e))}</p></div>
+  <div class="card"><h2>${icon('calendar')} ${L('இன்றைய சிறிய பணி', 'Today\'s small task')}</h2>
+    <p><strong>${esc(L(task.ta, task.en))}</strong></p>
+    <h3>${L('தேர்வுக் குறிப்பு', 'Exam tip')}</h3><p class="muted">${esc(L(tip.ta, tip.en))}</p></div>
 
-  <div class="card"><h2>${icon('message')} ${L('Trusted person-ku message', 'Message a trusted person')}</h2>
-    <label class="field">${L('Message (edit pannalam)', 'Message (you can edit)')}
+  <div class="card"><h2>${icon('message')} ${L('நம்பிக்கையான நபருக்குச் செய்தி அனுப்பவும்', 'Message a trusted person')}</h2>
+    <label class="field">${L('செய்தி (நீங்கள் திருத்தலாம்)', 'Message (you can edit)')}
       <textarea id="trustedMsg" maxlength="600">${esc(trustedMessage())}</textarea></label>
     <div class="btn-row">
       <a class="btn" id="trustedWa" target="_blank" rel="noopener" href="${waLink(trustedMessage())}">${icon('message')} WhatsApp</a>
-      <button type="button" class="btn ghost" id="trustedCopy">${icon('copy')} Copy</button>
+      <button type="button" class="btn ghost" id="trustedCopy">${icon('copy')} ${L('நகலெடுக்கவும்', 'Copy')}</button>
     </div>
-    <p class="small muted">${L('Neenga Send tap panna dhaan message pogum.', 'The message goes only when you tap Send.')}</p></div>
+    <p class="small muted">${L('நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செய்தி செல்லும்.', 'The message goes only when you tap Send.')}</p></div>
 
-  <div class="card"><h2>${icon('bell')} ${L('Daily check-in reminder', 'Daily check-in reminder')}</h2>
+  <div class="card"><h2>${icon('bell')} ${L('தினசரி சரிபார்ப்பு நினைவூட்டல்', 'Daily check-in reminder')}</h2>
     ${notifSupported ? `
     <div class="switch-row"><span class="switch-text">
-      <strong>${L('Reminder venuma?', 'Want a reminder?')}</strong>
-      <small>${L('Phone notification varum. Eppo venum-naalum off pannalam. 3 naal ignore panna, reminder ninnudum — marupadiyum neenga on panna dhaan varum.',
+      <strong>${L('நினைவூட்டல் வேண்டுமா?', 'Want a reminder?')}</strong>
+      <small>${L('தொலைபேசி அறிவிப்பு வரும். எப்போது வேண்டுமானாலும் அணைக்கலாம். 3 நாட்கள் புறக்கணித்தால், நீங்கள் மீண்டும் இயக்கும் வரை நிற்கும்.',
         'A phone notification will come. Turn it off anytime. If ignored 3 days it stops until you turn it on again.')}</small></span>
       <button type="button" class="switch" id="reminderSwitch" role="switch"
-        aria-checked="${reminder.on}" aria-label="${esc(L('Daily reminder', 'Daily reminder'))}"></button></div>
-    <label class="field">${L('Reminder time', 'Reminder time')}
+        aria-checked="${reminder.on}" aria-label="${esc(L('தினசரி நினைவூட்டல்', 'Daily reminder'))}"></button></div>
+    <label class="field">${L('நினைவூட்டல் நேரம்', 'Reminder time')}
       <input type="time" id="reminderTime" value="${esc(reminder.time)}"></label>
     <p class="small muted" id="reminderStatus">${reminder.on
-      ? L(`Reminder on — daily ${reminder.time} ku varum (app / phone notification permission irundha).`,
+      ? L(`நினைவூட்டல் இயக்கத்தில் — தினமும் ${reminder.time} மணிக்கு (அறிவிப்பு அனுமதியுடன்).`,
           `Reminder on — daily at ${reminder.time} (with notification permission).`)
-      : L('Reminder off-la iruku. On panna mattum notification permission ketkum.',
+      : L('நினைவூட்டல் அணைக்கப்பட்டுள்ளது. நீங்கள் இயக்கும்போது மட்டுமே அனுமதி கேட்கும்.',
           'Reminder is off. Permission is asked only when you turn it on.')}</p>
-    <p class="small muted">${L('Honest limit: phone / browser app-a close pannita, reminder late aagalam illa varama pogalam. Idhu medical reminder illa.',
+    <p class="small muted">${L('நேர்மையான வரம்பு: தொலைபேசி/உலாவி செயலியை மூடினால், நினைவூட்டல் தாமதமாகலாம் அல்லது வராமல் போகலாம். இது மருத்துவ நினைவூட்டல் அல்ல.',
       'Honest limit: if the phone/browser closes the app, the reminder may be late or missed. This is not a medical reminder.')}</p>`
-    : `<p class="muted">${icon('bellOff')} ${L('Indha browser-la notification support illa. Phone alarm vechu daily check-in pannunga.',
+    : `<p class="muted">${icon('bellOff')} ${L('இந்த உலாவி அறிவிப்புகளை ஆதரிக்காது. உங்கள் தினசரி சரிபார்ப்பிற்குத் தொலைபேசி அலாரத்தைப் பயன்படுத்தவும்.',
         'This browser does not support notifications. Use a phone alarm for your daily check-in.')}</p>`}
   </div>`;
 }
@@ -1819,7 +1857,7 @@ function stopBreathing() {
   if (breathing.timer) clearInterval(breathing.timer);
   breathing.timer = null;
   const btn = $('#breathToggle');
-  if (btn) btn.textContent = L('Breathing start pannunga', 'Start breathing');
+  if (btn) btn.textContent = L('மூச்சுப் பயிற்சியைத் தொடங்கவும்', 'Start breathing');
   const circle = $('#breathCircle');
   if (circle) circle.classList.remove('grow');
 }
@@ -1832,32 +1870,32 @@ function bindManasu() {
   const form = $('#moodForm');
   if (form) form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    if (!state.moodScore) { toast(L('Mudhal-la mood select pannunga.', 'Select your mood first.')); return; }
+    if (!state.moodScore) { toast(L('முதலில் உங்கள் மனநிலையைத் தேர்ந்தெடுக்கவும்.', 'Select your mood first.')); return; }
     const data = formData(form);
     const btn = $('button[type="submit"]', form);
-    setBusy(btn, true, L('Save pandren…', 'Saving…'));
+    setBusy(btn, true, L('சேமிக்கிறது…', 'Saving…'));
     try {
       const { support } = await api('/api/mood', { method: 'POST', body: {
         mood_score: state.moodScore, note: data.note || '',
         sleep_hours: data.sleep_hours === '' ? null : Number(data.sleep_hours) } });
-      toast(L('Check-in save panniten. Nandri.', 'Check-in saved. Thank you.'));
+      toast(L('சரிபார்ப்பு சேமிக்கப்பட்டது. நன்றி.', 'Check-in saved. Thank you.'));
       if (state.moodScore <= 2 || support) {
         const box = $('#lowMoodSupport');
         if (box) box.innerHTML = `<div class="panel info">${icon('heartPulse')}<div>
-          <p><strong>${esc(support ? L(support.message_tanglish, support.message_en)
-            : L('Inniki kashtama iruku nu puriyudhu. Neenga thaniya illa.',
+          <p><strong>${esc(support ? L(support.message_ta, support.message_en)
+            : L('இன்று கஷ்டமாக இருப்பதாகத் தெரிகிறது. நீங்கள் தனியாக இல்லை.',
                 'Today sounds hard. You are not alone.'))}</strong></p>
           <div class="btn-row">
             <a class="btn" href="tel:14416">${icon('phone')} 14416 Tele-MANAS</a>
             <a class="btn sos" href="tel:112">112</a>
-            <a class="btn ghost" href="#/sos-builder">${L('Trusted person-ku message', 'Message a trusted person')}</a>
+            <a class="btn ghost" href="#/sos-builder">${L('நம்பிக்கையான நபருக்குச் செய்தி அனுப்பவும்', 'Message a trusted person')}</a>
           </div></div></div>`;
         if (box) box.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
       }
       loadMood();
     } catch (err) {
       toast(navigator.onLine ? err.message
-        : L('Offline — check-in save aagala. Note inga dhaan iruku, online vandha marupadiyum save pannunga.',
+        : L('ஆஃப்லைன் — சரிபார்ப்பு சேமிக்கப்படவில்லை. உங்கள் குறிப்பு இங்கேயே உள்ளது; ஆன்லைன் வந்ததும் மீண்டும் சேமிக்கவும்.',
             'Offline — check-in not saved. Your note stays here; save again when online.'));
     }
     setBusy(btn, false);
@@ -1868,11 +1906,11 @@ function bindManasu() {
   if (breathBtn) breathBtn.addEventListener('click', () => {
     if (breathing.timer) { stopBreathing(); return; }
     const phases = [
-      [L('Moochu ulla', 'Breathe in'), true], [L('Hold pannunga', 'Hold'), true],
-      [L('Moochu veliya', 'Breathe out'), false], [L('Hold pannunga', 'Hold'), false],
+      [L('மூச்சை உள்ளிழுக்கவும்', 'Breathe in'), true], [L('நிறுத்தவும்', 'Hold'), true],
+      [L('மூச்சை வெளியிடவும்', 'Breathe out'), false], [L('நிறுத்தவும்', 'Hold'), false],
     ];
     let phaseIdx = 0; let count = 4; let cycles = 0;
-    breathBtn.textContent = L('Niruthunga', 'Stop');
+    breathBtn.textContent = L('நிறுத்தவும்', 'Stop');
     const renderPhase = () => {
       const phaseEl = $('#breathPhase'); const countEl = $('#breathCount');
       const circle = $('#breathCircle'); const cyclesEl = $('#breathCycles');
@@ -1881,7 +1919,7 @@ function bindManasu() {
       countEl.textContent = String(count);
       if (circle) circle.classList.toggle('grow', phases[phaseIdx][1] && !reducedMotion());
       if (cyclesEl) cyclesEl.textContent = cycles
-        ? `${cycles} ${L('cycles mudinjudhu. Nalla pandringa.', 'cycles done. Well done.')}` : '';
+        ? `${cycles} ${L('சுழற்சிகள் முடிந்தது. நன்றாகச் செய்தீர்கள்.', 'cycles done. Well done.')}` : '';
     };
     renderPhase();
     breathing.timer = setInterval(() => {
@@ -1909,8 +1947,8 @@ function bindManasu() {
     if (r.on) {
       r.on = false; saveReminder(r);
       reminderSwitch.setAttribute('aria-checked', 'false');
-      $('#reminderStatus').textContent = L('Reminder off panniten.', 'Reminder turned off.');
-      toast(L('Reminder off.', 'Reminder off.'));
+      $('#reminderStatus').textContent = L('நினைவூட்டல் அணைக்கப்பட்டது.', 'Reminder turned off.');
+      toast(L('நினைவூட்டல் அணைக்கப்பட்டது.', 'Reminder off.'));
       return;
     }
     // Explain first, then ask permission (DESIGN §6.8).
@@ -1920,7 +1958,7 @@ function bindManasu() {
     }
     if (permission !== 'granted') {
       reminderSwitch.setAttribute('aria-checked', 'false');
-      $('#reminderStatus').textContent = L('Notification permission varala. Paravala — reminder off-laye irukum. Phone settings-la apram on pannalam.',
+      $('#reminderStatus').textContent = L('அறிவிப்பு அனுமதி வழங்கப்படவில்லை. பரவாயில்லை — நினைவூட்டல் அணைக்கப்பட்டே இருக்கும். பிறகு தொலைபேசி அமைப்புகளில் இயக்கலாம்.',
         'Notification permission not granted. No problem — reminder stays off. You can enable it later in phone settings.');
       return;
     }
@@ -1928,9 +1966,9 @@ function bindManasu() {
     r.time = ($('#reminderTime') && $('#reminderTime').value) || '20:00';
     saveReminder(r);
     reminderSwitch.setAttribute('aria-checked', 'true');
-    $('#reminderStatus').textContent = L(`Reminder on — daily ${r.time} ku "Manasu check-in pannalama?" nu varum.`,
-      `Reminder on — daily at ${r.time}: "Shall we do a Manasu check-in?"`);
-    toast(L('Reminder on panniten.', 'Reminder turned on.'));
+    $('#reminderStatus').textContent = L(`நினைவூட்டல் இயக்கத்தில் — தினமும் ${r.time} மணிக்கு: "மனச் சரிபார்ப்பு செய்யலாமா?"`,
+      `Reminder on — daily at ${r.time}: "Shall we do a mind check-in?"`);
+    toast(L('நினைவூட்டல் இயக்கப்பட்டது.', 'Reminder turned on.'));
     scheduleReminderCheck();
   });
   const reminderTime = $('#reminderTime');
@@ -1947,8 +1985,8 @@ async function loadMood() {
   try {
     const { entries, streak } = await api('/api/mood?limit=30');
     if (!entries.length) {
-      box.innerHTML = emptyState('heartPulse', L('Innum check-in illa', 'No check-ins yet'),
-        L('Inniki start pannunga — 10 second dhaan.', 'Start today — it takes 10 seconds.'));
+      box.innerHTML = emptyState('heartPulse', L('இன்னும் சரிபார்ப்புகள் இல்லை', 'No check-ins yet'),
+        L('இன்று தொடங்கவும் — 10 வினாடிகள் தான்.', 'Start today — it takes 10 seconds.'));
       return;
     }
     const byDate = new Map(entries.map((e) => [e.checkin_date, e]));
@@ -1959,21 +1997,21 @@ async function loadMood() {
       days.push({ key, entry: byDate.get(key) || null });
     }
     box.innerHTML = `
-      <p><span class="badge">${icon('flame')} ${streak} ${L('naal streak', 'day streak')}</span></p>
-      <div class="mood-chart" role="img" aria-label="${esc(L('Last 30 days mood chart', 'Last 30 days mood chart'))}">
+      <p><span class="badge">${icon('flame')} ${streak} ${L('நாள் தொடர்', 'day streak')}</span></p>
+      <div class="mood-chart" role="img" aria-label="${esc(L('கடந்த 30 நாட்கள் மனநிலை வரைபடம்', 'Last 30 days mood chart'))}">
         ${days.map(({ entry }) => entry
           ? `<span class="mood-bar${entry.mood_score <= 2 ? ' low' : ''}" data-bar-h="${entry.mood_score * 20}"
                title="${esc(entry.checkin_date)}: ${entry.mood_score}/5"></span>`
           : '<span class="mood-bar empty" data-bar-h="6"></span>').join('')}
       </div>
-      <p class="caption">${L('Dot irukura naal = romba kashtamana naal (score 1-2).', 'Dotted day = very low day (score 1-2).')}</p>
-      <table class="visually-hidden"><caption>${L('Mood history', 'Mood history')}</caption>
+      <p class="caption">${L('புள்ளி உள்ள நாள் = மிகவும் கஷ்டமான நாள் (மதிப்பெண் 1-2).', 'Dotted day = very low day (score 1-2).')}</p>
+      <table class="visually-hidden"><caption>${L('மனநிலை வரலாறு', 'Mood history')}</caption>
         ${entries.slice(0, 10).map((e) => `<tr><td>${esc(e.checkin_date)}</td><td>${e.mood_score}/5</td></tr>`).join('')}
       </table>
-      <h3>${L('Recent check-ins', 'Recent check-ins')}</h3>
+      <h3>${L('சமீபத்திய சரிபார்ப்புகள்', 'Recent check-ins')}</h3>
       ${entries.slice(0, 5).map((e) => `<p class="small"><strong>${esc(fmtDate(e.checkin_date))}</strong> —
         ${esc(L(MOOD_LABELS[e.mood_score - 1][0], MOOD_LABELS[e.mood_score - 1][1]))} (${e.mood_score}/5)
-        ${e.sleep_hours != null ? `· ${L('sleep', 'sleep')} ${esc(String(e.sleep_hours))}h` : ''}
+        ${e.sleep_hours != null ? `· ${L('தூக்கம்', 'sleep')} ${esc(String(e.sleep_hours))}h` : ''}
         ${e.note ? `<br><span class="muted">${esc(e.note)}</span>` : ''}</p>`).join('')}`;
     $$('[data-bar-h]', box).forEach((bar) => { bar.style.height = `${bar.dataset.barH}%`; });
   } catch (err) {
@@ -2002,8 +2040,8 @@ function scheduleReminderCheck() {
       cur.ignoredDays = (cur.ignoredDays || 0) + 1;
       if (cur.ignoredDays >= 3) cur.on = false;
       saveReminder(cur);
-      notifyLocal(L('Manasu check-in pannalama?', 'Shall we do a Manasu check-in?'),
-        L('10 second dhaan. Inniki eppadi feel pandringa?', 'Just 10 seconds. How do you feel today?'),
+      notifyLocal(L('மனச் சரிபார்ப்பு செய்யலாமா?', 'Shall we do a mind check-in?'),
+        L('10 வினாடிகள் தான். இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?', 'Just 10 seconds. How do you feel today?'),
         '/#/manasu');
     }
     scheduleReminderCheck();
@@ -2013,106 +2051,108 @@ function scheduleReminderCheck() {
 /* ---------------- Account & Contacts ---------------- */
 function viewAccount() {
   if (!state.user) {
-    return `<h1 tabindex="-1">${L('Account', 'Account')}</h1>
-    <p class="muted">${L('Contacts, donor list, mood history, saved trips-ku mattum login. Emergency help-ku eppovum thevai illa.',
+    return `<h1 tabindex="-1">${L('கணக்கு', 'Account')}</h1>
+    <p class="muted">${L('தொடர்புகள், தானம் செய்பவர் பட்டியல், மனநிலை வரலாறு மற்றும் சேமித்த பயணங்களுக்கு மட்டுமே உள்நுழைவு. அவசர உதவிக்கு ஒருபோதும் தேவையில்லை.',
       'Login only for contacts, donor list, mood history and saved trips. Emergency help never needs it.')}</p>
-    ${navigator.onLine ? '' : `<div class="panel warn">${icon('wifiOff')}<p>${L('Offline-la login panna mudiyaadhu. Emergency help guest-a work aagum.',
+    ${navigator.onLine ? '' : `<div class="panel warn">${icon('wifiOff')}<p>${L('ஆஃப்லைனில் உள்நுழைவு கிடைக்காது. அவசர உதவி விருந்தினராகத் தொடர்ந்து வேலை செய்யும்.',
       'Login is unavailable offline. Emergency help still works as guest.')}</p></div>`}
-    <form class="card" id="loginForm"><h2>${L('Login pannunga', 'Login')}</h2>
-      <label class="field">Email<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
-      <label class="field">${L('Password', 'Password')}
+    <form class="card" id="loginForm"><h2>${L('உள்நுழையவும்', 'Login')}</h2>
+      <label class="field">${L('மின்னஞ்சல்', 'Email')}<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
+      <label class="field">${L('கடவுச்சொல்', 'Password')}
         <input name="password" type="password" required autocomplete="current-password"></label>
-      <button type="button" class="btn ghost small" data-toggle-password="loginForm">${icon('eye')} ${L('Password kaattunga', 'Show password')}</button>
+      <button type="button" class="btn ghost small" data-toggle-password="loginForm">${icon('eye')} ${L('கடவுச்சொல்லைக் காட்டவும்', 'Show password')}</button>
       <p class="field-error hidden" id="loginError" role="alert"></p>
-      <button type="submit" class="btn block">${L('Login', 'Login')}</button></form>
-    <form class="card" id="registerForm"><h2>${L('Pudhu account', 'New account')}</h2>
-      <label class="field">${L('Peru', 'Name')}<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
-      <label class="field">Email<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
-      <label class="field">${L('Password', 'Password')}
-        <span class="helper">${L('Min 8 letters + oru number', 'Min 8 characters + one number')}</span>
+      <button type="submit" class="btn block">${L('உள்நுழைவு', 'Login')}</button></form>
+    <form class="card" id="registerForm"><h2>${L('புதிய கணக்கு', 'New account')}</h2>
+      <label class="field">${L('பெயர்', 'Name')}<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label class="field">${L('மின்னஞ்சல்', 'Email')}<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
+      <label class="field">${L('கடவுச்சொல்', 'Password')}
+        <span class="helper">${L('குறைந்தது 8 எழுத்துகள் + ஒரு எண்', 'Min 8 characters + one number')}</span>
         <input name="password" type="password" required autocomplete="new-password" minlength="8"></label>
-      <button type="button" class="btn ghost small" data-toggle-password="registerForm">${icon('eye')} ${L('Password kaattunga', 'Show password')}</button>
-      <label class="field">${L('Blood group (optional)', 'Blood group (optional)')}
-        <select name="blood_group">${groupOptions('', L('Select pannunga (optional)', 'Select (optional)'))}</select></label>
-      <label class="field">${L('Area (optional)', 'Area (optional)')}
+      <button type="button" class="btn ghost small" data-toggle-password="registerForm">${icon('eye')} ${L('கடவுச்சொல்லைக் காட்டவும்', 'Show password')}</button>
+      <label class="field">${L('இரத்த வகை (விருப்பம்)', 'Blood group (optional)')}
+        <select name="blood_group">${groupOptions('', L('தேர்ந்தெடுக்கவும் (விருப்பம்)', 'Select (optional)'))}</select></label>
+      <label class="field">${L('பகுதி (விருப்பம்)', 'Area (optional)')}
         <input name="area" maxlength="80" autocomplete="off"></label>
       <p class="field-error hidden" id="registerError" role="alert"></p>
-      <button type="submit" class="btn block">${L('Account create pannunga', 'Create account')}</button>
-      <p class="small muted">${L('OTP / PIN illa. Password yaarkittayum solladhinga.', 'No OTP / PIN. Never share your password.')}</p></form>
-    <p><a href="#/home">${L('Guest-a continue pannunga', 'Continue as guest')}</a></p>
+      <button type="submit" class="btn block">${L('கணக்கை உருவாக்கவும்', 'Create account')}</button>
+      <p class="small muted">${L('OTP / PIN இல்லை. உங்கள் கடவுச்சொல்லை யாரிடமும் சொல்லாதீர்கள்.', 'No OTP / PIN. Never share your password.')}</p></form>
+    <p><a href="#/home">${L('விருந்தினராகத் தொடரவும்', 'Continue as guest')}</a></p>
     ${settingsCardHtml()}`;
   }
   const u = state.user;
-  return `<h1 tabindex="-1">${L('Account', 'Account')}</h1>
+  return `<h1 tabindex="-1">${L('கணக்கு', 'Account')}</h1>
   <form class="card" id="profileForm"><h2>${icon('user')} ${esc(u.name)}</h2>
-    <p class="muted">${esc(u.email)}${u.role === 'admin' ? ` · <span class="badge verified">${icon('checkShield')} Admin</span>` : ''}</p>
-    <label class="field">${L('Peru', 'Name')}<input name="name" required minlength="2" maxlength="80" value="${esc(u.name)}"></label>
-    <label class="field">${L('Blood group', 'Blood group')}
-      <select name="blood_group">${groupOptions(u.blood_group || '', L('Select pannunga (optional)', 'Select (optional)'))}</select></label>
-    <label class="field">${L('Area', 'Area')}<input name="area" maxlength="80" value="${esc(u.area || '')}"></label>
-    <button type="submit" class="btn">${L('Save pannunga', 'Save')}</button></form>
+    <p class="muted">${esc(u.email)}${u.role === 'admin' ? ` · <span class="badge verified">${icon('checkShield')} ${L('நிர்வாகி', 'Admin')}</span>` : ''}</p>
+    <label class="field">${L('பெயர்', 'Name')}<input name="name" required minlength="2" maxlength="80" value="${esc(u.name)}"></label>
+    <label class="field">${L('இரத்த வகை', 'Blood group')}
+      <select name="blood_group">${groupOptions(u.blood_group || '', L('தேர்ந்தெடுக்கவும் (விருப்பம்)', 'Select (optional)'))}</select></label>
+    <label class="field">${L('பகுதி', 'Area')}<input name="area" maxlength="80" value="${esc(u.area || '')}"></label>
+    <button type="submit" class="btn">${L('சேமிக்கவும்', 'Save')}</button></form>
 
   ${u.role === 'admin' ? `<a class="action-tile" href="#/admin"><span class="tile-icon">${icon('settings')}</span>
-    <span><strong>Admin</strong><small>${L('Reports, donors, requests manage pannunga', 'Manage reports, donors, requests')}</small></span>
+    <span><strong>${L('நிர்வாகி', 'Admin')}</strong><small>${L('புகார்கள், தானம் செய்பவர்கள், கோரிக்கைகளை நிர்வகிக்கவும்', 'Manage reports, donors, requests')}</small></span>
     <span class="chev">${icon('chevR')}</span></a>` : ''}
 
-  <h2>${icon('users')} ${L('Emergency contacts', 'Emergency contacts')}</h2>
-  <p class="muted small">${L('Max 20 contacts. SOS / trip share-la indha contacts use aagum.',
+  <h2>${icon('users')} ${L('அவசரத் தொடர்புகள்', 'Emergency contacts')}</h2>
+  <p class="muted small">${L('அதிகபட்சம் 20 தொடர்புகள். SOS மற்றும் பயணப் பகிர்விற்குப் பயன்படும்.',
     'Max 20 contacts. Used for SOS and trip sharing.')}</p>
   <div id="contactList">${skeletonCards(1)}</div>
-  <form class="card" id="contactForm"><h3>${L('Contact add pannunga', 'Add a contact')}</h3>
-    <label class="field">${L('Peru', 'Name')}<input name="name" required maxlength="80" autocomplete="off"></label>
-    <label class="field">${L('Relation (Amma, friend…)', 'Relation (mother, friend…)')}
+  <form class="card" id="contactForm"><h3>${L('தொடர்பைச் சேர்க்கவும்', 'Add a contact')}</h3>
+    <label class="field">${L('பெயர்', 'Name')}<input name="name" required maxlength="80" autocomplete="off"></label>
+    <label class="field">${L('உறவு (அம்மா, நண்பர்…)', 'Relation (mother, friend…)')}
       <input name="relation" maxlength="40" autocomplete="off"></label>
-    <label class="field">${L('Phone number', 'Phone number')}
-      <span class="helper">${L('10-digit number podunga', 'Enter a 10-digit number')}</span>
+    <label class="field">${L('தொலைபேசி எண்', 'Phone number')}
+      <span class="helper">${L('10 இலக்க எண்ணை உள்ளிடவும்', 'Enter a 10-digit number')}</span>
       <input name="phone" required maxlength="20" autocomplete="tel" inputmode="tel"></label>
-    <button type="submit" class="btn block">${icon('plus')} ${L('Add pannunga', 'Add')}</button></form>
+    <button type="submit" class="btn block">${icon('plus')} ${L('சேர்க்கவும்', 'Add')}</button></form>
 
-  <h2>${L('En activity', 'My activity')}</h2>
+  <h2>${L('என் செயல்பாடு', 'My activity')}</h2>
   <div class="action-grid">
     <a class="action-tile" href="#/blood"><span class="tile-icon blood">${icon('droplet')}</span>
-      <span><strong>${L('Blood requests + donor', 'Blood requests + donor')}</strong>
-      <small>${L('Renew / fulfilled / donor status', 'Renew / fulfilled / donor status')}</small></span>
+      <span><strong>${L('இரத்தக் கோரிக்கைகள் + தானம் செய்பவர்', 'Blood requests + donor')}</strong>
+      <small>${L('புதுப்பிப்பு / நிறைவேற்றப்பட்டது / தானம் செய்பவர் நிலை', 'Renew / fulfilled / donor status')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/women"><span class="tile-icon women">${icon('shield')}</span>
-      <span><strong>${L('Saved trips', 'Saved trips')}</strong>
-      <small>${L('Trip share + check-in', 'Trip share + check-in')}</small></span>
+      <span><strong>${L('சேமித்த பயணங்கள்', 'Saved trips')}</strong>
+      <small>${L('பயணப் பகிர்வு + சரிபார்ப்பு', 'Trip share + check-in')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/manasu"><span class="tile-icon manasu">${icon('heartPulse')}</span>
-      <span><strong>${L('Mood history', 'Mood history')}</strong>
-      <small>${L('Streak + last 30 days', 'Streak + last 30 days')}</small></span>
+      <span><strong>${L('மனநிலை வரலாறு', 'Mood history')}</strong>
+      <small>${L('தொடர் + கடந்த 30 நாட்கள்', 'Streak + last 30 days')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
   </div>
   ${settingsCardHtml()}
-  <div class="card"><h2>${L('Account actions', 'Account actions')}</h2>
-    <div class="btn-row"><button type="button" class="btn ghost" id="logoutBtn">${icon('logout')} ${L('Logout', 'Logout')}</button></div>
-    <p class="small muted">${L('Account / data delete panna, Feedback page-la "Data delete" nu sollunga — admin confirm panni delete pannuvaanga. Details Privacy page-la iruku.',
+  <div class="card"><h2>${L('கணக்குச் செயல்கள்', 'Account actions')}</h2>
+    <div class="btn-row"><button type="button" class="btn ghost" id="logoutBtn">${icon('logout')} ${L('வெளியேறு', 'Logout')}</button></div>
+    <p class="small muted">${L('உங்கள் கணக்கு / தரவை நீக்க, கருத்துப் பக்கத்தில் "தரவை நீக்கவும்" எனச் சொல்லவும் — நிர்வாகி உறுதி செய்து நீக்குவார். விவரங்கள் தனியுரிமைப் பக்கத்தில் உள்ளன.',
       'To delete your account / data, use the Feedback page and say "Data delete" — admin will confirm and delete. Details are on the Privacy page.')}
-      <a href="#/feedback">Feedback</a> · <a href="#/privacy">Privacy</a></p></div>`;
+      <a href="#/feedback">${L('கருத்து', 'Feedback')}</a> · <a href="#/privacy">${L('தனியுரிமை', 'Privacy')}</a></p></div>`;
 }
 function settingsCardHtml() {
   const reminder = reminderState();
-  return `<div class="card"><h2>${icon('settings')} ${L('Settings', 'Settings')}</h2>
-    <div class="switch-row"><span class="switch-text"><strong>${L('Dark mode', 'Dark mode')}</strong>
-      <small>${L('Night-la kannuku easy', 'Easier on eyes at night')}</small></span>
+  return `<div class="card"><h2>${icon('settings')} ${L('அமைப்புகள்', 'Settings')}</h2>
+    <div class="switch-row"><span class="switch-text"><strong>${L('இருண்ட நிலை', 'Dark mode')}</strong>
+      <small>${L('இரவில் கண்களுக்கு எளிது', 'Easier on eyes at night')}</small></span>
       <button type="button" class="switch" id="settingTheme" role="switch"
-        aria-checked="${currentTheme() === 'dark'}" aria-label="${esc(L('Dark mode', 'Dark mode'))}"></button></div>
-    <div class="switch-row"><span class="switch-text"><strong>English</strong>
-      <small>${L('Off-na Tanglish', 'Off means Tanglish')}</small></span>
-      <button type="button" class="switch" id="settingLang" role="switch"
-        aria-checked="${state.lang === 'en'}" aria-label="English"></button></div>
-    <div class="switch-row"><span class="switch-text"><strong>${L('Reduce motion', 'Reduce motion')}</strong>
-      <small>${L('Animation kammi pannum', 'Reduces animation')}</small></span>
+        aria-checked="${currentTheme() === 'dark'}" aria-label="${esc(L('இருண்ட நிலை', 'Dark mode'))}"></button></div>
+    <div class="switch-row"><span class="switch-text"><strong>${L('மொழி', 'Language')}</strong>
+      <small>English | தமிழ்</small></span>
+      <span class="chip-row" role="group" aria-label="${esc(L('மொழி', 'Language'))}">
+        <button type="button" class="chip" data-set-lang="en" aria-pressed="${state.lang === 'en'}">English</button>
+        <button type="button" class="chip" data-set-lang="ta" aria-pressed="${state.lang === 'ta'}">தமிழ்</button>
+      </span></div>
+    <div class="switch-row"><span class="switch-text"><strong>${L('இயக்கத்தைக் குறைக்கவும்', 'Reduce motion')}</strong>
+      <small>${L('அசைவூட்டத்தைக் குறைக்கும்', 'Reduces animation')}</small></span>
       <button type="button" class="switch" id="settingMotion" role="switch"
-        aria-checked="${settings.reduceMotion}" aria-label="${esc(L('Reduce motion', 'Reduce motion'))}"></button></div>
-    <div class="switch-row"><span class="switch-text"><strong>${L('CPR vibration', 'CPR vibration')}</strong>
-      <small>${L('CPR beat-ku vibrate', 'Vibrate on CPR beat')}</small></span>
+        aria-checked="${settings.reduceMotion}" aria-label="${esc(L('இயக்கத்தைக் குறைக்கவும்', 'Reduce motion'))}"></button></div>
+    <div class="switch-row"><span class="switch-text"><strong>${L('CPR அதிர்வு', 'CPR vibration')}</strong>
+      <small>${L('CPR துடிப்பில் அதிரவும்', 'Vibrate on CPR beat')}</small></span>
       <button type="button" class="switch" id="settingVibrate" role="switch"
-        aria-checked="${settings.cprVibrate}" aria-label="${esc(L('CPR vibration', 'CPR vibration'))}"></button></div>
-    <p class="small muted">${icon('bell')} ${L('Manasu reminder', 'Manasu reminder')}:
-      ${reminder.on ? `${L('On', 'On')} (${esc(reminder.time)})` : L('Off', 'Off')} —
-      <a href="#/manasu">${L('Manasu page-la maathunga', 'change on Manasu page')}</a></p>
+        aria-checked="${settings.cprVibrate}" aria-label="${esc(L('CPR அதிர்வு', 'CPR vibration'))}"></button></div>
+    <p class="small muted">${icon('bell')} ${L('மன நினைவூட்டல்', 'Mind reminder')}:
+      ${reminder.on ? `${L('இயக்கம்', 'On')} (${esc(reminder.time)})` : L('அணைப்பு', 'Off')} —
+      <a href="#/manasu">${L('மாணவர் மனம் பக்கத்தில் மாற்றவும்', 'change on Student Mind page')}</a></p>
   </div>`;
 }
 function bindSettings() {
@@ -2122,13 +2162,12 @@ function bindSettings() {
     applyTheme(next, true);
     theme.setAttribute('aria-checked', String(next === 'dark'));
   });
-  const lang = $('#settingLang');
-  if (lang) lang.addEventListener('click', () => {
-    state.lang = state.lang === 'en' ? 'tanglish' : 'en';
+  $$('[data-set-lang]').forEach((btn) => btn.addEventListener('click', () => {
+    state.lang = btn.dataset.setLang === 'ta' ? 'ta' : 'en';
     store.set('uyir_lang', state.lang);
     applyChrome();
     render(false);
-  });
+  }));
   const motion = $('#settingMotion');
   if (motion) motion.addEventListener('click', () => {
     settings.reduceMotion = !settings.reduceMotion;
@@ -2154,18 +2193,18 @@ async function loadContacts() {
         ${c.relation ? `<span class="badge">${esc(c.relation)}</span>` : ''}</div>
         <span class="muted">${esc(c.phone)}</span>
         <div class="actions">
-          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} Call</a>
+          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
           <a class="btn small" target="_blank" rel="noopener" href="${waLink(sosPresetText('help'), c.phone)}">${icon('message')} WhatsApp SOS</a>
-          <button type="button" class="btn small ghost" data-edit-contact="${esc(c.id)}">${icon('edit')} ${L('Edit', 'Edit')}</button>
+          <button type="button" class="btn small ghost" data-edit-contact="${esc(c.id)}">${icon('edit')} ${L('திருத்தவும்', 'Edit')}</button>
           <button type="button" class="btn small danger-ghost" data-del-contact="${esc(c.id)}"
-            data-contact-name="${esc(c.name)}">${icon('trash')} ${L('Delete', 'Delete')}</button>
+            data-contact-name="${esc(c.name)}">${icon('trash')} ${L('நீக்கவும்', 'Delete')}</button>
         </div></div>`).join('')
-      : emptyState('users', L('Contacts innum illa', 'No contacts yet'),
-        L('Trusted person add panna, SOS orey tap-la anuppalam.', 'Add a trusted person for one-tap SOS.'));
+      : emptyState('users', L('இன்னும் தொடர்புகள் இல்லை', 'No contacts yet'),
+        L('ஒரு தட்டில் SOS அனுப்ப நம்பிக்கையான நபரைச் சேர்க்கவும்.', 'Add a trusted person for one-tap SOS.'));
     $$('[data-del-contact]', box).forEach((b) => b.addEventListener('click', async () => {
-      const ok = await confirmSheet({ title: L('Contact delete pannalama?', 'Delete contact?'),
-        body: L(`"${b.dataset.contactName}" contact remove aayidum.`, `"${b.dataset.contactName}" will be removed.`),
-        confirmLabel: L('Delete pannunga', 'Delete') });
+      const ok = await confirmSheet({ title: L('தொடர்பை நீக்கவா?', 'Delete contact?'),
+        body: L(`"${b.dataset.contactName}" நீக்கப்படும்.`, `"${b.dataset.contactName}" will be removed.`),
+        confirmLabel: L('நீக்கவும்', 'Delete') });
       if (!ok) return;
       try { await api(`/api/contacts/${encodeURIComponent(b.dataset.delContact)}`, { method: 'DELETE' }); loadContacts(); }
       catch (err) { toast(err.message); }
@@ -2173,20 +2212,20 @@ async function loadContacts() {
     $$('[data-edit-contact]', box).forEach((b) => b.addEventListener('click', () => {
       const c = contacts.find((x) => String(x.id) === b.dataset.editContact);
       if (!c) return;
-      openSheet(`<h2>${L('Contact edit pannunga', 'Edit contact')}</h2>
+      openSheet(`<h2>${L('தொடர்பைத் திருத்தவும்', 'Edit contact')}</h2>
         <form id="editContactForm">
-          <label class="field">${L('Peru', 'Name')}<input name="name" required maxlength="80" value="${esc(c.name)}"></label>
-          <label class="field">${L('Relation', 'Relation')}<input name="relation" maxlength="40" value="${esc(c.relation || '')}"></label>
-          <label class="field">${L('Phone number', 'Phone number')}<input name="phone" required maxlength="20" inputmode="tel" value="${esc(c.phone)}"></label>
-          <div class="btn-row"><button type="button" class="btn ghost" id="editContactCancel">${L('Cancel', 'Cancel')}</button>
-          <button type="submit" class="btn">${L('Save pannunga', 'Save')}</button></div>
-        </form>`, L('Edit contact', 'Edit contact'));
+          <label class="field">${L('பெயர்', 'Name')}<input name="name" required maxlength="80" value="${esc(c.name)}"></label>
+          <label class="field">${L('உறவு', 'Relation')}<input name="relation" maxlength="40" value="${esc(c.relation || '')}"></label>
+          <label class="field">${L('தொலைபேசி எண்', 'Phone number')}<input name="phone" required maxlength="20" inputmode="tel" value="${esc(c.phone)}"></label>
+          <div class="btn-row"><button type="button" class="btn ghost" id="editContactCancel">${L('ரத்து செய்', 'Cancel')}</button>
+          <button type="submit" class="btn">${L('சேமிக்கவும்', 'Save')}</button></div>
+        </form>`, L('தொடர்பைத் திருத்தவும்', 'Edit contact'));
       $('#editContactCancel').addEventListener('click', closeSheet);
       $('#editContactForm').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         try {
           await api(`/api/contacts/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: formData(ev.target) });
-          closeSheet(); toast(L('Contact update panniten.', 'Contact updated.')); loadContacts();
+          closeSheet(); toast(L('தொடர்பு புதுப்பிக்கப்பட்டது.', 'Contact updated.')); loadContacts();
         } catch (err) { toast(err.message); }
       });
     }));
@@ -2204,18 +2243,18 @@ function bindAccount() {
     if (!input) return;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    btn.innerHTML = `${icon(show ? 'eyeOff' : 'eye')} ${show ? L('Password marainga', 'Hide password') : L('Password kaattunga', 'Show password')}`;
+    btn.innerHTML = `${icon(show ? 'eyeOff' : 'eye')} ${show ? L('கடவுச்சொல்லை மறைக்கவும்', 'Hide password') : L('கடவுச்சொல்லைக் காட்டவும்', 'Show password')}`;
   }));
   const loginForm = $('#loginForm');
   if (loginForm) loginForm.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = $('button[type="submit"]', loginForm);
-    setBusy(btn, true, L('Login pandren…', 'Logging in…'));
+    setBusy(btn, true, L('உள்நுழைகிறது…', 'Logging in…'));
     try {
       const { user } = await api('/api/auth/login', { method: 'POST', body: formData(loginForm) });
       state.user = user;
       applyChrome();
-      toast(L(`Vanakkam, ${user.name.split(' ')[0]}!`, `Welcome, ${user.name.split(' ')[0]}!`));
+      toast(L(`வணக்கம், ${user.name.split(' ')[0]}!`, `Welcome, ${user.name.split(' ')[0]}!`));
       render(false);
     } catch (err) {
       const box = $('#loginError');
@@ -2227,12 +2266,12 @@ function bindAccount() {
   if (registerForm) registerForm.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = $('button[type="submit"]', registerForm);
-    setBusy(btn, true, L('Account create pandren…', 'Creating account…'));
+    setBusy(btn, true, L('கணக்கை உருவாக்குகிறது…', 'Creating account…'));
     try {
       const { user } = await api('/api/auth/register', { method: 'POST', body: formData(registerForm) });
       state.user = user;
       applyChrome();
-      toast(L(`Account ready, ${user.name.split(' ')[0]}!`, `Account ready, ${user.name.split(' ')[0]}!`));
+      toast(L(`கணக்கு தயார், ${user.name.split(' ')[0]}!`, `Account ready, ${user.name.split(' ')[0]}!`));
       render(false);
     } catch (err) {
       const box = $('#registerError');
@@ -2246,7 +2285,7 @@ function bindAccount() {
     try {
       const { user } = await api('/api/profile', { method: 'PATCH', body: formData(profileForm) });
       state.user = user; applyChrome();
-      toast(L('Profile save panniten.', 'Profile saved.'));
+      toast(L('சுயவிவரம் சேமிக்கப்பட்டது.', 'Profile saved.'));
     } catch (err) { toast(err.message); }
   });
   const contactForm = $('#contactForm');
@@ -2255,7 +2294,7 @@ function bindAccount() {
     try {
       await api('/api/contacts', { method: 'POST', body: formData(contactForm) });
       contactForm.reset();
-      toast(L('Contact add panniten.', 'Contact added.'));
+      toast(L('தொடர்பு சேர்க்கப்பட்டது.', 'Contact added.'));
       loadContacts();
     } catch (err) { toast(err.message); }
   });
@@ -2263,15 +2302,15 @@ function bindAccount() {
   if (logout) logout.addEventListener('click', async () => {
     const c = checkinState();
     if (c) {
-      const ok = await confirmSheet({ title: L('Logout pannalama?', 'Logout?'),
-        body: L('Check-in timer phone-la continue aagum.', 'The check-in timer will continue on this phone.'),
-        confirmLabel: L('Logout', 'Logout'), danger: false });
+      const ok = await confirmSheet({ title: L('வெளியேறவா?', 'Logout?'),
+        body: L('சரிபார்ப்பு நேரக்கருவி இந்தத் தொலைபேசியில் தொடரும்.', 'The check-in timer will continue on this phone.'),
+        confirmLabel: L('வெளியேறு', 'Logout'), danger: false });
       if (!ok) return;
     }
     try { await api('/api/auth/logout', { method: 'POST', body: {} }); } catch { /* clear locally anyway */ }
     state.user = null; state.contacts = null;
     applyChrome();
-    toast(L('Logout panniten. Emergency help eppovum work aagum.', 'Logged out. Emergency help always works.'));
+    toast(L('வெளியேறினீர்கள். அவசர உதவி எப்போதும் வேலை செய்யும்.', 'Logged out. Emergency help always works.'));
     render(false);
   });
   loadContacts();
@@ -2280,21 +2319,21 @@ function bindAccount() {
 /* ---------------- Admin ---------------- */
 function viewAdmin() {
   if (!state.user || state.user.role !== 'admin') {
-    return `<h1 tabindex="-1">Admin</h1>
-      ${emptyState('lock', L('Indha page admin-ku mattum', 'This page is for admin only'),
-        L('Admin account-la login panna dhaan indha page open aagum.', 'Login with the admin account to open this page.'),
-        `<a class="btn" href="#/home">Home</a>`)}`;
+    return `<h1 tabindex="-1">${L('நிர்வாகி', 'Admin')}</h1>
+      ${emptyState('lock', L('இந்தப் பக்கம் நிர்வாகிக்கு மட்டும்', 'This page is for admin only'),
+        L('இந்தப் பக்கத்தைத் திறக்க நிர்வாகிக் கணக்கில் உள்நுழையவும்.', 'Login with the admin account to open this page.'),
+        `<a class="btn" href="#/home">${L('முகப்பு', 'Home')}</a>`)}`;
   }
   if (!navigator.onLine) {
-    return `<h1 tabindex="-1">Admin</h1>
-      ${errorState(L('Admin-ku internet venum.', 'Admin needs internet.'), '')}
-      <p class="center"><a class="btn ghost" href="#/home">Home</a></p>`;
+    return `<h1 tabindex="-1">${L('நிர்வாகி', 'Admin')}</h1>
+      ${errorState(L('நிர்வாகிக்கு இணையம் தேவை.', 'Admin needs internet.'), '')}
+      <p class="center"><a class="btn ghost" href="#/home">${L('முகப்பு', 'Home')}</a></p>`;
   }
-  return `<h1 tabindex="-1">Admin — Uyir Nanban</h1>
+  return `<h1 tabindex="-1">${L('நிர்வாகி', 'Admin')} — Uyir Nanban</h1>
   <div id="adminStats">${skeletonCards(1)}</div>
-  <div class="chip-row" role="group" aria-label="Admin sections">
-    ${[['reports', L('Reports queue', 'Reports queue')], ['donors', L('Donors', 'Donors')],
-       ['requests', L('Blood requests', 'Blood requests')], ['feedback', 'Feedback']]
+  <div class="chip-row" role="group" aria-label="${esc(L('நிர்வாகிப் பிரிவுகள்', 'Admin sections'))}">
+    ${[['reports', L('புகார்கள் வரிசை', 'Reports queue')], ['donors', L('தானம் செய்பவர்கள்', 'Donors')],
+       ['requests', L('இரத்தக் கோரிக்கைகள்', 'Blood requests')], ['feedback', 'Feedback']]
       .map(([id, label]) => `<button type="button" class="chip" data-admin-tab="${id}"
         aria-pressed="${state.adminTab === id}">${esc(label)}</button>`).join('')}
   </div>
@@ -2306,14 +2345,14 @@ async function loadAdminStats() {
   try {
     const { stats } = await api('/api/admin/stats');
     const cards = [
-      ['users', stats.users, L('Users', 'Users')],
-      ['droplet', stats.donors_active, L('Active donors', 'Active donors')],
-      ['droplet', stats.blood_requests_open, L('Open requests', 'Open requests')],
-      ['flag', stats.reports_pending ?? stats.reports_open ?? '—', L('Reports pending', 'Reports pending')],
+      ['users', stats.users, L('பயனர்கள்', 'Users')],
+      ['droplet', stats.donors_active, L('செயலில் உள்ள தானம் செய்பவர்கள்', 'Active donors')],
+      ['droplet', stats.blood_requests_open, L('திறந்த கோரிக்கைகள்', 'Open requests')],
+      ['flag', stats.reports_pending ?? stats.reports_open ?? '—', L('நிலுவையில் உள்ள புகார்கள்', 'Reports pending')],
       ['message', stats.feedback_total ?? stats.feedback ?? '—', 'Feedback'],
-      ['navigation', stats.trips, L('Trips', 'Trips')],
-      ['users', stats.contacts, L('Contacts', 'Contacts')],
-      ['heartPulse', stats.mood_checkins, L('Mood check-ins', 'Mood check-ins')],
+      ['navigation', stats.trips, L('பயணங்கள்', 'Trips')],
+      ['users', stats.contacts, L('தொடர்புகள்', 'Contacts')],
+      ['heartPulse', stats.mood_checkins, L('மனநிலைச் சரிபார்ப்புகள்', 'Mood check-ins')],
     ];
     box.innerHTML = `<div class="stat-grid">${cards.map(([ic, num, label]) => `
       <div class="stat-card"><div class="stat-num">${esc(String(num ?? '—'))}</div>
@@ -2333,8 +2372,8 @@ async function loadAdminTab() {
       const data = await api('/api/admin/reports');
       const reports = data.reports || [];
       if (!reports.length) {
-        box.innerHTML = emptyState('checkShield', L('Reports illa. Ellame nalla iruku.', 'No reports. All good.'),
-          L('Fake report vandha inga varum.', 'Fake reports will appear here.'));
+        box.innerHTML = emptyState('checkShield', L('புகார்கள் இல்லை. எல்லாம் நன்றாக உள்ளது.', 'No reports. All good.'),
+          L('போலிப் புகார்கள் இங்கே தோன்றும்.', 'Fake reports will appear here.'));
         return;
       }
       box.innerHTML = reports.map((r) => `
@@ -2345,35 +2384,35 @@ async function loadAdminTab() {
           ${r.target ? `<span>${esc(r.target.blood_group || '')} · ${esc(r.target.hospital || r.target.name || '')}${r.target.area ? `, ${esc(r.target.area)}` : ''}${r.target.status ? ` · ${esc(r.target.status)}` : ''}</span>` : ''}
           ${r.details ? `<span class="muted">${esc(r.details)}</span>` : ''}
           <span class="caption">ID: ${esc(String(r.targetId || r.target_id || ''))}
-            ${(r.reporterCount || r.reporter_count) ? `· ${esc(String(r.reporterCount || r.reporter_count))} ${L('reports', 'reports')}` : ''}
-            ${r.status ? `· ${esc(r.status)}` : ''}</span>
+            ${(r.reporterCount || r.reporter_count) ? `· ${esc(String(r.reporterCount || r.reporter_count))} ${L('புகார்கள்', 'reports')}` : ''}
+            ${r.status ? `· ${esc(statusLabel(r.status))}` : ''}</span>
           <div class="actions">
             <button type="button" class="btn small sos" data-report-action="remove_target" data-report-id="${esc(r.id)}">
-              ${icon('trash')} ${L('Target remove pannunga', 'Remove target')}</button>
+              ${icon('trash')} ${L('இலக்கை நீக்கவும்', 'Remove target')}</button>
             <button type="button" class="btn small" data-report-action="resolve" data-report-id="${esc(r.id)}">
-              ${icon('check')} ${L('Resolve', 'Resolve')}</button>
+              ${icon('check')} ${L('தீர்க்கவும்', 'Resolve')}</button>
             <button type="button" class="btn small ghost" data-report-action="dismiss" data-report-id="${esc(r.id)}">
-              ${L('Dismiss — problem illa', 'Dismiss — no problem')}</button>
+              ${L('நிராகரிக்கவும் — பிரச்சினை இல்லை', 'Dismiss — no problem')}</button>
           </div></div>`).join('');
       $$('[data-report-action]', box).forEach((b) => b.addEventListener('click', async () => {
         const action = b.dataset.reportAction;
         if (action === 'remove_target') {
-          const ok = await confirmSheet({ title: L('Target remove pannalama?', 'Remove the reported target?'),
-            body: L('Report panna request/donor remove / deactivate aayidum.', 'The reported request/donor will be removed/deactivated.'),
-            confirmLabel: L('Remove pannunga', 'Remove') });
+          const ok = await confirmSheet({ title: L('புகாரளிக்கப்பட்ட இலக்கை நீக்கவா?', 'Remove the reported target?'),
+            body: L('புகாரளிக்கப்பட்ட கோரிக்கை/தானம் செய்பவர் நீக்கப்படுவார்/செயலிழக்கச் செய்யப்படுவார்.', 'The reported request/donor will be removed/deactivated.'),
+            confirmLabel: L('நீக்கவும்', 'Remove') });
           if (!ok) return;
         }
         try {
           await api(`/api/admin/reports/${encodeURIComponent(b.dataset.reportId)}`,
             { method: 'PATCH', body: { action } });
-          toast(L('Report update panniten.', 'Report updated.'));
+          toast(L('புகார் புதுப்பிக்கப்பட்டது.', 'Report updated.'));
           loadAdminTab(); loadAdminStats();
         } catch (err) { toast(err.message); }
       }));
     } else if (state.adminTab === 'donors') {
       const { donors } = await api('/api/admin/donors');
       if (!donors.length) {
-        box.innerHTML = emptyState('droplet', L('Donors illa', 'No donors'), L('Donor register aana inga varum.', 'Registered donors appear here.'));
+        box.innerHTML = emptyState('droplet', L('தானம் செய்பவர்கள் இல்லை', 'No donors'), L('பதிவு செய்த தானம் செய்பவர்கள் இங்கே தோன்றுவார்கள்.', 'Registered donors appear here.'));
         return;
       }
       box.innerHTML = donors.map((d) => {
@@ -2381,84 +2420,84 @@ async function loadAdminTab() {
         return `<div class="card list-card">
           <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(d.blood_group)}</span>
             <strong>${esc(d.name)}</strong> ${donorBadgeHtml(d)}
-            ${d.is_active ? '' : `<span class="badge closed">${L('Inactive', 'Inactive')}</span>`}</div>
+            ${d.is_active ? '' : `<span class="badge closed">${L('செயலில் இல்லை', 'Inactive')}</span>`}</div>
           <span class="muted">${esc(d.area)}${d.city ? `, ${esc(d.city)}` : ''} · ${esc(d.email || '')}</span>
-          ${d.phone ? `<span class="small">${icon('lock')} ${L('Phone (admin-ku mattum)', 'Phone (admin only)')}: ${esc(d.phone)}</span>` : ''}
+          ${d.phone ? `<span class="small">${icon('lock')} ${L('தொலைபேசி (நிர்வாகிக்கு மட்டும்)', 'Phone (admin only)')}: ${esc(d.phone)}</span>` : ''}
           ${eligibilityHtml(d.last_donation_date)}
           <div class="actions">
             ${d.verified
               ? `<button type="button" class="btn small ghost" data-verify-donor="${esc(id)}" data-verified="0">
-                   ${L('Verification remove', 'Remove verification')}</button>`
+                   ${L('சரிபார்ப்பை நீக்கவும்', 'Remove verification')}</button>`
               : `<button type="button" class="btn small" data-verify-donor="${esc(id)}" data-verified="1">
-                   ${icon('checkShield')} ${L('Verify pannunga', 'Verify')}</button>`}
+                   ${icon('checkShield')} ${L('சரிபார்க்கவும்', 'Verify')}</button>`}
             ${d.is_active ? `<button type="button" class="btn small danger-ghost" data-deactivate-donor="${esc(id)}">
-              ${L('Deactivate', 'Deactivate')}</button>` : ''}
+              ${L('செயலிழக்கச் செய்யவும்', 'Deactivate')}</button>` : ''}
           </div></div>`;
       }).join('');
       $$('[data-verify-donor]', box).forEach((b) => b.addEventListener('click', async () => {
         const verified = b.dataset.verified === '1';
         const ok = await confirmSheet({
-          title: verified ? L('Donor verify pannalama?', 'Verify this donor?') : L('Verification remove pannalama?', 'Remove verification?'),
+          title: verified ? L('இந்தத் தானம் செய்பவரைச் சரிபார்க்கவா?', 'Verify this donor?') : L('சரிபார்ப்பை நீக்கவா?', 'Remove verification?'),
           body: verified
-            ? L('Identity/group check pannitinga-na mattum verify pannunga. Badge "Admin verified" aagum.',
+            ? L('அடையாளம்/வகையைச் சரிபார்த்திருந்தால் மட்டுமே சரிபார்க்கவும். அடையாளம் "நிர்வாகி சரிபார்த்தார்" என மாறும்.',
                 'Verify only if you checked identity/group. Badge becomes "Admin verified".')
-            : L('Badge "Self-declared" aayidum.', 'Badge returns to "Self-declared".'),
-          confirmLabel: verified ? L('Verify pannunga', 'Verify') : L('Remove pannunga', 'Remove'),
+            : L('அடையாளம் "தானே அறிவித்தது" எனத் திரும்பும்.', 'Badge returns to "Self-declared".'),
+          confirmLabel: verified ? L('சரிபார்க்கவும்', 'Verify') : L('நீக்கவும்', 'Remove'),
           danger: !verified });
         if (!ok) return;
         try {
           await api(`/api/admin/donors/${encodeURIComponent(b.dataset.verifyDonor)}/verify`,
             { method: 'PATCH', body: { verified } });
-          toast(verified ? L('Donor verified.', 'Donor verified.') : L('Verification remove panniten.', 'Verification removed.'));
+          toast(verified ? L('தானம் செய்பவர் சரிபார்க்கப்பட்டார்.', 'Donor verified.') : L('சரிபார்ப்பு நீக்கப்பட்டது.', 'Verification removed.'));
           loadAdminTab();
         } catch (err) { toast(err.message); }
       }));
       $$('[data-deactivate-donor]', box).forEach((b) => b.addEventListener('click', async () => {
-        const ok = await confirmSheet({ title: L('Donor deactivate pannalama?', 'Deactivate donor?'),
-          body: L('Donor search-la varamaatanga.', 'Donor will leave search results.'),
-          confirmLabel: L('Deactivate pannunga', 'Deactivate') });
+        const ok = await confirmSheet({ title: L('தானம் செய்பவரைச் செயலிழக்கச் செய்யவா?', 'Deactivate donor?'),
+          body: L('தானம் செய்பவர் தேடல் முடிவுகளில் வரமாட்டார்.', 'Donor will leave search results.'),
+          confirmLabel: L('செயலிழக்கச் செய்யவும்', 'Deactivate') });
         if (!ok) return;
         try {
           await api(`/api/admin/donors/${encodeURIComponent(b.dataset.deactivateDonor)}/deactivate`,
             { method: 'PATCH', body: {} });
-          toast(L('Donor deactivate panniten.', 'Donor deactivated.'));
+          toast(L('தானம் செய்பவர் செயலிழக்கச் செய்யப்பட்டார்.', 'Donor deactivated.'));
           loadAdminTab(); loadAdminStats();
         } catch (err) { toast(err.message); }
       }));
     } else if (state.adminTab === 'requests') {
       const { requests } = await api('/api/blood-requests?status=all');
       if (!requests.length) {
-        box.innerHTML = emptyState('droplet', L('Requests illa', 'No requests'), L('Blood request vandha inga varum.', 'Blood requests appear here.'));
+        box.innerHTML = emptyState('droplet', L('கோரிக்கைகள் இல்லை', 'No requests'), L('இரத்தக் கோரிக்கைகள் இங்கே தோன்றும்.', 'Blood requests appear here.'));
         return;
       }
       box.innerHTML = requests.map((r) => `
         <div class="card list-card">
           <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(r.blood_group)}</span>
             ${urgencyBadge(r.urgency)}
-            <span class="badge ${r.status === 'open' ? 'open' : 'closed'}">${esc(r.status)}</span>
+            <span class="badge ${r.status === 'open' ? 'open' : 'closed'}">${esc(statusLabel(r.status))}</span>
             ${expiryHtml(r)}</div>
-          <span><strong>${esc(r.hospital)}</strong> · ${esc(r.area)} · ${esc(String(r.units))} units</span>
+          <span><strong>${esc(r.hospital)}</strong> · ${esc(r.area)} · ${esc(String(r.units))} ${L('அலகுகள்', 'units')}</span>
           <span class="muted small">${esc(r.requester_name || '')} · ${esc(r.contact_phone)} · ${esc(fmtDateTime(r.created_at || r.createdAt))}</span>
           ${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
           <div class="actions">
-            <a class="btn small ghost" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} Call</a>
-            <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('Remove', 'Remove')}</button>
+            <a class="btn small ghost" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
+            <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('நீக்கவும்', 'Remove')}</button>
           </div></div>`).join('');
       bindRequestActions(box, loadAdminTab);
     } else if (state.adminTab === 'feedback') {
       const data = await api('/api/admin/feedback');
       const items = data.feedback || [];
       if (!items.length) {
-        box.innerHTML = emptyState('message', L('Feedback illa', 'No feedback'), L('Feedback vandha inga varum.', 'Feedback will appear here.'));
+        box.innerHTML = emptyState('message', L('கருத்து இல்லை', 'No feedback'), L('கருத்து இங்கே தோன்றும்.', 'Feedback will appear here.'));
         return;
       }
       box.innerHTML = items.map((f) => `
         <div class="card list-card">
-          <div class="row-top"><span class="badge">${esc(f.category || 'feedback')}</span>
-            <strong>${esc(f.name || L('Guest', 'Guest'))}</strong>
+          <div class="row-top"><span class="badge">${esc(categoryLabel(f.category || 'feedback'))}</span>
+            <strong>${esc(f.name || L('விருந்தினர்', 'Guest'))}</strong>
             <span class="caption">${esc(fmtDateTime(f.createdAt || f.created_at))}</span></div>
           <span>${esc(f.message || '')}</span>
-          ${f.contact ? `<span class="muted small">${L('Contact', 'Contact')}: ${esc(f.contact)}</span>` : ''}
+          ${f.contact ? `<span class="muted small">${L('தொடர்பு', 'Contact')}: ${esc(f.contact)}</span>` : ''}
         </div>`).join('');
     }
   } catch (err) {
@@ -2480,116 +2519,116 @@ function bindAdmin() {
 
 /* ---------------- Trust pages ---------------- */
 const TRUST_UPDATED = '23 Dec 2026';
-function trustShell(title, summary_t, summary_e, bodyHtml) {
-  return `<div class="reading"><p><a href="#/home">${icon('arrowLeft')} Home</a></p>
+function trustShell(title, summary_ta, summary_en, bodyHtml) {
+  return `<div class="reading"><p><a href="#/home">${icon('arrowLeft')} ${L('முகப்பு', 'Home')}</a></p>
   <h1 tabindex="-1">${esc(title)}</h1>
-  <p class="caption">${L('Last updated', 'Last updated')}: ${TRUST_UPDATED}</p>
-  <div class="panel info">${icon('info')}<p><strong>${L('Short-a sollanum-na:', 'In short:')}</strong>
-    ${esc(L(summary_t, summary_e))}</p></div>
+  <p class="caption">${L('கடைசியாகப் புதுப்பிக்கப்பட்டது', 'Last updated')}: ${TRUST_UPDATED}</p>
+  <div class="panel info">${icon('info')}<p><strong>${L('சுருக்கமாக:', 'In short:')}</strong>
+    ${esc(L(summary_ta, summary_en))}</p></div>
   ${bodyHtml}
   <div class="btn-row">
-    <a class="btn ghost small" href="#/privacy">Privacy</a>
-    <a class="btn ghost small" href="#/terms">Terms</a>
-    <a class="btn ghost small" href="#/about">About CodeQor</a>
-    <a class="btn ghost small" href="#/feedback">Feedback</a>
+    <a class="btn ghost small" href="#/privacy">${L('தனியுரிமை', 'Privacy')}</a>
+    <a class="btn ghost small" href="#/terms">${L('விதிமுறைகள்', 'Terms')}</a>
+    <a class="btn ghost small" href="#/about">${L('CodeQor பற்றி', 'About CodeQor')}</a>
+    <a class="btn ghost small" href="#/feedback">${L('கருத்து', 'Feedback')}</a>
   </div></div>`;
 }
-const h2p = (t, e, bt, be) => `<h2>${esc(L(t, e))}</h2><p>${esc(L(bt, be))}</p>`;
+const h2p = (ta, en, bta, ben) => `<h2>${esc(L(ta, en))}</h2><p>${esc(L(bta, ben))}</p>`;
 function viewPrivacy() {
-  return trustShell('Privacy',
-    'Emergency help-ku login illa. Location neenga tap panna mattum, live tracking illa. Data sell panna maatom, ads illa.',
+  return trustShell(L('தனியுரிமை', 'Privacy'),
+    'அவசர உதவிக்கு உள்நுழைவு இல்லை. நீங்கள் தட்டும்போது மட்டுமே இருப்பிடம், நேரடி கண்காணிப்பு இல்லை. நாங்கள் ஒருபோதும் தரவை விற்க மாட்டோம், விளம்பரங்கள் இல்லை.',
     'No login for emergency help. Location only when you tap, no live tracking. We never sell data, no ads.',
-    h2p('Enna data collect pandrom?', 'What data do we collect?',
-      'Account create panna: peru, email, password (secure-a hash panni), blood group, area. Neenga add panna: emergency contacts, donor details, blood requests, mood check-ins, saved trips. Feedback / report anuppina andha text. Ivlo dhaan.',
+    h2p('நாங்கள் என்ன தரவைச் சேகரிக்கிறோம்?', 'What data do we collect?',
+      'நீங்கள் கணக்கை உருவாக்கினால்: பெயர், மின்னஞ்சல், கடவுச்சொல் (பாதுகாப்பாக மறைக்கப்பட்டது), இரத்த வகை, பகுதி. நீங்கள் சேர்ப்பது: அவசரத் தொடர்புகள், தானம் செய்பவர் விவரங்கள், இரத்தக் கோரிக்கைகள், மனநிலைச் சரிபார்ப்புகள், சேமித்த பயணங்கள். நீங்கள் அனுப்பும் கருத்து/புகார் உரை. அவ்வளவு தான்.',
       'If you create an account: name, email, password (securely hashed), blood group, area. What you add: emergency contacts, donor details, blood requests, mood check-ins, saved trips. Feedback/report text you send. That is all.')
-    + h2p('Location', 'Location',
-      'Location neenga button tap panna mattum, andha nimisham mattum edukkurom. Live tracking illa. Location server-la save aagadhu — neenga WhatsApp/SMS-la anuppina message-la mattum pogum. Nearby Help-la location maps link-ku mattum use aagum.',
+    + h2p('இருப்பிடம்', 'இருப்பிடம்',
+      'நீங்கள் பொத்தானைத் தட்டும்போது மட்டுமே, அந்த நேரத்திற்கு மட்டுமே இருப்பிடம் எடுக்கப்படும். நேரடி கண்காணிப்பு இல்லை. இருப்பிடம் சேவையகத்தில் சேமிக்கப்படாது — WhatsApp/SMS வழியாக நீங்கள் அனுப்பும் செய்தியில் மட்டுமே செல்லும். அருகிலுள்ள உதவியில் வரைபட இணைப்பை உருவாக்க மட்டுமே பயன்படும்.',
       'Location is taken only when you tap the button, for that moment only. No live tracking. Location is not saved on the server — it only goes in a message you send via WhatsApp/SMS. In Nearby Help it is only used to build a maps link.')
-    + h2p('Phone number eppo theriyum?', 'When is your phone number visible?',
-      'Donor phone: neenga separate consent tick panna mattum search-la theriyum. Blood request contact phone: request board-la theriyum (donors call panna). Contacts unga account-la mattum. Admin-ku donor phone theriyum (verify/report check-ku).',
+    + h2p('உங்கள் தொலைபேசி எண் எப்போது தெரியும்?', 'When is your phone number visible?',
+      'தானம் செய்பவர் தொலைபேசி: தனி ஒப்புதலைத் தேர்வு செய்தால் மட்டுமே தேடலில் காட்டப்படும். இரத்தக் கோரிக்கைத் தொடர்புத் தொலைபேசி: தானம் செய்பவர்கள் அழைக்கப் பலகையில் காட்டப்படும். தொடர்புகள் உங்கள் கணக்கில் மட்டுமே இருக்கும். சரிபார்ப்பு/புகார் சோதனைகளுக்கு நிர்வாகி தானம் செய்பவர் தொலைபேசியைப் பார்க்கலாம்.',
       'Donor phone: shown in search only if you tick the separate consent. Blood request contact phone: shown on the board so donors can call. Contacts stay in your account. Admin can see donor phone for verification/report checks.')
-    + h2p('Phone-la save aaguradhu (localStorage)', 'Saved on your phone (localStorage)',
-      'Language (uyir_lang), theme (uyir_theme), settings (uyir_settings), trip draft (uyir_trip), SOS draft (uyir_sos_draft), check-in timer (uyir_checkin), reminder (uyir_reminder), install dismiss (uyir_install_dismissed). Idhu ellame unga phone-la mattum, server-ku pogadhu.',
+    + h2p('உங்கள் தொலைபேசியில் சேமிக்கப்படுவது (localStorage)', 'Saved on your phone (localStorage)',
+      'மொழி (uyir_lang), தோற்றம் (uyir_theme), அமைப்புகள் (uyir_settings), பயண வரைவு (uyir_trip), SOS வரைவு (uyir_sos_draft), சரிபார்ப்பு நேரக்கருவி (uyir_checkin), நினைவூட்டல் (uyir_reminder), நிறுவல் நிராகரிப்பு (uyir_install_dismissed). எல்லாம் உங்கள் தொலைபேசியில் மட்டுமே இருக்கும்.',
       'Language (uyir_lang), theme (uyir_theme), settings (uyir_settings), trip draft (uyir_trip), SOS draft (uyir_sos_draft), check-in timer (uyir_checkin), reminder (uyir_reminder), install dismiss (uyir_install_dismissed). All stay on your phone only.')
-    + h2p('Data sell / ads', 'Data selling / ads',
-      'Data sell panna maatom. Ads illa. Aadhaar / PAN / OTP / bank details inga kekka maatom — yaaravadhu ketta fraud, 1930 call pannunga.',
+    + h2p('தரவு விற்பனை / விளம்பரங்கள்', 'Data selling / ads',
+      'நாங்கள் ஒருபோதும் தரவை விற்க மாட்டோம். விளம்பரங்கள் இல்லை. Aadhaar / PAN / OTP / வங்கி விவரங்களை ஒருபோதும் கேட்க மாட்டோம் — யாராவது கேட்டால் அது மோசடி; 1930-ஐ அழைக்கவும்.',
       'We never sell data. No ads. We never ask for Aadhaar / PAN / OTP / bank details — if anyone asks, it is fraud; call 1930.')
-    + h2p('Data delete pannanum-na', 'Deleting your data',
-      'Donor list-la irundhu neengale remove pannalam (Blood page). Contacts / trips / requests neengale delete pannalam. Full account + data delete panna Feedback page-la "Data delete" nu unga account email-oda anuppunga — admin confirm panni delete pannuvaanga.',
+    + h2p('உங்கள் தரவை நீக்குவது', 'Deleting your data',
+      'தானம் செய்பவர் பட்டியலிலிருந்து நீங்களே நீக்கலாம் (இரத்தப் பக்கம்), தொடர்புகள் / பயணங்கள் / கோரிக்கைகளையும் நீங்களே நீக்கலாம். முழுக் கணக்கு + தரவு நீக்கத்திற்கு, கருத்துப் பக்கம் வழியாக உங்கள் கணக்கு மின்னஞ்சலுடன் "தரவை நீக்கவும்" என அனுப்பவும் — நிர்வாகி உறுதி செய்து நீக்குவார்.',
       'You can remove yourself from the donor list (Blood page), and delete contacts / trips / requests yourself. For full account + data deletion, send "Data delete" with your account email via the Feedback page — admin will confirm and delete.')
-    + h2p('Contact', 'Contact',
-      'Privacy kelvi-na Feedback page use pannunga. Emergency-na feedback wait pannaadhinga — 112 call pannunga.',
+    + h2p('தொடர்பு', 'தொடர்பு',
+      'தனியுரிமைக் கேள்விகளுக்குக் கருத்துப் பக்கத்தைப் பயன்படுத்தவும். அவசரத்தில் கருத்திற்காகக் காத்திருக்காதீர்கள் — 112-ஐ அழைக்கவும்.',
       'For privacy questions use the Feedback page. In an emergency do not wait for feedback — call 112.'));
 }
 function viewTerms() {
-  return trustShell('Terms',
-    'Idhu oru help tool. Aabathu-na mudhal-la 112. Government app illa, medical/legal advice illa.',
+  return trustShell(L('விதிமுறைகள்', 'Terms'),
+    'இது ஒரு உதவிக் கருவி. ஆபத்தில், முதலில் 112. அரசு செயலி அல்ல, மருத்துவ/சட்ட ஆலோசனை அல்ல.',
     'This is a help tool. In danger, 112 first. Not a government app, not medical/legal advice.',
-    h2p('112 dhaan mudhal number', '112 is the first number',
-      'Uyir Nanban call links, message ready panna, steps solla mattum dhaan. Ambulance / police book panna mudiyaadhu, automatic-a message anuppa mudiyaadhu, live tracking illa. Aabathu-na 112 call pannunga.',
+    h2p('112 தான் முதல் எண்', '112 is the first number',
+      'Uyir Nanban அழைப்பு இணைப்புகள், தயார் செய்திகள் மற்றும் வழிமுறைகளை மட்டுமே தரும். ஆம்புலன்ஸ்/காவலை முன்பதிவு செய்யவோ, தானாகச் செய்திகள் அனுப்பவோ, நேரடியாகக் கண்காணிக்கவோ முடியாது. ஆபத்தில் 112-ஐ அழைக்கவும்.',
       'Uyir Nanban only gives call links, ready messages and steps. It cannot book an ambulance/police, send messages automatically, or live-track. In danger call 112.')
-    + h2p('Government / medical / legal illa', 'Not government / medical / legal',
-      'Idhu CodeQor oda help tool, government app illa. Accident steps, CPR, manasu tips general information mattum — medical advice illa. Good Samaritan rights general information — legal advice illa.',
-      'This is a CodeQor help tool, not a government app. Accident steps, CPR and Manasu tips are general information — not medical advice. Good Samaritan rights are general information — not legal advice.')
-    + h2p('Blood rules', 'Blood rules',
-      'Blood-ku panam kekkadhinga, kudukkadhinga. Licensed blood bank / hospital-la mattum donate pannunga. Request / donor details verify pannunga. Fake request, panam kekuradhu, wrong details — report vandha admin remove pannuvaanga, account-um block aagalam.',
+    + h2p('அரசு / மருத்துவம் / சட்டம் அல்ல', 'Not government / medical / legal',
+      'இது CodeQor உதவிக் கருவி, அரசு செயலி அல்ல. விபத்து வழிமுறைகள், CPR மற்றும் மனக் குறிப்புகள் பொதுவான தகவல் — மருத்துவ ஆலோசனை அல்ல. நல்ல சமாரியன் உரிமைகள் பொதுவான தகவல் — சட்ட ஆலோசனை அல்ல.',
+      'This is a CodeQor help tool, not a government app. Accident steps, CPR and mind tips are general information — not medical advice. Good Samaritan rights are general information — not legal advice.')
+    + h2p('இரத்த விதிகள்', 'இரத்த விதிகள்',
+      'இரத்தத்திற்கு ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ செய்யாதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும். கோரிக்கை/தானம் செய்பவர் விவரங்களைச் சரிபார்க்கவும். போலிக் கோரிக்கைகள், பணம் கேட்பது, தவறான விவரங்கள் — புகாரில் நிர்வாகி அவற்றை நீக்குவார், கணக்கும் தடுக்கப்படலாம்.',
       'Never ask or pay money for blood. Donate only at a licensed blood bank / hospital. Verify request/donor details. Fake requests, asking money, wrong details — admin removes them on report and the account may be blocked.')
-    + h2p('Fake call + SOS', 'Fake call + SOS',
-      'Fake call oru safety tool — thollai-la irundhu escape panna mattum. Yaaraiyum yematha / harassment panna use pannadhinga. SOS message neenga Send tap panna dhaan pogum; check-in timer yaarkum automatic-a alert anuppadhu.',
+    + h2p('போலி அழைப்பு + SOS', 'போலி அழைப்பு + SOS',
+      'போலி அழைப்பு தொந்தரவிலிருந்து தப்பிக்கும் பாதுகாப்புக் கருவி. யாரையும் ஏமாற்றவோ துன்புறுத்தவோ பயன்படுத்தாதீர்கள். நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே SOS செய்திகள் செல்லும்; சரிபார்ப்பு நேரக்கருவி யாருக்கும் தானாக எச்சரிக்கை அனுப்பாது.',
       'Fake call is a safety tool to escape trouble. Do not use it to cheat or harass anyone. SOS messages go only when you tap Send; the check-in timer never alerts anyone automatically.')
-    + h2p('Availability', 'Availability',
-      'App "as-is" dhaan — internet, phone, maps service problem-na sila features work aagama pogalam. Emergency numbers offline-layum irukum. Helpline numbers India public numbers; maarina update pannuvom.',
+    + h2p('கிடைக்கும் தன்மை', 'கிடைக்கும் தன்மை',
+      'செயலி "உள்ளபடியே" வழங்கப்படுகிறது — இணையம், தொலைபேசி அல்லது வரைபடப் பிரச்சினைகள் சில வசதிகளைப் பாதிக்கலாம். அவசர எண்கள் ஆஃப்லைனிலும் கிடைக்கும். உதவி எண்கள் இந்தியாவின் பொது எண்கள்; மாறினால் புதுப்பிப்போம்.',
       'The app is provided "as-is" — internet, phone or maps problems may affect some features. Emergency numbers stay available offline. Helplines are public India numbers; we update them if they change.'));
 }
 function viewAbout() {
-  return trustShell(L('About — Uyir Nanban by CodeQor', 'About — Uyir Nanban by CodeQor'),
-    'Students + makkaluku orey app-la emergency, women safety, blood, manasu help. Login illama emergency help.',
-    'Emergency, women safety, blood and manasu help in one app for students and everyone. Emergency help without login.',
-    `<h2>${L('Yen indha app?', 'Why this app?')}</h2>
-     <p>${L('Aabathu time-la enna number, enna pesanum, yaarku message pannanum nu theriyama bayam varum. Uyir Nanban andha nimisham clear next step sollum: mudhal-la 112, apram trusted person, apram safe step. CodeQor (Sreejith) students + makkalukaga create panninadhu.',
+  return trustShell(L('பற்றி — Uyir Nanban by CodeQor', 'About — Uyir Nanban by CodeQor'),
+    'மாணவர்களுக்கும் எல்லோருக்கும் ஒரே செயலியில் அவசரம், பெண்கள் பாதுகாப்பு, இரத்தம் மற்றும் மன உதவி. உள்நுழைவு இல்லாமல் அவசர உதவி.',
+    'Emergency, women safety, blood and mind help in one app for students and everyone. Emergency help without login.',
+    `<h2>${L('ஏன் இந்தச் செயலி?', 'Why this app?')}</h2>
+     <p>${L('அவசர நேரத்தில் எந்த எண், என்ன சொல்ல வேண்டும், யாருக்குச் செய்தி அனுப்ப வேண்டும் எனத் தெரியாவிட்டால் பதற்றம் வரும். Uyir Nanban அந்த நேரத்திற்குத் தெளிவான அடுத்த படியைத் தரும்: முதலில் 112, பிறகு நம்பிக்கையான நபர், பிறகு பாதுகாப்பான படி. மாணவர்களுக்கும் எல்லோருக்கும் CodeQor (Sreejith) உருவாக்கியது.',
        'In an emergency, not knowing which number, what to say, or whom to message creates panic. Uyir Nanban gives a clear next step for that moment: 112 first, then a trusted person, then the safe step. Created by CodeQor (Sreejith) for students and everyone.')}</p>
-     <h2>${L('Enna pannum / enna pannaadhu', 'What it does / does not do')}</h2>
-     <table class="cap-table"><thead><tr><th>${L('Pannum', 'Does')}</th><th>${L('Pannaadhu', 'Does not')}</th></tr></thead>
+     <h2>${L('என்ன செய்யும் / என்ன செய்யாது', 'What it does / does not do')}</h2>
+     <table class="cap-table"><thead><tr><th>${L('செய்யும்', 'Does')}</th><th>${L('செய்யாது', 'Does not')}</th></tr></thead>
      <tbody>
-       <tr><td>${L('112 / 108 / 181 / 1098 / 1930 / 14416 call links', 'Call links for 112 / 108 / 181 / 1098 / 1930 / 14416')}</td>
-           <td>${L('Automatic SMS / WhatsApp anuppadhu', 'Send SMS / WhatsApp automatically')}</td></tr>
-       <tr><td>${L('SOS / trip message ready panna', 'Prepare SOS / trip messages')}</td>
-           <td>${L('Live location tracking', 'Live location tracking')}</td></tr>
-       <tr><td>${L('Accident steps + CPR timer (offline)', 'Accident steps + CPR timer (offline)')}</td>
-           <td>${L('Ambulance / police booking', 'Book ambulance / police')}</td></tr>
-       <tr><td>${L('Donor search + blood request board', 'Donor search + blood request board')}</td>
-           <td>${L('Blood guarantee / panam transaction', 'Guarantee blood / handle money')}</td></tr>
-       <tr><td>${L('Mood check-in + breathing + reminder', 'Mood check-in + breathing + reminder')}</td>
-           <td>${L('Diagnosis / medical advice', 'Diagnosis / medical advice')}</td></tr>
+       <tr><td>${L('112 / 108 / 181 / 1098 / 1930 / 14416 அழைப்பு இணைப்புகள்', 'Call links for 112 / 108 / 181 / 1098 / 1930 / 14416')}</td>
+           <td>${L('SMS / WhatsApp தானாக அனுப்புவது', 'Send SMS / WhatsApp automatically')}</td></tr>
+       <tr><td>${L('SOS / பயணச் செய்திகளைத் தயாரிப்பது', 'Prepare SOS / trip messages')}</td>
+           <td>${L('நேரடி இருப்பிடக் கண்காணிப்பு', 'Live location tracking')}</td></tr>
+       <tr><td>${L('விபத்து வழிமுறைகள் + CPR நேரக்கருவி (ஆஃப்லைன்)', 'Accident steps + CPR timer (offline)')}</td>
+           <td>${L('ஆம்புலன்ஸ் / காவல் முன்பதிவு', 'Book ambulance / police')}</td></tr>
+       <tr><td>${L('தானம் செய்பவர் தேடல் + இரத்தக் கோரிக்கைப் பலகை', 'Donor search + blood request board')}</td>
+           <td>${L('இரத்த உறுதி / பணப் பரிவர்த்தனை', 'Guarantee blood / handle money')}</td></tr>
+       <tr><td>${L('மனநிலைச் சரிபார்ப்பு + மூச்சுப் பயிற்சி + நினைவூட்டல்', 'Mood check-in + breathing + reminder')}</td>
+           <td>${L('நோயறிதல் / மருத்துவ ஆலோசனை', 'Diagnosis / medical advice')}</td></tr>
      </tbody></table>
-     <p class="small muted">${L('Version: Night & Dawn upgrade (Dec 2026). Feedback irundha Feedback page-la sollunga.',
+     <p class="small muted">${L('பதிப்பு: Night & Dawn மேம்படுத்தல் (டிசம்பர் 2026). கருத்துப் பக்கத்தில் கருத்தைப் பகிரவும்.',
        'Version: Night & Dawn upgrade (Dec 2026). Share feedback on the Feedback page.')}</p>`);
 }
 function viewFeedback() {
-  const cats = [['problem', L('Problem', 'Problem')], ['idea', L('Idea', 'Idea')],
-    ['blood_report', L('Blood report', 'Blood report')], ['other', L('Vera', 'Other')]];
-  return `<div class="reading"><p><a href="#/home">${icon('arrowLeft')} Home</a></p>
-  <h1 tabindex="-1">Feedback</h1>
-  <div class="panel warn">${icon('alert')}<p>${L('Emergency-na feedback wait pannaadhinga — 112 call pannunga.',
+  const cats = [['problem', L('பிரச்சினை', 'Problem')], ['idea', L('யோசனை', 'Idea')],
+    ['blood_report', L('இரத்தப் புகார்', 'Blood report')], ['other', L('வேறு', 'Other')]];
+  return `<div class="reading"><p><a href="#/home">${icon('arrowLeft')} ${L('முகப்பு', 'Home')}</a></p>
+  <h1 tabindex="-1">${L('கருத்து', 'Feedback')}</h1>
+  <div class="panel warn">${icon('alert')}<p>${L('அவசரத்தில் கருத்திற்காகக் காத்திருக்காதீர்கள் — 112-ஐ அழைக்கவும்.',
     'In an emergency do not wait for feedback — call 112.')}</p></div>
   <div id="feedbackBox">
   <form class="card" id="feedbackForm">
-    <span class="field"><strong>${L('Category', 'Category')}</strong>
-      <span class="chip-row" role="group" aria-label="Category">
+    <span class="field"><strong>${L('வகை', 'Category')}</strong>
+      <span class="chip-row" role="group" aria-label="${esc(L('வகை', 'Category'))}">
         ${cats.map(([id, label]) => `<button type="button" class="chip" data-feedback-cat="${id}"
           aria-pressed="${state.feedbackCategory === id}">${esc(label)}</button>`).join('')}
       </span></span>
-    <label class="field">${L('Unga peru (optional)', 'Your name (optional)')}
+    <label class="field">${L('உங்கள் பெயர் (விருப்பம்)', 'Your name (optional)')}
       <input name="name" maxlength="80" autocomplete="name" value="${esc(state.user ? state.user.name : '')}"></label>
-    <label class="field">${L('Contact — email / phone (optional)', 'Contact — email / phone (optional)')}
-      <span class="helper">${L('Reply venum-na mattum podunga', 'Only if you want a reply')}</span>
+    <label class="field">${L('தொடர்பு — மின்னஞ்சல் / தொலைபேசி (விருப்பம்)', 'Contact — email / phone (optional)')}
+      <span class="helper">${L('பதில் வேண்டும் என்றால் மட்டும்', 'Only if you want a reply')}</span>
       <input name="contact" maxlength="120" autocomplete="email" value="${esc(state.user ? state.user.email : '')}"></label>
-    <label class="field">${L('Message', 'Message')}
+    <label class="field">${L('செய்தி', 'Message')}
       <textarea name="message" required maxlength="1000"
-        placeholder="${esc(L('Enna problem / idea nu sollunga. Aadhaar / OTP / password type pannadhinga.',
+        placeholder="${esc(L('பிரச்சினை / யோசனையைச் சொல்லவும். Aadhaar / OTP / கடவுச்சொல்லை எழுதாதீர்கள்.',
           'Tell us the problem / idea. Do not type Aadhaar / OTP / password.'))}"></textarea></label>
-    <button type="submit" class="btn block">${icon('thumbsUp')} ${L('Feedback anuppunga', 'Send feedback')}</button>
-    ${navigator.onLine ? '' : `<p class="small muted">${L('Offline-la feedback anuppa mudiyaadhu. Text inga dhaan irukum, online vandha anuppunga.',
+    <button type="submit" class="btn block">${icon('thumbsUp')} ${L('கருத்தை அனுப்பவும்', 'Send feedback')}</button>
+    ${navigator.onLine ? '' : `<p class="small muted">${L('கருத்தை ஆஃப்லைனில் அனுப்ப முடியாது. உங்கள் உரை இங்கேயே உள்ளது; ஆன்லைன் வந்ததும் அனுப்பவும்.',
       'Feedback cannot send offline. Your text stays here; send when online.')}</p>`}
   </form></div></div>`;
 }
@@ -2603,20 +2642,20 @@ function bindFeedback() {
     ev.preventDefault();
     const data = formData(form);
     const btn = $('button[type="submit"]', form);
-    setBusy(btn, true, L('Anuppuren…', 'Sending…'));
+    setBusy(btn, true, L('அனுப்புகிறது…', 'Sending…'));
     try {
       await api('/api/feedback', { method: 'POST', body: {
         category: state.feedbackCategory, name: data.name || '',
         contact: data.contact || '', message: data.message } });
       $('#feedbackBox').innerHTML = `<div class="panel good">${icon('check')}<div>
-        <p><strong>${L('Feedback anuppiten. Nandri!', 'Feedback sent. Thank you!')}</strong></p>
-        <p>${L('Admin paathu, thevai-na unga contact-ku reply pannuvaanga. Emergency-na 112.',
+        <p><strong>${L('கருத்து அனுப்பப்பட்டது. நன்றி!', 'Feedback sent. Thank you!')}</strong></p>
+        <p>${L('நிர்வாகி பார்த்து, தேவைப்பட்டால் உங்கள் தொடர்பிற்குப் பதில் அனுப்புவார். அவசரம்: 112.',
           'Admin will review and reply to your contact if needed. Emergency: 112.')}</p>
-        <a class="btn ghost" href="#/home">Home</a></div></div>`;
+        <a class="btn ghost" href="#/home">${L('முகப்பு', 'Home')}</a></div></div>`;
     } catch (err) {
       setBusy(btn, false);
       toast(navigator.onLine ? err.message
-        : L('Offline — feedback anuppa mudiyala. Text inga dhaan iruku.', 'Offline — feedback not sent. Your text stays here.'));
+        : L('ஆஃப்லைன் — கருத்து அனுப்பப்படவில்லை. உங்கள் உரை இங்கேயே உள்ளது.', 'Offline — feedback not sent. Your text stays here.'));
     }
   });
 }
@@ -2628,39 +2667,39 @@ function isInstalled() {
 }
 function viewInstall() {
   if (isInstalled()) {
-    return `<h1 tabindex="-1">${L('Install app', 'Install app')}</h1>
-      ${emptyState('checkShield', L('Already install pannirukinga', 'Already installed'),
-        L('Home screen-la irundhu Uyir Nanban open pannalam. Offline-layum emergency numbers work aagum.',
+    return `<h1 tabindex="-1">${L('செயலியை நிறுவவும்', 'Install app')}</h1>
+      ${emptyState('checkShield', L('ஏற்கனவே நிறுவப்பட்டது', 'Already installed'),
+        L('முகப்புத் திரையிலிருந்து Uyir Nanban-ஐத் திறக்கலாம். அவசர எண்கள் ஆஃப்லைனிலும் வேலை செய்யும்.',
           'Open Uyir Nanban from your home screen. Emergency numbers work offline too.'),
         `<a class="btn sos" href="tel:112">${icon('phone')} 112</a>`)}`;
   }
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  return `<h1 tabindex="-1">${L('Install app', 'Install app')}</h1>
-  <p class="muted">${L('Install panna home screen-la irundhu seekiram open aagum, offline-layum emergency numbers work aagum.',
+  return `<h1 tabindex="-1">${L('செயலியை நிறுவவும்', 'Install app')}</h1>
+  <p class="muted">${L('நிறுவினால் முகப்புத் திரையிலிருந்து விரைவாகத் திறக்கும், ஆஃப்லைனிலும் அவசர எண்கள் வேலை செய்யும்.',
     'Installed, it opens fast from your home screen and emergency numbers work offline.')}</p>
-  <div class="card"><h2>${icon('download')} ${L('Install pannunga', 'Install')}</h2>
+  <div class="card"><h2>${icon('download')} ${L('நிறுவவும்', 'Install')}</h2>
     <div id="installAction">${state.installPrompt
-      ? `<button type="button" class="btn block" id="installNowBtn">${L('Install pannunga', 'Install now')}</button>`
-      : `<p class="muted">${L('Indha browser-la direct install button illa. Keela steps follow pannunga.',
+      ? `<button type="button" class="btn block" id="installNowBtn">${L('நிறுவவும்', 'Install now')}</button>`
+      : `<p class="muted">${L('இந்த உலாவியில் நேரடி நிறுவும் பொத்தான் இல்லை. கீழுள்ள வழிமுறைகளைப் பின்பற்றவும்.',
           'No direct install button in this browser. Follow the steps below.')}</p>`}</div>
-    <button type="button" class="btn ghost block" id="installLaterBtn">${L('Apram paakalaam', 'Later')}</button>
+    <button type="button" class="btn ghost block" id="installLaterBtn">${L('பிறகு பார்க்கலாம்', 'Later')}</button>
   </div>
   <div class="card"><h2>${isIos ? 'iPhone / iPad (Safari)' : 'Android (Chrome)'}</h2>
     <ol>${isIos
-      ? `<li>${L('Safari-la indha page open pannunga', 'Open this page in Safari')}</li>
-         <li>${L('Share button tap pannunga', 'Tap the Share button')}</li>
-         <li>${L('"Add to Home Screen" select pannunga', 'Select "Add to Home Screen"')}</li>
-         <li>${L('"Add" tap pannunga', 'Tap "Add"')}</li>`
-      : `<li>${L('Chrome menu (3 dots) tap pannunga', 'Tap the Chrome menu (3 dots)')}</li>
-         <li>${L('"Install app" illa "Add to Home screen" select pannunga', 'Select "Install app" or "Add to Home screen"')}</li>
-         <li>${L('"Install" tap pannunga', 'Tap "Install"')}</li>`}</ol>
-    ${isIos ? `<p class="small muted">${L('iOS-la notification limit iruku — reminder sila time varama pogalam.',
+      ? `<li>${L('இந்தப் பக்கத்தை Safari-இல் திறக்கவும்', 'Open this page in Safari')}</li>
+         <li>${L('பகிர் பொத்தானைத் தட்டவும்', 'Tap the Share button')}</li>
+         <li>${L('"Add to Home Screen" என்பதைத் தேர்ந்தெடுக்கவும்', 'Select "Add to Home Screen"')}</li>
+         <li>${L('"Add" என்பதைத் தட்டவும்', 'Tap "Add"')}</li>`
+      : `<li>${L('Chrome மெனுவை (3 புள்ளிகள்) தட்டவும்', 'Tap the Chrome menu (3 dots)')}</li>
+         <li>${L('"Install app" அல்லது "Add to Home screen" என்பதைத் தேர்ந்தெடுக்கவும்', 'Select "Install app" or "Add to Home screen"')}</li>
+         <li>${L('"Install" என்பதைத் தட்டவும்', 'Tap "Install"')}</li>`}</ol>
+    ${isIos ? `<p class="small muted">${L('iOS அறிவிப்புகளைக் கட்டுப்படுத்துகிறது — நினைவூட்டல்கள் சில நேரம் வராமல் போகலாம்.',
       'iOS limits notifications — reminders may sometimes not arrive.')}</p>` : ''}
   </div>
   <div class="card"><h2>${isIos ? 'Android (Chrome)' : 'iPhone / iPad (Safari)'}</h2>
     <ol>${isIos
-      ? `<li>${L('Chrome menu (3 dots) → "Install app" → Install', 'Chrome menu (3 dots) → "Install app" → Install')}</li>`
-      : `<li>${L('Safari Share → "Add to Home Screen" → Add', 'Safari Share → "Add to Home Screen" → Add')}</li>`}</ol></div>`;
+      ? `<li>${L('Chrome மெனு (3 புள்ளிகள்) → "Install app" → Install', 'Chrome menu (3 dots) → "Install app" → Install')}</li>`
+      : `<li>${L('Safari பகிர் → "Add to Home Screen" → Add', 'Safari Share → "Add to Home Screen" → Add')}</li>`}</ol></div>`;
 }
 function bindInstall() {
   const now = $('#installNowBtn');
@@ -2670,8 +2709,8 @@ function bindInstall() {
     try {
       const choice = await state.installPrompt.userChoice;
       toast(choice && choice.outcome === 'accepted'
-        ? L('Install aagudhu. Nandri!', 'Installing. Thank you!')
-        : L('Paravala, apram install pannalam.', 'No problem, install later.'));
+        ? L('நிறுவுகிறது. நன்றி!', 'Installing. Thank you!')
+        : L('பரவாயில்லை, பிறகு நிறுவலாம்.', 'No problem, install later.'));
     } catch { /* prompt dismissed */ }
     state.installPrompt = null;
     render(false);
@@ -2679,29 +2718,29 @@ function bindInstall() {
   const later = $('#installLaterBtn');
   if (later) later.addEventListener('click', () => {
     store.set('uyir_install_dismissed', Date.now());
-    toast(L('Sari, apram paakalaam.', 'Okay, later.'));
+    toast(L('சரி, பிறகு பார்க்கலாம்.', 'Okay, later.'));
     location.hash = '#/home';
   });
 }
 
 /* ---------------- router ---------------- */
 const ROUTES = {
-  home: { view: viewHome, bind: bindHome, title: ['Home', 'Home'] },
+  home: { view: viewHome, bind: bindHome, title: ['முகப்பு', 'Home'] },
   situation: { view: () => viewSituation(state.routeParam), bind: () => bindSituation(state.routeParam),
-    title: ['Situation help', 'Situation help'] },
-  accident: { view: viewAccident, bind: bindAccident, title: ['Accident First Help', 'Accident First Help'] },
-  women: { view: viewWomen, bind: bindWomen, title: ['Women Safe Trip', 'Women Safe Trip'] },
-  'sos-builder': { view: viewSosBuilder, bind: bindSosBuilder, title: ['SOS Message Builder', 'SOS Message Builder'] },
-  nearby: { view: viewNearby, bind: bindNearby, title: ['Nearby Help', 'Nearby Help'] },
-  blood: { view: viewBlood, bind: bindBlood, title: ['Blood Help', 'Blood Help'] },
-  manasu: { view: viewManasu, bind: bindManasu, title: ['Student Manasu', 'Student Manasu'] },
-  account: { view: viewAccount, bind: bindAccount, title: ['Account', 'Account'] },
-  admin: { view: viewAdmin, bind: bindAdmin, title: ['Admin', 'Admin'] },
-  privacy: { view: viewPrivacy, bind: null, title: ['Privacy', 'Privacy'] },
-  terms: { view: viewTerms, bind: null, title: ['Terms', 'Terms'] },
-  about: { view: viewAbout, bind: null, title: ['About CodeQor', 'About CodeQor'] },
-  feedback: { view: viewFeedback, bind: bindFeedback, title: ['Feedback', 'Feedback'] },
-  install: { view: viewInstall, bind: bindInstall, title: ['Install app', 'Install app'] },
+    title: ['நிலைமை உதவி', 'Situation help'] },
+  accident: { view: viewAccident, bind: bindAccident, title: ['விபத்து முதல் உதவி', 'Accident First Help'] },
+  women: { view: viewWomen, bind: bindWomen, title: ['பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip'] },
+  'sos-builder': { view: viewSosBuilder, bind: bindSosBuilder, title: ['SOS செய்தி உருவாக்கி', 'SOS Message Builder'] },
+  nearby: { view: viewNearby, bind: bindNearby, title: ['அருகிலுள்ள உதவி', 'Nearby Help'] },
+  blood: { view: viewBlood, bind: bindBlood, title: ['இரத்த உதவி', 'Blood Help'] },
+  manasu: { view: viewManasu, bind: bindManasu, title: ['மாணவர் மனம்', 'Student Mind'] },
+  account: { view: viewAccount, bind: bindAccount, title: ['கணக்கு', 'Account'] },
+  admin: { view: viewAdmin, bind: bindAdmin, title: ['நிர்வாகி', 'Admin'] },
+  privacy: { view: viewPrivacy, bind: null, title: ['தனியுரிமை', 'Privacy'] },
+  terms: { view: viewTerms, bind: null, title: ['விதிமுறைகள்', 'Terms'] },
+  about: { view: viewAbout, bind: null, title: ['CodeQor பற்றி', 'About CodeQor'] },
+  feedback: { view: viewFeedback, bind: bindFeedback, title: ['கருத்து', 'Feedback'] },
+  install: { view: viewInstall, bind: bindInstall, title: ['செயலியை நிறுவவும்', 'Install app'] },
 };
 function parseHash() {
   const raw = (location.hash || '#/home').replace(/^#\/?/, '');
@@ -2749,7 +2788,7 @@ function init() {
   scheduleReminderCheck();
 
   $('#langToggle').addEventListener('click', () => {
-    state.lang = state.lang === 'en' ? 'tanglish' : 'en';
+    state.lang = state.lang === 'en' ? 'ta' : 'en';
     store.set('uyir_lang', state.lang);
     applyChrome();
     render(false);
@@ -2761,7 +2800,7 @@ function init() {
     state.offlineDismissed = true;
     updateOfflineBanner();
   });
-  window.addEventListener('online', () => { state.offlineDismissed = false; updateOfflineBanner(); toast(L('Online vandhuduchu.', 'Back online.')); });
+  window.addEventListener('online', () => { state.offlineDismissed = false; updateOfflineBanner(); toast(L('மீண்டும் ஆன்லைன் வந்தது.', 'Back online.')); });
   window.addEventListener('offline', () => { state.offlineDismissed = false; updateOfflineBanner(); });
   window.addEventListener('hashchange', () => render(true));
   document.addEventListener('keydown', (ev) => {
@@ -2780,7 +2819,7 @@ function init() {
   });
   window.addEventListener('appinstalled', () => {
     state.installPrompt = null;
-    toast(L('Uyir Nanban install aayiduchu. Home screen-la paarunga.', 'Uyir Nanban installed. Check your home screen.'));
+    toast(L('Uyir Nanban நிறுவப்பட்டது. உங்கள் முகப்புத் திரையில் பார்க்கவும்.', 'Uyir Nanban installed. Check your home screen.'));
     if (state.route === 'install' || state.route === 'home') render(false);
   });
   if ('serviceWorker' in navigator) {
