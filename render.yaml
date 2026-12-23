@@ -1,0 +1,29 @@
+# Uyir Nanban by CodeQor — Render Blueprint, cloud-database free route.
+# NOT deployed. Owner Sreejith approval required; he deploys himself on his
+# own system (same route as OfferCheck/SevaiReady: Render free + Neon free).
+# Database lives in Neon Postgres, NOT on Render filesystem, so accounts,
+# donors, requests and mood history survive free sleep/restart/redeploy.
+# Use a NEW Neon project for Uyir Nanban — do not reuse OfferCheck/SevaiReady DB.
+# Secrets are entered only in the Render dashboard — never chat/GitHub.
+services:
+  - type: web
+    name: uyirnanban-codeqor
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_DAYS
+        value: "30"
+      # Set these yourself in the Render dashboard — never in chat or GitHub.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false

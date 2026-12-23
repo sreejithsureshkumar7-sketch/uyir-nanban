@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uyir Nanban by CodeQor — Emergency, Women Safe, Blood, Manasu Help</title>
+<meta name="description" content="Orey app: emergency call, road accident first help, women safe trip, blood donor help, student stress and loneliness support. Emergency help-ku login thevai illa.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">💙</span>
+    <div><strong>Uyir Nanban</strong><small>by CodeQor</small></div>
+  </div>
+  <div class="top-actions">
+    <button id="langToggle" class="chip-btn" type="button">English</button>
+    <button id="accountBtn" class="chip-btn" type="button">Login</button>
+  </div>
+</header>
+
+<main id="app" class="wrap">
+  <noscript>
+    <section class="card">
+      <h1>Emergency numbers</h1>
+      <p><a href="tel:112">112 — Police / Fire / Ambulance</a></p>
+      <p><a href="tel:108">108 — Ambulance</a></p>
+      <p><a href="tel:181">181 — Women Helpline</a></p>
+      <p><a href="tel:1098">1098 — Child Helpline</a></p>
+      <p><a href="tel:1930">1930 — Cyber fraud</a></p>
+      <p><a href="tel:14416">14416 — Tele-MANAS (manasu help)</a></p>
+    </section>
+  </noscript>
+  <div id="view"><p class="muted center">Loading… Emergency-na <a href="tel:112"><strong>112 call pannunga</strong></a></p></div>
+</main>
+
+<nav class="bottomnav" aria-label="Main">
+  <button type="button" data-nav="emergency" class="nav-btn active"><span>🚨</span><small data-i18n="nav_emergency">Emergency</small></button>
+  <button type="button" data-nav="accident" class="nav-btn"><span>🚑</span><small data-i18n="nav_accident">Accident</small></button>
+  <button type="button" data-nav="women" class="nav-btn"><span>🛡️</span><small data-i18n="nav_women">Women Safe</small></button>
+  <button type="button" data-nav="blood" class="nav-btn"><span>🩸</span><small data-i18n="nav_blood">Blood</small></button>
+  <button type="button" data-nav="manasu" class="nav-btn"><span>💙</span><small data-i18n="nav_manasu">Manasu</small></button>
+  <button type="button" data-nav="account" class="nav-btn"><span>👤</span><small data-i18n="nav_account">Account</small></button>
+</nav>
+
+<div id="fakeCall" class="fakecall hidden" role="dialog" aria-label="Fake call safety tool"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<footer class="footer wrap">
+  <p>Uyir Nanban by CodeQor — general information &amp; help tool. Aabathu-na mudhal-la <a href="tel:112">112</a> call pannunga. Idhu medical / legal advice illa, government app-um illa.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
