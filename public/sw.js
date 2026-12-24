@@ -4,7 +4,7 @@
 // embedded in app.js/index.html, so they open without internet).
 // API data is NEVER cached. Navigation falls back to the cached shell.
 const CACHE = 'uyir-nanban-v3-en-ta';
-const SHELL = ['/', '/index.html', '/app.js', '/styles.css', '/manifest.webmanifest', '/icon.svg'];
+const SHELL = ['./', 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
         event.waitUntil(network); // stale-while-revalidate
         return cached;
       }
-      return network.then((res) => res || caches.match('/index.html'));
+      return network.then((res) => res || caches.match('index.html'));
     })
   );
 });
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
 // Reminder / check-in notifications: tap opens the app at the right screen.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/#/home';
+  const target = (event.notification.data && event.notification.data.url) || './#/home';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

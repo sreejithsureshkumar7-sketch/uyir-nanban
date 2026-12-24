@@ -682,9 +682,9 @@ function notifyLocal(title, body, url) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (navigator.serviceWorker && navigator.serviceWorker.ready) {
       navigator.serviceWorker.ready.then((reg) => reg.showNotification(title,
-        { body, icon: '/icon.svg', badge: '/icon.svg', data: { url: url || '/#/home' } })).catch(() => {});
+        { body, icon: 'icon.svg', badge: 'icon.svg', data: { url: url || './#/home' } })).catch(() => {});
     } else {
-      new Notification(title, { body, icon: '/icon.svg' });
+      new Notification(title, { body, icon: 'icon.svg' });
     }
   } catch { /* notifications are best-effort, never block */ }
 }
@@ -2823,7 +2823,7 @@ function init() {
     if (state.route === 'install' || state.route === 'home') render(false);
   });
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => { /* offline shell is best-effort */ });
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline shell is best-effort */ });
   }
   // Refresh session silently — emergency UI never waits for this.
   api('/api/auth/me').then(({ user }) => {
