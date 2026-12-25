@@ -3,7 +3,7 @@
 // Cache-first for the app shell (emergency numbers + accident steps are
 // embedded in app.js/index.html, so they open without internet).
 // API data is NEVER cached. Navigation falls back to the cached shell.
-const CACHE = 'uyir-nanban-v3-en-ta';
+const CACHE = 'uyir-nanban-v4-en-ta';
 const SHELL = ['./', 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {

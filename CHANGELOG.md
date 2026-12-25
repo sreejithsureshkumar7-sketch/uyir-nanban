@@ -1,5 +1,35 @@
 # Changelog — Uyir Nanban by CodeQor
 
+## 2026-12-25 — Official-only Blood Help, 1091/104, export + account deletion
+
+Backend change (owner decision: personal-data risk of a public donor list /
+request board outweighs its value; official routes only).
+
+- **Removed:** donor list + blood request board server-side. Every
+  `/api/donors`, `/api/donor*`, `/api/blood-requests*`,
+  `/api/blood/requests/:id/renew`, `/api/admin/donors*` and
+  `/api/admin/blood-requests` route answers `410 Gone` (English/Tamil);
+  `POST /api/reports` with a donor/blood_request target also answers 410.
+  Admin stats no longer expose donor/request counts. Legacy feedback
+  category `blood_report` maps to `other`.
+- **Startup privacy purge:** rows in the legacy `donors` /
+  `blood_requests` tables and legacy donor/request `reports` are deleted
+  on startup (SQLite + Postgres, transactional, idempotent). Tables stay
+  in the schema (empty) for safe migration/rollback; deleted rows do not
+  return on rollback. Accounts/contacts/mood/trips/feedback untouched.
+- **Emergency numbers:** 1091 Singappen Force (சிங்கப்பெண் படை) and 104
+  TN Health Helpline (தமிழ்நாடு சுகாதார உதவி எண்) added; order is now
+  112, 1091, 181, 108, 104, 1098, 1930, 14416.
+- **Account self-serve:** `GET /api/profile/export` (JSON download of
+  profile/contacts/mood/trips, never password hash/session) and
+  `POST /api/profile/delete` (password-confirmed, auth rate limit;
+  deletes sessions/contacts/mood/trips/reports filed/account in one
+  transaction, clears cookie). Feedback has no account link and is
+  neither exported nor deleted with the account.
+- Language stays English | தமிழ் only in server strings.
+- Tests updated/added (410 matrix, purge on legacy SQLite + pg-mem
+  Postgres, export/deletion, 1091/104 order) — see README API table.
+
 ## 2026-12-23 — Language: English | தமிழ் only
 
 Owner correction: the app must be in Tamil and English only, no other

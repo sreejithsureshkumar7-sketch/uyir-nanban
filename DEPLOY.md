@@ -39,8 +39,9 @@ GitHub.**
 1. Open `https://uyirnanban-codeqor.onrender.com/api/health` →
    `{"ok":true,...,"dbMode":"postgres"}`.
 2. Open the homepage and check the 112 button and situation picker.
-3. Register (first user = admin), test contact add, donor, blood
-   request, mood check-in.
+3. Register (first user = admin), test contact add, mood check-in,
+   data export, and confirm `GET /api/donors` answers `410 Gone`
+   (official-only Blood Help) and `/api/emergency` lists 1091 + 104.
 4. Open on the phone and "Add to Home Screen" (PWA).
 
 ## Upgrade deploy (2026-12-23 real-world upgrade)
@@ -91,12 +92,45 @@ other language displayed; no feature/design change beyond language, and
    Installed PWA users get the new shell via the bumped service-worker
    cache (`uyir-nanban-v3-en-ta`).
 
+## Upgrade deploy (2026-12-25 official-only Blood Help + account export/delete)
+
+Backend change: donor list + blood request board removed, 1091 Singappen
+Force + 104 TN Health Helpline added, self-serve data export + account
+deletion added. Render service name stays **uyirnanban-codeqor**; no new
+environment variables.
+
+1. **Push only after approval** (Auto-Deploy or Manual Deploy as above).
+2. **Startup purge — read before deploying.** On first start the new code
+   **deletes all rows** in the legacy `donors` and `blood_requests`
+   tables, plus legacy donor/request `reports` (personal phone numbers /
+   free-text details). The empty tables stay for safe migration/rollback,
+   but **the deleted rows do not come back on rollback**. Accounts,
+   contacts, mood, trips and feedback are untouched. No manual SQL.
+3. **Verify after deploy:**
+   - `/api/health` → `{"ok":true,...,"dbMode":"postgres"}`.
+   - `GET /api/emergency` numbers start `112, 1091, 181, 108, 104, ...`
+     with Singappen Force / சிங்கப்பெண் படை and TN Health Helpline /
+     தமிழ்நாடு சுகாதார உதவி எண் labels.
+   - `GET /api/donors`, `GET /api/blood-requests`,
+     `GET /api/admin/donors` and `POST /api/reports` (donor/blood_request
+     target) all answer `410 Gone` in English, Tamil with `?lang=ta`.
+   - Logged in: `GET /api/profile/export` downloads own JSON (no password
+     hash); `POST /api/profile/delete` with a wrong password deletes
+     nothing, with the correct password deletes the account and clears
+     the session cookie. Test deletion only on a throwaway account.
+   - Admin stats show no donor/request counts.
+4. Older upgrade sections above that mention donor search / request
+   renewal / report buttons are superseded by this section.
+
 ## Rollback (if a new deploy has problems)
 
 1. Render dashboard → service → **Deploys** → **Rollback** on the last
    good deploy (or revert the commit on GitHub and push).
 2. New DB columns/tables stay — additive only; old code ignores them.
-   **Do not delete Neon data or drop tables.**
+   **Do not delete Neon data or drop tables.** One exception already
+   applied by the 2026-12-25 code: legacy donor/request/report rows were
+   purged at startup, so rolled-back old code sees those tables empty —
+   that personal data is intentionally gone and cannot be restored.
 3. After rollback, re-check `/api/health` (`dbMode":"postgres"`) and the
    homepage 112 button.
 

@@ -77,7 +77,9 @@ const EMBEDDED = {
   numbers: [
     { number: '112', ta: 'காவல் / தீயணைப்பு / ஆம்புலன்ஸ் — அனைத்திற்கும் ஒரே எண்', en: 'Police / Fire / Ambulance — one number for all' },
     { number: '108', ta: 'ஆம்புலன்ஸ் (விபத்து / உயிர் ஆபத்து)', en: 'Ambulance (accident / life threat)' },
+    { number: '1091', ta: 'சிங்கப்பெண் படை — தமிழ்நாடு காவல்துறை பெண்கள் பாதுகாப்பு', en: 'Singappen Force — Tamil Nadu Police women safety' },
     { number: '181', ta: 'பெண்கள் உதவி எண் — ஆபத்து அல்லது துன்புறுத்தல்', en: 'Women Helpline — danger or harassment' },
+    { number: '104', ta: 'தமிழ்நாடு சுகாதார உதவி எண் — மருத்துவ / இரத்த உதவி வழிகாட்டுதல்', en: 'TN Health Helpline — medical / blood help guidance' },
     { number: '1098', ta: 'குழந்தைகள் உதவி எண் — குழந்தை ஆபத்தில்', en: 'Child Helpline — child in danger' },
     { number: '1930', ta: 'இணைய மோசடி — ஆன்லைனில் பணம் போனால் உடனே', en: 'Cyber fraud — money lost online, call at once' },
     { number: '14416', ta: 'Tele-MANAS — மனக் கஷ்டம், மன அழுத்தம், தனிமை', en: 'Tele-MANAS — mental distress, stress, loneliness' },
@@ -92,11 +94,11 @@ const EMBEDDED = {
       steps_en: ['Call 112 first. Say the place / landmark clearly.', 'Check road safety — watch for vehicles, use hazard lights / warning.', 'Heavy bleeding: press firmly with a clean cloth.', 'Suspected neck/back injury: do not move the person unless in danger.', 'No breathing: start CPR (timer on the Accident page).', 'Stay nearby until the ambulance arrives.'] },
     { id: 'women_danger', icon: 'shield', short_ta: 'பெண்கள் ஆபத்தில்', short_en: 'Women in danger',
       title_ta: 'பெண் ஆபத்தில் / பின்தொடரப்படுகிறார்', title_en: 'Woman in danger / being followed',
-      number: '112', also: '181',
+      number: '112', also: '1091',
       say_ta: '"நான் ஆபத்தில் இருக்கிறேன். நான் [இடம்] அருகில் இருக்கிறேன். ஒரு நபர் என்னைப் பின்தொடர்கிறார் / துன்புறுத்துகிறார். உடனே காவலர்களை அனுப்பவும்."',
       say_en: '"I am in danger. I am near [place]. A man is following / harassing me. Please send police at once."',
-      steps_ta: ['ஆபத்து இப்போது இருந்தால் 112-ஐ அழைக்கவும். பேச முடியாவிட்டால் அழைப்பைத் திறந்தே வைக்கவும்.', 'மக்கள் / கடை / பேருந்து நிறுத்தம் நோக்கி நகரவும்.', 'உங்கள் இருப்பிடம் + வாகன எண்ணை நம்பிக்கையான நபருக்கு WhatsApp செய்யவும் (பெண்கள் பாதுகாப்புப் பக்கம்).', 'பிறகு புகார் / ஆதரவிற்கு 181 பெண்கள் உதவி எண்ணை அழைக்கவும்.'],
-      steps_en: ['If danger is now, call 112. If you cannot speak, keep the call open.', 'Move towards people / a shop / bus stop.', 'WhatsApp your location + vehicle number to a trusted person (Women Safe page).', 'Then call 181 Women Helpline for complaint / support.'] },
+      steps_ta: ['ஆபத்து இப்போது இருந்தால் 112-ஐ அழைக்கவும். பேச முடியாவிட்டால் அழைப்பைத் திறந்தே வைக்கவும்.', 'மக்கள் / கடை / பேருந்து நிறுத்தம் நோக்கி நகரவும்.', 'உங்கள் இருப்பிடம் + வாகன எண்ணை நம்பிக்கையான நபருக்கு WhatsApp செய்யவும் (பெண்கள் பாதுகாப்புப் பக்கம்).', 'பிறகு 1091 சிங்கப்பெண் படை அல்லது 181 பெண்கள் உதவி எண்ணைப் புகார் / ஆதரவிற்கு அழைக்கவும்.'],
+      steps_en: ['If danger is now, call 112. If you cannot speak, keep the call open.', 'Move towards people / a shop / bus stop.', 'WhatsApp your location + vehicle number to a trusted person (Women Safe page).', 'Then call 1091 Singappen Force or 181 Women Helpline for complaint / support.'] },
     { id: 'fire', icon: 'flame', short_ta: 'தீ / எரிவாயுக் கசிவு', short_en: 'Fire / gas leak',
       title_ta: 'தீ / எரிவாயுக் கசிவு', title_en: 'Fire / gas leak', number: '112', also: null,
       say_ta: '"[இடம்]-இல் தீ / எரிவாயுக் கசிவு உள்ளது. மக்கள் உள்ளே இருக்கிறார்கள் / வெளியே வந்துவிட்டார்கள். உடனே தீயணைப்புப் படையை அனுப்பவும்."',
@@ -186,14 +188,15 @@ const state = {
   installPrompt: null,
   tripLocation: null,   // {lat,lng} one-time, only after user tap
   sosLocation: null,
+  womenSosLoc: null, womenSosLocTried: false, womenSosKey: '',
+  womenSosMode: store.get('uyir_sos_mode','pin')==='live' ? 'live' : 'pin',
   nearby: { category: 'hospital', coords: null, area: '', radiusKm: 5, status: 'idle' },
   moodScore: 0,
-  bloodTab: 'board',
-  adminTab: 'reports',
+  adminTab: 'feedback',
   feedbackCategory: 'problem',
 };
 const settings = Object.assign(
-  { reduceMotion: false, cprVibrate: true },
+  { reduceMotion: false, cprVibrate: true, fakeSilentScreen: true, fakeRingSilent: true },
   store.get('uyir_settings', {}),
 );
 const L = (ta, en) => (state.lang === 'en' ? en : ta); // Tamil (தமிழ்) | English only
@@ -203,9 +206,45 @@ const esc = (v) => String(v == null ? '' : v)
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 const digits = (v) => String(v || '').replace(/\D/g, '');
-const waLink = (text, phone) => `https://wa.me/${phone ? digits(phone) : ''}?text=${encodeURIComponent(text)}`;
+const waPhone = (phone) => { let d = digits(phone); if (d.length === 10) d = '91' + d; else if (d.length === 11 && d[0] === '0') d = '91' + d.slice(1); return d; };
+const waLink = (text, phone) => `https://wa.me/${phone ? waPhone(phone) : ''}?text=${encodeURIComponent(text)}`;
+/* Native bridge (Android app only; absent on website -> web fallbacks). */
+function nativeCall(method, ...args) {
+  try { const n = window.NanbanNative;
+    if (n && typeof n[method] === 'function') return { ok: true, value: n[method](...args) };
+  } catch { /* fall through to web fallback */ }
+  return { ok: false, value: null };
+}
+const hasNative = (method) => { try { return !!(window.NanbanNative && typeof window.NanbanNative[method] === 'function'); } catch { return false; } };
+function notifyNativeLang() { nativeCall('setLang', state.lang); }
+function openWhatsAppTo(phone, text) {
+  const r = nativeCall('openWhatsApp', phone ? waPhone(phone) : '', text);
+  if (r.ok && r.value) return 'native';
+  const w = window.open(waLink(text, phone), '_blank', 'noopener');
+  return w ? 'opened' : 'blocked';
+}
+function openSmsTo(phone, text) {
+  const r = nativeCall('openSms', phone ? digits(phone) : '', text);
+  if (r.ok && r.value) return 'native';
+  window.location.href = smsLink(text, phone);
+  return 'opened';
+}
+function openMapsQueryTo(query) {
+  const r = nativeCall('openMapsQuery', query);
+  if (r.ok && r.value) return 'native';
+  const w = window.open(`https://www.google.com/maps/search/${encodeURIComponent(query)}`, '_blank', 'noopener');
+  return w ? 'opened' : 'blocked';
+}
+function directCallTo(number) {
+  const r = nativeCall('directCall', digits(number), state.lang);
+  if (r.ok) return 'native';
+  window.location.href = `tel:${digits(number)}`;
+  return 'opened';
+}
+const tapCallNoteHtml = () => `<p class="tap-call-note">${L('1091 / 181 / 108 தட்டினால் நேரடி அழைப்பு (முதல் முறை மட்டும் அனுமதி). 112: டயலர் தயாராகத் திறக்கும், நீங்கள் அழைப்பைத் தட்ட வேண்டும் — Android விதி.',
+  'Tap 1091 / 181 / 108 = straight call (permission first time only). 112: dialer opens ready, you tap Call — Android rule.')}</p>`;
 const smsLink = (text, phone) => `sms:${phone ? digits(phone) : ''}?&body=${encodeURIComponent(text)}`;
-const mapsPointLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+const mapsPointLink = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
 
 let toastTimer = null;
 function toast(msg) {
@@ -353,10 +392,14 @@ function applyTheme(theme, persist) {
   document.documentElement.setAttribute('data-theme', theme);
   if (persist) store.set('uyir_theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D0B1E' : '#F6F5FB');
-  $('#themeIcon').innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
-  $('#themeLabel').textContent = theme === 'dark' ? L('ஒளி', 'Light') : L('இருள்', 'Dark');
-  $('#themeToggle').setAttribute('aria-label', theme === 'dark' ? L('ஒளி நிலை', 'Light mode') : L('இருண்ட நிலை', 'Dark mode'));
+  // Indigo-night chrome (header/nav) is always dark per the approved design.
+  if (meta) meta.setAttribute('content', '#0D0B1E');
+  const themeIcon = $('#themeIcon');
+  if (themeIcon) themeIcon.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
+  const themeLabel = $('#themeLabel');
+  if (themeLabel) themeLabel.textContent = theme === 'dark' ? L('ஒளி', 'Light') : L('இருள்', 'Dark');
+  const themeToggle = $('#themeToggle');
+  if (themeToggle) themeToggle.setAttribute('aria-label', theme === 'dark' ? L('ஒளி நிலை', 'Light mode') : L('இருண்ட நிலை', 'Dark mode'));
 }
 function applyMotionSetting() {
   if (settings.reduceMotion) document.documentElement.setAttribute('data-motion', 'reduce');
@@ -370,10 +413,12 @@ const NAV_LABELS = {
   accident: ['விபத்து', 'Accident'], women: ['பெண்கள் பாதுகாப்பு', 'Women Safe'],
 };
 function applyChrome() {
+  notifyNativeLang();
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'ta';
   $('#langLabel').textContent = state.lang === 'en' ? 'தமிழ்' : 'English';
   $('#langToggle').setAttribute('aria-label', L('மொழி: English', 'Language: தமிழ்'));
-  $('#accountLabel').textContent = state.user ? state.user.name.split(' ')[0] : L('உள்நுழைவு', 'Login');
+  const accountLabel = $('#accountLabel');
+  if (accountLabel) accountLabel.textContent = state.user ? state.user.name.split(' ')[0] : L('உள்நுழைவு', 'Login');
   $$('.desktopnav [data-route]').forEach((a) => {
     const pair = NAV_LABELS[a.dataset.route];
     if (pair) a.textContent = a.dataset.route === 'nearby' ? L('அருகிலுள்ள உதவி', 'Nearby Help') : L(pair[0], pair[1]);
@@ -388,6 +433,8 @@ function applyChrome() {
   const offlineDismiss = $('#offlineDismiss'); if (offlineDismiss) offlineDismiss.setAttribute('aria-label', L('மூடவும்', 'Close'));
   applyTheme(currentTheme(), false);
   $$('[data-nav-label]').forEach((el) => {
+    // Bottom nav uses the short design label "Mind"; desktop nav keeps "Student Mind".
+    if (el.dataset.navLabel === 'manasu') { el.textContent = L('மனம்', 'Mind'); return; }
     const pair = NAV_LABELS[el.dataset.navLabel];
     if (pair) el.textContent = L(pair[0], pair[1]);
   });
@@ -418,21 +465,51 @@ function updateOfflineBanner() {
 }
 
 /* ---------------- Home ---------------- */
+/* Approved design home (Nanban design sheet, Uyir): indigo-night home,
+   crimson SOS hero, "What help do you need?" 2x2 tiles, helpline strip.
+   Everything that was on Home before stays below the design top section:
+   situation picker, Nearby + SOS Builder, full helpline cards, trust
+   strip, privacy/about/feedback, install card (web only). */
 function sosHeroHtml() {
-  return `<p class="guest-strip">${icon('checkShield')}<span>${
-    L('உள்நுழைவு தேவையில்லை. அவசர உதவி எல்லோருக்கும், எப்போதும்.',
-      'No login needed. Emergency help is for everyone, always.')}</span></p>
-  <a class="sos-hero" href="tel:112" aria-label="${esc(L('112-ஐ அழைக்கவும் — காவல், தீயணைப்பு, ஆம்புலன்ஸ்', 'Call 112 — Police, Fire, Ambulance'))}">
+  return `<a class="sos-hero home-sos" href="tel:112" aria-label="${esc(L('112-ஐ அழைக்கவும் — காவல், தீயணைப்பு, ஆம்புலன்ஸ்', 'Call 112 — Police, Fire, Ambulance'))}">
     <span class="sos-hero-main">
-      <span class="sos-eyebrow">${L('ஆபத்தில் இருந்தால்', 'IN DANGER')}</span>
+      <span class="sos-eyebrow">${L('ஆபத்தா? முதலில் அழைக்கவும்', 'IN DANGER? CALL FIRST')}</span>
       <span class="sos-number">112</span>
-      <span class="sos-label">${L('காவல் / தீயணைப்பு / ஆம்புலன்ஸ் — அழைக்கத் தட்டவும்',
-        'Police / Fire / Ambulance — tap to call')}</span>
+      <span class="sos-label">${L('காவல் · தீயணைப்பு', 'Police · Fire')}</span>
     </span>
-    <span class="sos-phone" aria-hidden="true">${icon('phone')}</span>
-  </a>
-  <p class="sos-micro">${L('112 தான் முதல் எண். இலவசம், 24 மணி நேரமும்.',
-    '112 is the first number. Free, 24 hours.')}</p>`;
+    <span class="sos-call-btn">${L('அழைக்கவும்', 'CALL NOW')}</span>
+  </a>`;
+}
+function homeTilesHtml() {
+  const tiles = [
+    { href: '#/accident', dot: 'dot-amber',
+      title: L('சாலை விபத்து', 'Road Accident'),
+      sub: L('முதல் 10 நிமிடங்கள் · CPR', 'First 10 minutes · CPR') },
+    { href: '#/women', dot: 'dot-cyan',
+      title: L('பெண்கள் பாதுகாப்பு', 'Women Safe'),
+      sub: L('சரிபார்ப்பு · போலி அழைப்பு', 'Check-in · Fake call') },
+    { href: '#/blood', dot: 'dot-pink',
+      title: L('இரத்த உதவி', 'Blood Help'),
+      sub: L('104 · இரத்த வங்கி · மருத்துவமனை', '104 · Blood bank · Hospital') },
+    { href: '#/manasu', dot: 'dot-lavender',
+      title: L('மாணவர் மனம்', 'Student Mind'),
+      sub: L('மூச்சுப் பயிற்சி · ஆதரவு', 'Breathing · Support') },
+  ];
+  return `<div class="home-tiles">${tiles.map((t) => `
+    <a class="home-tile" href="${t.href}"><span class="home-dot ${t.dot}" aria-hidden="true"></span>
+      <strong>${esc(t.title)}</strong><small>${esc(t.sub)}</small></a>`).join('')}
+  </div>`;
+}
+function homeStripHtml() {
+  return `<div class="home-strip">
+    <a href="tel:1091" aria-label="${esc(L('சிங்கப்பெண் படை 1091-ஐ அழைக்கவும்', 'Call Singappen Force 1091'))}">${L('சிங்கப்பெண் படை 1091', 'Singappen Force 1091')}</a>
+    <a href="tel:181" aria-label="${esc(L('181 பெண்கள் உதவி எண்ணை அழைக்கவும்', 'Call 181 Women Helpline'))}">181 ${L('பெண்கள்', 'Women')}</a>
+    <a href="tel:108" aria-label="${esc(L('108 ஆம்புலன்ஸை அழைக்கவும்', 'Call 108 Ambulance'))}">108 ${L('ஆம்புலன்ஸ்', 'Ambulance')}</a>
+    <a href="tel:14416" aria-label="${esc(L('14416 Tele-MANAS மன உதவி எண்ணை அழைக்கவும்', 'Call 14416 Tele-MANAS mental health helpline'))}">14416</a>
+  </div>
+  ${tapCallNoteHtml()}
+  <p class="home-safety">${L('உள்நுழைவு தேவையில்லை · 112 இலவசம், 24 மணி நேரமும் · இந்தச் செயலி அவசர சேவைகளுக்கு மாற்று அல்ல',
+    'No login needed · 112 free, 24 hours · This app does not replace emergency services')}</p>`;
 }
 function callCardsHtml(exclude112 = true) {
   const nums = EMBEDDED.numbers.filter((n) => !exclude112 || n.number !== '112');
@@ -445,7 +522,7 @@ function callCardsHtml(exclude112 = true) {
 function installCardHtml() {
   const dismissed = store.get('uyir_install_dismissed', 0);
   const installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
-  if (installed || (dismissed && Date.now() - dismissed < 30 * 24 * 3600 * 1000)) return '';
+  if (window.NANBAN_NATIVE_APP || installed || (dismissed && Date.now() - dismissed < 30 * 24 * 3600 * 1000)) return '';
   return `<div class="card" id="installCard">
     <h3>${icon('download')} ${L('உங்கள் தொலைபேசியில் நிறுவவும்', 'Install on your phone')}</h3>
     <p class="muted">${L('நிறுவினால் முகப்புத் திரையிலிருந்து விரைவாகத் திறக்கும், ஆஃப்லைனிலும் அவசர எண்கள் வேலை செய்யும்.',
@@ -455,7 +532,13 @@ function installCardHtml() {
 }
 function viewHome() {
   return `<h1 class="visually-hidden" tabindex="-1">${L('அவசர உதவி', 'Emergency help')}</h1>
-  ${sosHeroHtml()}
+  <div class="home-top">
+    ${sosHeroHtml()}
+    <h2 class="home-help-heading">${L('என்ன உதவி வேண்டும்?', 'What help do you need?')}</h2>
+    ${homeTilesHtml()}
+    ${homeStripHtml()}
+  </div>
+  <div class="home-more">
   <h2>${L('என்ன பிரச்சினை? தேர்ந்தெடுக்கவும்', 'What is the problem? Select')}</h2>
   <div class="situation-grid">${EMBEDDED.situations.map((s) => `
     <a class="situation-tile" href="#/situation/${s.id}">${icon(s.icon)}
@@ -464,14 +547,6 @@ function viewHome() {
   </div>
   <h2>${L('விரைவு உதவி', 'Quick help')}</h2>
   <div class="action-grid">
-    <a class="action-tile" href="#/accident"><span class="tile-icon">${icon('ambulance')}</span>
-      <span><strong>${L('விபத்து முதல் உதவி', 'Accident First Help')}</strong>
-      <small>${L('முதல் 10 நிமிட வழிமுறைகள் + CPR நேரக்கருவி', 'First 10 minutes steps + CPR timer')}</small></span>
-      <span class="chev">${icon('chevR')}</span></a>
-    <a class="action-tile" href="#/women"><span class="tile-icon women">${icon('shield')}</span>
-      <span><strong>${L('பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip')}</strong>
-      <small>${L('பயணப் பகிர்வு, சரிபார்ப்பு நேரக்கருவி, போலி அழைப்பு', 'Trip share, check-in timer, fake call')}</small></span>
-      <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/nearby"><span class="tile-icon nearby">${icon('mapPin')}</span>
       <span><strong>${L('அருகிலுள்ள உதவி', 'Nearby Help')}</strong>
       <small>${L('மருத்துவமனை, காவல் நிலையம், இரத்த வங்கி, மருந்தகம்', 'Hospital, police, blood bank, pharmacy')}</small></span>
@@ -493,7 +568,8 @@ function viewHome() {
     <a class="btn ghost small" href="#/about">${L('CodeQor பற்றி', 'About CodeQor')}</a>
     <a class="btn ghost small" href="#/feedback">${L('கருத்து', 'Feedback')}</a>
   </div>
-  ${installCardHtml()}`;
+  ${installCardHtml()}
+  </div>`;
 }
 function bindHome() {
   const dismiss = $('#installDismiss');
@@ -518,7 +594,7 @@ function viewSituation(id) {
   const next = {
     accident: `<a class="btn" href="#/accident">${icon('heartPulse')} ${L('விபத்து வழிமுறைகள் + CPR நேரக்கருவி', 'Accident steps + CPR timer')}</a>
                <a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள மருத்துவமனை', 'Hospital nearby')}</a>`,
-    women_danger: `<a class="btn" href="#/women">${icon('shield')} Women Safe Trip</a>
+    women_danger: `<a class="btn" href="#/women">${icon('shield')} ${L('பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip')}</a>
                <a class="btn ghost" href="#/sos-builder">${L('SOS செய்தியை உருவாக்கவும்', 'Build an SOS message')}</a>`,
     fire: `<a class="btn ghost" href="#/sos-builder">${L('SOS செய்தியை உருவாக்கவும்', 'Build an SOS message')}</a>`,
     child: `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள காவல் நிலையம்', 'Police station nearby')}</a>`,
@@ -774,6 +850,476 @@ function checkinCardHtml() {
     </div>
     <button type="button" class="btn block" id="checkinStart">${L('நேரக்கருவியைத் தொடங்கவும்', 'Start timer')}</button></div>`;
 }
+/* ---------------- Women SOS (WhatsApp/SMS + pin / Live) + Singappen Nearby + Fake call v1.2 ---------------- */
+const LIVE_BACKEND = 'https://uyirnanban-codeqor.onrender.com';
+const liveApiBase = () => (hasNative('startLiveSos') || window.NANBAN_NATIVE_APP ||
+  !/^https?:$/.test(window.location.protocol)) ? LIVE_BACKEND : window.location.origin;
+const liveViewerUrl = (token) => `${liveApiBase()}/live/${encodeURIComponent(token)}`;
+function guestTrusted() {
+  const g = store.get('uyir_guest_trusted', null);
+  return (g && g.name && digits(g.phone).length >= 10) ? { name: String(g.name), phone: String(g.phone) } : null;
+}
+function womenSosOptions() {
+  const out = [];
+  const g = guestTrusted();
+  if (g) out.push({ key: 'guest', name: g.name, phone: g.phone, sub: L('இந்தத் தொலைபேசியில் மட்டும்', 'On this phone only') });
+  (state.contacts || []).forEach((c) => out.push({ key: `c:${c.id}`, name: c.name, phone: c.phone,
+    sub: c.relation || L('சேமித்த SOS தொடர்பு', 'Saved SOS contact') }));
+  return out;
+}
+function selectedWomenSos() {
+  const opts = womenSosOptions();
+  return opts.find((o) => o.key === state.womenSosKey) || opts[0] || null;
+}
+function activeLiveSos() {
+  const s = store.get('uyir_live_sos', null);
+  if (!s || !s.sessionId || !s.ownerToken || !s.viewerToken) return null;
+  if (s.expiresAt && Date.now() > new Date(s.expiresAt).getTime()) { store.del('uyir_live_sos'); return null; }
+  return s;
+}
+function womenSosMessage() {
+  const live = state.womenSosMode === 'live' ? activeLiveSos() : null;
+  const lines = [L('எனக்கு உதவி தேவை. தயவுசெய்து என்னை அழைக்கவும்.', 'I need help. Please call me.')];
+  if (live) lines.push(`${L('என் நேரடி இருப்பிடம் (Live SOS)', 'My live location (Live SOS)')}: ${live.viewerUrl || liveViewerUrl(live.viewerToken)}`);
+  if (state.womenSosLoc) lines.push(`${L('நான் இங்கே இருக்கிறேன் (இந்த நேரத்தின் இருப்பிடம்)', 'I am here (one-time location pin)')}: ${mapsPointLink(state.womenSosLoc.lat, state.womenSosLoc.lng)}`);
+  else if (!live) lines.push(L('என் இருப்பிடம் இணைக்கப்படவில்லை.', 'My location pin is not attached.'));
+  lines.push(L('அவசரம் என்றால் 112 / சிங்கப்பெண் 1091.', 'Emergency: 112 / Singappen 1091.'));
+  return lines.join('\n');
+}
+function womenSosHtml() {
+  const g = guestTrusted() || { name: '', phone: '' };
+  const mode = state.womenSosMode;
+  return `<section class="card women-sos-card" id="womenSosSection">
+    <h2>${icon('siren')} ${L('பெண்கள் பாதுகாப்பு — SOS', 'Women Safe — SOS')}</h2>
+    <div class="sos-mode-row" role="group" aria-label="${esc(L('SOS வகை', 'SOS type'))}">
+      <button type="button" class="sos-mode-btn" data-sos-mode="pin" aria-pressed="${mode === 'pin'}">${L('ஒரு முறை இருப்பிடம்', 'One-time pin')}</button>
+      <button type="button" class="sos-mode-btn" data-sos-mode="live" aria-pressed="${mode === 'live'}"><span class="live-dot" aria-hidden="true"></span>${L('நேரடி இருப்பிடம்', 'Live location')}</button>
+    </div>
+    <button type="button" class="sos-circle" id="womenSosCircle" aria-label="${esc(L('SOS — இருப்பிடத்தைப் பெறத் தட்டவும்', 'SOS — tap to get location pin'))}">
+      <span class="sos-circle-word">SOS</span>
+      <span class="sos-circle-sub">${L('இருப்பிடத்திற்குத் தட்டவும்', 'Tap for location pin')}</span>
+    </button>
+    <p class="sos-lead">${L('SOS தட்டினால் உங்கள் இருப்பிடம் + உதவிச் செய்தி தயாராகும்.', 'Tap SOS and your location pin + help message get ready.')}</p>
+    <h3>${L('யாருக்கு அனுப்ப வேண்டும்?', 'Who should it go to?')}</h3>
+    <div id="womenSosContacts"></div>
+    <form id="guestTrustedForm" class="guest-trusted">
+      <h3>${L('நம்பிக்கையான நபர் (விருந்தினர்)', 'Trusted contact (guest)')}</h3>
+      <p class="small sos-dim">${L('உள்நுழைவு இல்லாமல் இந்தத் தொலைபேசியில் மட்டும் சேமிக்கப்படும் (localStorage). சேவையகத்திற்குச் செல்லாது.',
+        'Saved on this phone only (localStorage), no login. It never goes to the server.')}</p>
+      <label class="field">${L('பெயர்', 'Name')}
+        <input name="name" maxlength="60" autocomplete="off" value="${esc(g.name)}" placeholder="${esc(L('எ.கா. அம்மா', 'e.g. Amma'))}"></label>
+      <label class="field">${L('தொலைபேசி எண் (WhatsApp)', 'Phone number (WhatsApp)')}
+        <input name="phone" maxlength="20" inputmode="tel" autocomplete="off" value="${esc(g.phone)}" placeholder="98765 43210"></label>
+      <div class="btn-row">
+        <button type="submit" class="btn ghost">${icon('check')} ${g.name ? L('திருத்திச் சேமிக்கவும்', 'Edit & save') : L('சேமிக்கவும்', 'Save')}</button>
+        ${g.name ? `<button type="button" class="btn danger-ghost" id="guestTrustedDelete">${icon('trash')} ${L('நீக்கவும்', 'Delete')}</button>` : ''}
+      </div>
+    </form>
+    <div id="liveSosPanel" class="${mode === 'live' ? '' : 'hidden'}"></div>
+    <div class="preview-box sos-preview" id="womenSosPreview" aria-live="polite"></div>
+    <p class="small sos-status" id="womenSosStatus" aria-live="polite"></p>
+    <button type="button" class="btn whatsapp block" id="womenSosWa">${icon('message')} WhatsApp SOS</button>
+    <button type="button" class="btn sms-dark block" id="womenSosSms">${icon('message')} SMS SOS</button>
+    <div class="btn-row sos-call-row">
+      <a class="btn sos" href="tel:112">${icon('phone')} 112 ${L('அழைக்கவும்', 'Call')}</a>
+      <a class="btn sos" href="tel:1091">${icon('phone')} 1091 ${L('சிங்கப்பெண்', 'Singappen')}</a>
+    </div>
+    <div class="sos-notes">
+      <p><strong>${L('நீங்கள் தான் அனுப்ப வேண்டும்.', 'You must tap Send yourself.')}</strong>
+        ${L('WhatsApp / SMS-இல் Send-ஐ நீங்கள் தட்ட வேண்டும். செயலி தானாக அனுப்பாது — தானாக அனுப்பும் என்று நாங்கள் சொல்லவில்லை.',
+          'You tap Send in WhatsApp / SMS. The app does not auto-send — we never claim it does.')}</p>
+      <p>${L('நேரடி இருப்பிடம் (live location) WhatsApp-இல் வேண்டுமானால், WhatsApp-இல் நீங்களே அதைப் பகிர வேண்டும். அல்லது மேலே Live location முறையைப் பயன்படுத்தவும்.',
+        'For live location inside WhatsApp, you share it yourself in WhatsApp. Or use Live location mode above.')}</p>
+      <p>${L('நம்பிக்கையான நபர் இல்லை அல்லது இருப்பிடம் கிடைக்கவில்லை என்றாலும், பொதுப் பகிர்வு (generic share) வேலை செய்யும். ஆபத்தில் முதலில் 112, பெண்கள் உதவிக்கு 1091.',
+        'No trusted contact or no GPS? Generic share still works. In danger call 112 first; for women help call 1091.')}</p>
+    </div>
+    <button type="button" class="btn ghost block" id="silentSosBtn">${L('அமைதியான SOS செய்தியைத் தயாரிக்கவும் (SOS உருவாக்கி)', 'Prepare silent SOS message (SOS Builder)')}</button>
+  </section>`;
+}
+function singappenNearbyHtml(where) {
+  return `<section class="card singappen-card" id="singappen-${where}">
+    <h2>${icon('shield')} ${L('சிங்கப்பெண் படை — அருகில் உதவி', 'Singappen Force — Nearby Help')}</h2>
+    <a class="singappen-hero" href="tel:1091" aria-label="${esc(L('சிங்கப்பெண் படை 1091-ஐ அழைக்கவும்', 'Call Singappen Force 1091'))}">
+      <span class="singappen-hero-main">
+        <span class="sos-eyebrow">${L('பெண்கள் / குழந்தைகள் உதவி · தமிழ்நாடு', 'WOMEN / CHILD HELP · TAMIL NADU')}</span>
+        <span class="singappen-number">1091</span>
+        <span class="sos-label">${L('சிங்கப்பெண் படை', 'Singappen Force')}</span>
+      </span>
+      <span class="sos-call-btn">${L('அழைக்கவும்', 'CALL')}</span>
+    </a>
+    ${tapCallNoteHtml()}
+    <button type="button" class="btn nearby-btn block" data-maps-query="police station near me">${icon('mapPin')} ${L('அருகிலுள்ள காவல் நிலையம்', 'Nearby Police Station')}</button>
+    <button type="button" class="btn nearby-btn block" data-maps-query="Singappen help near me">${icon('shield')} ${L('அருகிலுள்ள சிங்கப்பெண் / உதவி', 'Nearby Singappen / Help')}</button>
+    <div class="singappen-note">
+      <p><strong>${L('குறிப்பு: உங்கள் இருப்பிடம் தானாகச் சிங்கப்பெண்ணிற்குச் செல்லாது.', 'Note: your location is NOT auto-sent to Singappen.')}</strong></p>
+      <p>${L('1091 / 112 அழைத்தால் காவல் கட்டுப்பாட்டு அறையுடன் இணையும் — நீங்கள் எங்கே இருக்கிறீர்கள் என்று சொல்ல வேண்டும். அவசரம் என்றால் முதலில் 112.',
+        'Calling 1091 / 112 connects to the police control room — you must say where you are. In an emergency, 112 first.')}</p>
+    </div>
+    ${where === 'women'
+      ? `<button type="button" class="btn ghost block" data-scroll-to="womenSosSection">${icon('message')} ${L('நம்பிக்கையான நபருக்கு WhatsApp / SMS-இல் இருப்பிடம் அனுப்பவும்', 'Send location to a trusted person on WhatsApp / SMS')}</button>`
+      : `<a class="btn ghost block" href="#/women">${icon('message')} ${L('நம்பிக்கையான நபருக்கு WhatsApp / SMS-இல் இருப்பிடம் அனுப்பவும்', 'Send location to a trusted person on WhatsApp / SMS')}</a>`}
+  </section>`;
+}
+function fakeCallCardHtml() {
+  const savedName = store.get('uyir_fake_name', '');
+  const chips = [[0, L('இப்போது', 'Now')], [10, '10s'], [30, '30s'], [60, L('1 நிமிடம்', '1 min')]];
+  return `<div class="card fake-card" id="fakeCallCard">
+    <h2>${icon('phone')} ${L('போலி அழைப்பு', 'Fake Call')}</h2>
+    <p class="sos-dim">${L('யாராவது தொந்தரவு செய்தால், உண்மையான அழைப்பு போலத் திரையில் வரும். பாதுகாப்புக் கருவி மட்டும் — யாருக்கும் உண்மையில் அழைப்பு செல்லாது.',
+      'If someone is troubling you, this comes on screen like a real incoming call. Safety tool only — it never really calls anyone.')}</p>
+    <label class="field">${L('அழைப்பவர் பெயர்', 'Caller name')}
+      <input id="fakeName" maxlength="40" autocomplete="off" value="${esc(savedName || L('அம்மா', 'Mother'))}"></label>
+    <p class="fake-when">${L('எப்போது வர வேண்டும்?', 'When should it come?')}</p>
+    <div class="chip-row" role="group" aria-label="${esc(L('தாமதம்', 'Delay'))}">
+      ${chips.map(([s, label]) => `<button type="button" class="chip" data-fake-delay="${s}" aria-pressed="${s === selectedFakeDelay}">${esc(label)}</button>`).join('')}
+    </div>
+    <div class="switch-row"><span class="switch-text"><strong>${L('அமைதி நிலையிலும் திரை + அதிர்வு', 'Screen + vibration even in silent')}</strong>
+      <small>${L('பூட்டிய திரையிலும் முழுத் திரை அழைப்பு வரும்', 'Full-screen call even on the lock screen')}</small></span>
+      <button type="button" class="switch" id="fakeSilentScreen" role="switch" aria-checked="${settings.fakeSilentScreen !== false}"
+        aria-label="${esc(L('அமைதி நிலையிலும் திரை + அதிர்வு', 'Screen + vibration even in silent'))}"></button></div>
+    <div class="switch-row"><span class="switch-text"><strong>${L('அமைதி நிலையிலும் ரிங்டோன் ஒலிக்கும்', 'Ringtone even in silent')}</strong>
+      <small>${L('இயல்பாக இயக்கம் (ON). ஒலி வேண்டாம் என்றால் அணைக்கவும்.', 'ON by default. Turn off if you do not want sound.')}</small></span>
+      <button type="button" class="switch" id="fakeRingSilent" role="switch" aria-checked="${settings.fakeRingSilent !== false}"
+        aria-label="${esc(L('அமைதி நிலையிலும் ரிங்டோன் ஒலிக்கும்', 'Ringtone even in silent'))}"></button></div>
+    <button type="button" class="btn sos block" id="fakeCallStart">${L('போலி அழைப்பைத் தொடங்கவும்', 'Start Fake Call')}</button>
+    <button type="button" class="btn ghost block" id="fakeCallCancel">${L('திட்டமிட்ட போலி அழைப்பை ரத்து செய்யவும்', 'Cancel scheduled fake call')}</button>
+    <p class="small sos-status" id="fakeCallStatus" aria-live="polite"></p>
+    <p class="small sos-dim">${L('உண்மையான அழைப்பு வந்தால் அதுதான் முதலில் — போலி அழைப்பு நின்றுவிடும்.',
+      'If a real call comes, the real call comes first — the fake call stops.')}</p>
+  </div>`;
+}
+function renderWomenSosContacts() {
+  const box = $('#womenSosContacts');
+  if (!box) return;
+  const opts = womenSosOptions();
+  const sel = selectedWomenSos();
+  if (sel) state.womenSosKey = sel.key;
+  box.innerHTML = opts.length ? opts.map((o) => `
+    <button type="button" class="sos-contact-option" data-sos-contact="${esc(o.key)}" aria-pressed="${sel && o.key === sel.key}">
+      <span class="sos-avatar" aria-hidden="true">${esc((o.name || '?').trim().charAt(0).toUpperCase())}</span>
+      <span class="sos-contact-text"><strong>${esc(o.name)}</strong><small>${esc(o.sub)} · ${esc(o.phone)}</small></span>
+      ${sel && o.key === sel.key ? `<span class="sos-check" aria-hidden="true">${icon('check')}</span>` : ''}
+    </button>`).join('')
+    : `<p class="small sos-dim">${L('இன்னும் நம்பிக்கையான நபர் இல்லை. கீழே சேர்க்கவும், அல்லது பொதுப் பகிர்வைப் பயன்படுத்தவும்.',
+        'No trusted contact yet. Add one below, or use generic share.')}</p>`;
+  $$('[data-sos-contact]', box).forEach((b) => b.addEventListener('click', () => {
+    state.womenSosKey = b.dataset.sosContact;
+    renderWomenSosContacts(); refreshWomenSos();
+  }));
+}
+function refreshWomenSos() {
+  const prev = $('#womenSosPreview');
+  if (prev) prev.textContent = womenSosMessage();
+}
+function setWomenSosStatus(html) { const s = $('#womenSosStatus'); if (s) s.innerHTML = html; }
+function ensureWomenSosLocation(cb) {
+  if (state.womenSosLoc) { cb(true); return; }
+  setWomenSosStatus(L('இருப்பிடத்தைப் பெறுகிறது…', 'Getting your location…'));
+  getLocationOnce((loc) => {
+    state.womenSosLoc = loc; state.sosLocation = loc; state.womenSosLocTried = true;
+    setWomenSosStatus(`${icon('mapPin')} <strong>${L('இருப்பிடம் தயார்.', 'Location pin ready.')}</strong> ` +
+      `<a href="${mapsPointLink(loc.lat, loc.lng)}" target="_blank" rel="noopener">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</a> ` +
+      L('இந்த நேரத்தின் இருப்பிடம் மட்டும்.', 'One-time pin only.'));
+    refreshWomenSos(); cb(true);
+  }, (why) => {
+    state.womenSosLocTried = true;
+    setWomenSosStatus(why === 'denied'
+      ? L('இருப்பிட அனுமதி மறுக்கப்பட்டது. பரவாயில்லை — இருப்பிடம் இல்லாமலும் செய்தி அனுப்பலாம். ஆபத்தில் 112 / 1091 அழைக்கவும்.',
+          'Location permission denied. No problem — you can still send the message without a pin. In danger call 112 / 1091.')
+      : L('இருப்பிடம் கிடைக்கவில்லை. பரவாயில்லை — இருப்பிடம் இல்லாமலும் செய்தி அனுப்பலாம். ஆபத்தில் 112 / 1091 அழைக்கவும்.',
+          'Location unavailable. No problem — you can still send the message without a pin. In danger call 112 / 1091.'));
+    refreshWomenSos(); cb(false);
+  });
+}
+function sendWomenSos(channel) {
+  if (state.womenSosMode === 'live' && !activeLiveSos()) {
+    toast(L('முதலில் Live SOS-ஐத் தொடங்கவும், அல்லது ஒரு முறை இருப்பிட முறைக்கு மாறவும்.',
+      'Start Live SOS first, or switch to One-time pin.'));
+    const start = $('#liveSosStart'); if (start) start.focus();
+    return;
+  }
+  const doSend = () => {
+    const sel = selectedWomenSos();
+    const msg = womenSosMessage();
+    if (channel === 'wa') {
+      const r = openWhatsAppTo(sel ? sel.phone : '', msg);
+      if (r === 'blocked') setWomenSosStatus(`${L('WhatsApp திறக்கவில்லை. இங்கே தட்டவும்:', 'WhatsApp did not open. Tap here:')} ` +
+        `<a href="${waLink(msg, sel ? sel.phone : '')}" target="_blank" rel="noopener"><strong>WhatsApp SOS</strong></a>`);
+      else setWomenSosStatus(L('WhatsApp திறந்தது — நீங்கள் தான் Send தட்ட வேண்டும்.', 'WhatsApp opened — you must tap Send yourself.'));
+    } else {
+      openSmsTo(sel ? sel.phone : '', msg);
+      setWomenSosStatus(L('SMS திறந்தது — நீங்கள் தான் Send தட்ட வேண்டும்.', 'SMS opened — you must tap Send yourself.'));
+    }
+  };
+  if (state.womenSosMode === 'live' || state.womenSosLoc || state.womenSosLocTried) doSend();
+  else ensureWomenSosLocation(() => doSend());
+}
+/* ---- Live SOS ---- */
+let liveWatchId = null; let liveLastPostAt = 0; let liveTickTimer = null;
+async function liveApi(path, { method = 'POST', body, owner } = {}) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+  try {
+    const res = await fetch(`${liveApiBase()}${path}`, {
+      method, signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Content-Type': 'application/json', 'X-Language': state.lang,
+        ...(owner ? { 'x-live-owner': owner } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    let data = {}; try { data = await res.json(); } catch { data = {}; }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  } finally { if (timer) clearTimeout(timer); }
+}
+function fmtRemaining(ms) {
+  if (ms <= 0) return '00:00:00';
+  const s = Math.floor(ms / 1000);
+  return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+    .map((n) => String(n).padStart(2, '0')).join(':');
+}
+function renderLiveSos() {
+  const panel = $('#liveSosPanel');
+  if (!panel) return;
+  panel.classList.toggle('hidden', state.womenSosMode !== 'live');
+  const live = activeLiveSos();
+  if (live) {
+    const url = live.viewerUrl || liveViewerUrl(live.viewerToken);
+    panel.innerHTML = `<div class="live-active" role="status">
+      <p class="live-on"><span class="live-dot pulsing" aria-hidden="true"></span>
+        <strong>${L('Live SOS இயக்கத்தில் உள்ளது', 'Live SOS ON')}</strong></p>
+      <p class="small">${L('முடிவு நேரம்', 'Expires')}: ${esc(fmtDateTime(live.expiresAt))} ·
+        ${L('மீதம்', 'Remaining')} <span id="liveSosCountdown">${fmtRemaining(new Date(live.expiresAt).getTime() - Date.now())}</span></p>
+      <p class="small live-link">${esc(url)}</p>
+      <p class="small sos-status" id="liveSosNativeStatus">${esc(liveNativeStatusText(live))}</p>
+      ${hasNative('startLiveSos') ? '' : `<p class="small sos-dim">${L('இந்தப் பக்கத்தைத் திறந்தே வைக்கவும் — பக்கம் மூடினால் இருப்பிடம் புதுப்பிக்காது.',
+        'Keep this app/page open — if you close it, the location stops updating.')}</p>`}
+      <div class="btn-row">
+        <button type="button" class="btn whatsapp" id="liveSosResend">${icon('message')} ${L('WhatsApp-இல் மீண்டும் அனுப்பவும்', 'Resend on WhatsApp')}</button>
+        <button type="button" class="btn ghost" id="liveSosCopy">${icon('copy')} ${L('இணைப்பை நகலெடுக்கவும்', 'Copy live link')}</button>
+      </div>
+      <button type="button" class="btn sos block" id="liveSosStop">${L('Live SOS-ஐ நிறுத்தவும்', 'Stop Live SOS')}</button>
+    </div>`;
+    pollLiveNativeStatus();
+    $('#liveSosStop').addEventListener('click', stopLiveSosFlow);
+    $('#liveSosCopy').addEventListener('click', () => copyText(url, L('Live இணைப்பு நகலெடுக்கப்பட்டது.', 'Live link copied.')));
+    $('#liveSosResend').addEventListener('click', () => sendWomenSos('wa'));
+    if (!liveTickTimer) liveTickTimer = setInterval(() => {
+      const el = $('#liveSosCountdown'); const cur = activeLiveSos();
+      if (!cur) { clearInterval(liveTickTimer); liveTickTimer = null; renderLiveSos(); refreshWomenSos(); return; }
+      if (el) el.textContent = fmtRemaining(new Date(cur.expiresAt).getTime() - Date.now());
+    }, 1000);
+  } else {
+    panel.innerHTML = `<div class="live-consent">
+      <h3>${L('நேரடி இருப்பிடம் — முதலில் படிக்கவும்', 'Live location — read first')}</h3>
+      <p class="small">${L('நீங்கள் தொடங்கினால், உங்கள் இருப்பிடம் 15–30 வினாடிகளுக்கு ஒரு முறை புதுப்பிக்கப்படும் — நீங்கள் நிறுத்தும் வரை அல்லது 2 மணி நேரம் வரை. இணைப்பைப் பெற்றவர் உங்கள் நேரடி இருப்பிடத்தை வரைபடத்தில் பார்ப்பார். நிறுத்திய பிறகு / காலாவதியான பிறகு இருப்பிடத் தரவு நீக்கப்படும்.',
+        'If you start, your location updates every 15–30 seconds until you Stop or 2 hours pass. Whoever gets the link sees your live pin on a map. After Stop / expiry, the location data is deleted.')}</p>
+      <p class="small sos-dim">${hasNative('startLiveSos')
+        ? L('செயலி பின்னணியில் இருப்பிடத்தை அனுப்பும். நிறுத்த இங்கே வந்து Stop தட்டவும்.',
+            'The app sends location in the background. Come back here and tap Stop to end it.')
+        : L('இணையதளத்தில் இந்தப் பக்கத்தைத் திறந்தே வைக்க வேண்டும் — பக்கம் மூடினால் புதுப்பிப்பு நிற்கும்.',
+            'On the website you must keep this page open — closing it stops the updates.')}</p>
+      <button type="button" class="btn sos block" id="liveSosStart">${L('Live SOS தொடங்கவும்', 'Start Live SOS')}</button>
+      <p class="small sos-status" id="liveSosStatus" aria-live="polite"></p>
+    </div>`;
+    $('#liveSosStart').addEventListener('click', startLiveSosFlow);
+  }
+  refreshWomenSos();
+}
+function liveNativeStatusText(live) {
+  const st = String((live && live.nativeStatus) || '');
+  if (st === 'location_denied') return L('இருப்பிட அனுமதி கேட்கப்பட்டது — அனுமதித்தால் Live SOS தானாகத் தொடங்கும். மறுத்தால் Settings → Apps → Uyir Nanban → Permissions → Location → Allow என அனுமதிக்கவும்.',
+    'Location permission requested — allow it and Live SOS auto-starts. If denied, allow Location for Uyir Nanban in Settings → Apps → Permissions.');
+  if (['active', 'running', 'on', 'started', 'ok'].includes(st)) return L('இருப்பிடம் அனுப்பப்படுகிறது.', 'Location is being sent.');
+  return '';
+}
+let liveStatusTimer = null;
+function pollLiveNativeStatus() {
+  if (liveStatusTimer || !hasNative('liveSosStatus') || !activeLiveSos()) return;
+  liveStatusTimer = setInterval(() => {
+    const cur = activeLiveSos();
+    if (!cur) { clearInterval(liveStatusTimer); liveStatusTimer = null; return; }
+    const r = nativeCall('liveSosStatus');
+    const val = r.ok && r.value != null ? String(r.value) : '';
+    if (val && val !== cur.nativeStatus) {
+      cur.nativeStatus = val; store.set('uyir_live_sos', cur);
+      const el = $('#liveSosNativeStatus');
+      if (el) el.textContent = liveNativeStatusText(cur);
+      if (['active', 'running', 'on', 'started', 'ok', 'stopped', 'expired'].includes(val)) {
+        clearInterval(liveStatusTimer); liveStatusTimer = null;
+      }
+    }
+  }, 3000);
+}
+function startLiveWatch(live) {
+  if (hasNative('startLiveSos') || liveWatchId != null || !navigator.geolocation) return;
+  liveWatchId = navigator.geolocation.watchPosition((pos) => {
+    const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    state.womenSosLoc = loc; state.sosLocation = loc;
+    const now = Date.now();
+    if (now - liveLastPostAt < 15000) return;
+    liveLastPostAt = now;
+    liveApi(`/api/live-sos/${encodeURIComponent(live.sessionId)}/point`,
+      { owner: live.ownerToken, body: { lat: loc.lat, lng: loc.lng, accuracy: pos.coords.accuracy || null } })
+      .then(() => refreshWomenSos()).catch(() => { /* keep watching; next point retries */ });
+  }, () => { setWomenSosStatus(L('இருப்பிடம் கிடைக்கவில்லை. Live SOS இயக்கத்தில் உள்ளது, ஆனால் புள்ளி புதுப்பிக்கவில்லை. ஆபத்தில் 112 / 1091.',
+    'Location unavailable. Live SOS is ON but the pin is not updating. In danger call 112 / 1091.')); },
+  { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 });
+}
+function stopLiveWatch() {
+  if (liveWatchId != null && navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId);
+  liveWatchId = null; liveLastPostAt = 0;
+}
+async function startLiveSosFlow() {
+  const btn = $('#liveSosStart'); const status = $('#liveSosStatus');
+  setBusy(btn, true, L('தொடங்குகிறது…', 'Starting…'));
+  try {
+    const data = await liveApi('/api/live-sos', { body: { lang: state.lang } });
+    if (!data.sessionId || !data.ownerToken || !data.viewerToken) throw new Error('bad response');
+    const live = { sessionId: data.sessionId, ownerToken: data.ownerToken, viewerToken: data.viewerToken,
+      expiresAt: data.expiresAt || new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
+      viewerUrl: liveViewerUrl(data.viewerToken), startedAt: Date.now() };
+    const nr = nativeCall('startLiveSos', live.sessionId, live.ownerToken, state.lang);
+    if (nr.ok && nr.value) live.nativeStatus = String(nr.value);
+    store.set('uyir_live_sos', live);
+    startLiveWatch(live);
+    ensureWomenSosLocation(() => refreshWomenSos());
+    renderLiveSos();
+    setWomenSosStatus(L('Live SOS தொடங்கியது. இப்போது WhatsApp SOS / SMS SOS தட்டி இணைப்பை அனுப்பவும் — Send நீங்கள் தான் தட்ட வேண்டும், அதன் பிறகு இருப்பிடம் தானாகப் புதுப்பிக்கும்.',
+      'Live SOS started. Now tap WhatsApp SOS / SMS SOS to send the link — you tap Send once, then the location updates automatically.'));
+  } catch {
+    setBusy(btn, false);
+    const msg = L('Live SOS சேவையகம் இன்னும் தயாராக இல்லை (Live SOS server innum ready illa). பொய் live காட்ட மாட்டோம் — ஒரு முறை இருப்பிடத்தை WhatsApp-இல் அனுப்பவும்.',
+      'Live SOS server is not ready yet (Live SOS server innum ready illa). We will not fake a live location — send a one-time WhatsApp pin instead.');
+    if (status) status.innerHTML = `${esc(msg)} <button type="button" class="btn whatsapp small" id="liveFallbackWa">${icon('message')} ${L('ஒரு முறை இருப்பிடம் — WhatsApp SOS', 'One-time pin — WhatsApp SOS')}</button>`;
+    const fb = $('#liveFallbackWa');
+    if (fb) fb.addEventListener('click', () => { setWomenSosMode('pin'); sendWomenSos('wa'); });
+    toast(msg);
+  }
+}
+async function stopLiveSosFlow() {
+  const live = activeLiveSos();
+  stopLiveWatch();
+  nativeCall('stopLiveSos');
+  if (live) { try { await liveApi(`/api/live-sos/${encodeURIComponent(live.sessionId)}/stop`, { owner: live.ownerToken, body: {} }); } catch { /* clear locally anyway */ } }
+  store.del('uyir_live_sos');
+  renderLiveSos();
+  setWomenSosStatus(L('Live SOS நிறுத்தப்பட்டது. இணைப்பு இனி உங்கள் இருப்பிடத்தைக் காட்டாது.',
+    'Live SOS stopped. The link no longer shows your location.'));
+}
+function setWomenSosMode(mode) {
+  state.womenSosMode = mode === 'live' ? 'live' : 'pin';
+  store.set('uyir_sos_mode', state.womenSosMode);
+  $$('[data-sos-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sosMode === state.womenSosMode)));
+  renderLiveSos();
+}
+function bindWomenSos() {
+  renderWomenSosContacts();
+  renderLiveSos();
+  refreshWomenSos();
+  const live = activeLiveSos();
+  if (live) startLiveWatch(live); // restore after reload (web watch resumes; native service keeps running)
+  $$('[data-sos-mode]').forEach((b) => b.addEventListener('click', () => setWomenSosMode(b.dataset.sosMode)));
+  const circle = $('#womenSosCircle');
+  if (circle) circle.addEventListener('click', () => ensureWomenSosLocation(() => {}));
+  const wa = $('#womenSosWa'); if (wa) wa.addEventListener('click', () => sendWomenSos('wa'));
+  const sms = $('#womenSosSms'); if (sms) sms.addEventListener('click', () => sendWomenSos('sms'));
+  const silent = $('#silentSosBtn');
+  if (silent) silent.addEventListener('click', () => {
+    store.set('uyir_sos_draft', Object.assign(store.get('uyir_sos_draft', {}), { template: 'danger' }));
+    location.hash = '#/sos-builder';
+  });
+  const form = $('#guestTrustedForm');
+  if (form) form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const d = formData(form);
+    if (!d.name || digits(d.phone).length < 10 || digits(d.phone).length > 13) {
+      toast(L('பெயரும் சரியான தொலைபேசி எண்ணும் கொடுக்கவும் (குறைந்தது 10 இலக்கங்கள்).',
+        'Give a name and a valid phone number (at least 10 digits).'));
+      return;
+    }
+    store.set('uyir_guest_trusted', { name: d.name, phone: d.phone });
+    state.womenSosKey = 'guest';
+    toast(L('நம்பிக்கையான நபர் இந்தத் தொலைபேசியில் சேமிக்கப்பட்டார்.', 'Trusted contact saved on this phone.'));
+    render(false);
+  });
+  const del = $('#guestTrustedDelete');
+  if (del) del.addEventListener('click', async () => {
+    const ok = await confirmSheet({ title: L('நம்பிக்கையான நபரை நீக்கவா?', 'Delete trusted contact?'),
+      body: L('இந்தத் தொலைபேசியில் சேமித்த பெயரும் எண்ணும் நீக்கப்படும்.', 'The name and number saved on this phone will be removed.'),
+      confirmLabel: L('நீக்கவும்', 'Delete') });
+    if (!ok) return;
+    store.del('uyir_guest_trusted');
+    if (state.womenSosKey === 'guest') state.womenSosKey = '';
+    render(false);
+  });
+}
+/* ---- Fake call settings ---- */
+let fakeWebTimer = null;
+function fakeStatusText(status, name, delay) {
+  const map = {
+    scheduled: L(`போலி அழைப்பு திட்டமிடப்பட்டது${delay ? ` — ${delay} வினாடிகளில் "${name}" அழைப்பு வரும்` : ''}. தொலைபேசியைப் பூட்டி வைக்கலாம்.`,
+      `Fake call scheduled${delay ? ` — "${name}" will call in ${delay} seconds` : ''}. You can lock the phone.`),
+    ok: L('போலி அழைப்பு திட்டமிடப்பட்டது.', 'Fake call scheduled.'),
+    exact_alarm_denied: L('போலி அழைப்பு திட்டமிடப்பட்டது. குறிப்பு: செயலியை மூடினால் அழைப்பு தாமதமாகலாம் (app close panna delay aagalam). சரியான நேரத்திற்கு Settings → Apps → Uyir Nanban → Alarms & reminders → Allow என அனுமதிக்கவும்.',
+      'Fake call scheduled. Note: if you close the app it may be delayed (app close panna delay aagalam). For exact timing, allow Settings → Apps → Uyir Nanban → Alarms & reminders.'),
+    notification_denied: L('அறிவிப்பு அனுமதி இல்லை. Settings → Apps → Uyir Nanban → Notifications → Allow என அனுமதித்து மீண்டும் முயற்சிக்கவும்.',
+      'Notification permission is off. Allow it in Settings → Apps → Uyir Nanban → Notifications, then try again.'),
+    fullscreen_denied: L('முழுத் திரை அனுமதி இல்லை. Settings → Apps → Uyir Nanban → Full-screen notifications / Display over other apps என்பதில் அனுமதித்து மீண்டும் முயற்சிக்கவும்.',
+      'Full-screen permission is off. Allow Full-screen notifications / Display over other apps for Uyir Nanban in Settings, then try again.'),
+  };
+  return map[status] || L('போலி அழைப்பைத் திட்டமிட முடியவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது "இப்போது" எனத் தேர்ந்தெடுக்கவும்.',
+    'Could not schedule the fake call. Try again, or choose "Now".');
+}
+function bindFakeCall() {
+  $$('[data-fake-delay]').forEach((chip) => chip.addEventListener('click', () => {
+    selectedFakeDelay = Number(chip.dataset.fakeDelay);
+    $$('[data-fake-delay]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  }));
+  const bindSwitch = (id, key) => {
+    const el = $(id);
+    if (el) el.addEventListener('click', () => {
+      settings[key] = settings[key] === false;
+      store.set('uyir_settings', settings);
+      el.setAttribute('aria-checked', String(settings[key] !== false));
+    });
+  };
+  bindSwitch('#fakeSilentScreen', 'fakeSilentScreen');
+  bindSwitch('#fakeRingSilent', 'fakeRingSilent');
+  const nameInput = $('#fakeName');
+  if (nameInput) nameInput.addEventListener('change', () => store.set('uyir_fake_name', nameInput.value.trim()));
+  const status = $('#fakeCallStatus');
+  const start = $('#fakeCallStart');
+  if (start) start.addEventListener('click', () => {
+    const name = (nameInput && nameInput.value.trim()) || L('அம்மா', 'Mother');
+    store.set('uyir_fake_name', name);
+    const ring = settings.fakeRingSilent !== false;
+    const r = nativeCall('scheduleFakeCall', name, selectedFakeDelay, ring, state.lang);
+    if (r.ok) {
+      const text = fakeStatusText(String(r.value || ''), name, selectedFakeDelay);
+      if (status) status.textContent = text;
+      toast(text);
+      return;
+    }
+    // Website fallback: in-app fake call (page must stay open).
+    if (fakeWebTimer) clearTimeout(fakeWebTimer);
+    if (selectedFakeDelay > 0) {
+      const text = L(`${selectedFakeDelay} வினாடிகளில் போலி அழைப்பு வரும். இந்தப் பக்கத்தைத் திறந்தே வைக்கவும்.`,
+        `Fake call in ${selectedFakeDelay} seconds. Keep this page open.`);
+      if (status) status.textContent = text;
+      toast(text);
+      fakeWebTimer = setTimeout(() => { fakeWebTimer = null; showFakeCall(name); }, selectedFakeDelay * 1000);
+    } else showFakeCall(name);
+  });
+  const cancel = $('#fakeCallCancel');
+  if (cancel) cancel.addEventListener('click', () => {
+    nativeCall('cancelFakeCall');
+    if (fakeWebTimer) { clearTimeout(fakeWebTimer); fakeWebTimer = null; }
+    const text = L('திட்டமிட்ட போலி அழைப்பு ரத்து செய்யப்பட்டது.', 'Scheduled fake call cancelled.');
+    if (status) status.textContent = text;
+    toast(text);
+  });
+}
+
 function viewWomen() {
   const saved = store.get('uyir_trip', {});
   return `<h1 tabindex="-1">${L('பெண்கள் பாதுகாப்புப் பயணம்', 'Women Safe Trip')}</h1>
@@ -783,6 +1329,9 @@ function viewWomen() {
     <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('இப்போது அழைக்கவும்', 'Call now')}</a>
     <a class="btn ghost" href="tel:181">${icon('phone')} 181 ${L('பெண்கள் உதவி எண்', 'Women Helpline')}</a>
   </div>
+  ${tapCallNoteHtml()}
+  ${womenSosHtml()}
+  ${singappenNearbyHtml('women')}
 
   <form class="card" id="tripForm">
     <h2>${icon('navigation')} ${L('பயண விவரங்கள்', 'Trip details')}</h2>
@@ -815,29 +1364,12 @@ function viewWomen() {
 
   <div id="checkinBox">${checkinCardHtml()}</div>
 
-  <div class="card"><h2>${icon('phone')} ${L('போலி அழைப்பு (பாதுகாப்புக் கருவி)', 'Fake call (safety tool)')}</h2>
-    <p class="muted">${L('யாராவது தொந்தரவு செய்தால், இது வரும் அழைப்பு போலக் காட்டும். பாதுகாப்புக் கருவி மட்டும், உண்மையான அழைப்பு அல்ல.',
-      'If someone is troubling you, this looks like an incoming call. Safety tool only, not a real call.')}</p>
-    <label class="field">${L('அழைப்பவர் பெயர்', 'Caller name')}
-      <input id="fakeName" maxlength="40" value="${esc(L('அம்மா', 'Mother'))}" autocomplete="off"></label>
-    <div class="chip-row" role="group" aria-label="${esc(L('தாமதம்', 'Delay'))}">
-      <button type="button" class="chip" data-fake-delay="0" aria-pressed="true">${L('இப்போது', 'Now')}</button>
-      <button type="button" class="chip" data-fake-delay="10" aria-pressed="false">${L('10 வினாடிகள்', '10 sec')}</button>
-      <button type="button" class="chip" data-fake-delay="30" aria-pressed="false">${L('30 வினாடிகள்', '30 sec')}</button>
-    </div>
-    <button type="button" class="btn block" id="fakeCallStart">${L('போலி அழைப்பைத் தொடங்கவும்', 'Start fake call')}</button>
-  </div>
-
-  <div class="card"><h2>${icon('siren')} ${L('அமைதியான SOS', 'Silent SOS')}</h2>
-    <p class="muted">${L('பேச முடியாவிட்டால், அமைதியான SOS செய்தியைத் தயாரிக்கவும். WhatsApp / SMS-இல் நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே செல்லும்.',
-      'If you cannot speak, prepare a silent SOS message. It goes only when you tap Send in WhatsApp / SMS.')}</p>
-    <button type="button" class="btn sos block" id="silentSosBtn">${L('அமைதியான SOS செய்தியைத் தயாரிக்கவும்', 'Prepare silent SOS message')}</button>
-  </div>
+  ${fakeCallCardHtml()}
 
   <h2>${icon('users')} ${L('SOS தொடர்புகள்', 'SOS contacts')}</h2>
   <div id="sosContacts">${state.user ? skeletonCards(1)
-    : loginPrompt('தொடர்புகளைச் சேமிக்க உள்நுழையவும், அப்போது ஒரு தட்டில் SOS அனுப்பலாம். பயணப் பகிர்வு, போலி அழைப்பு, 112/181 எல்லாம் விருந்தினராகவே வேலை செய்யும்.',
-        'Login to save contacts for one-tap SOS. Trip share, fake call and 112/181 all work as guest.')}</div>
+    : loginPrompt('தொடர்புகளைச் சேமிக்க உள்நுழையவும், அப்போது ஒரு தட்டில் SOS அனுப்பலாம். பயணப் பகிர்வு, போலி அழைப்பு, 112/1091/181 எல்லாம் விருந்தினராகவே வேலை செய்யும்.',
+        'Login to save contacts for one-tap SOS. Trip share, fake call and 112/1091/181 all work as guest.')}</div>
   <h2>${L('சேமித்த பயணங்கள்', 'Saved trips')}</h2>
   <div id="tripList">${state.user ? skeletonCards(1)
     : `<p class="muted">${L('விருந்தினர் பயணங்கள் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும் (மேலுள்ள படிவம்). கணக்குப் பயணங்களுக்கு உள்நுழையவும்.',
@@ -852,6 +1384,7 @@ async function loadWomenExtras() {
   try {
     const [{ trips }, { contacts }] = await Promise.all([api('/api/trips'), api('/api/contacts')]);
     state.contacts = contacts;
+    renderWomenSosContacts(); refreshWomenSos();
     const sos = $('#sosContacts'); const list = $('#tripList');
     if (sos) {
       sos.innerHTML = contacts.length ? contacts.map((c) => `
@@ -859,7 +1392,7 @@ async function loadWomenExtras() {
           ${c.relation ? `<span class="badge">${esc(c.relation)}</span>` : ''}</div>
           <span class="muted">${esc(c.phone)}</span>
           <div class="actions">
-            <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
+            <button type="button" class="btn small sos" data-direct-call="${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</button>
             <a class="btn small" target="_blank" rel="noopener" href="${waLink(sosPresetText('danger'), c.phone)}">${icon('message')} WhatsApp SOS</a>
           </div></div>`).join('')
         : emptyState('users', L('இன்னும் தொடர்புகள் இல்லை', 'No contacts yet'),
@@ -897,6 +1430,8 @@ async function loadWomenExtras() {
 let selectedCheckinMin = 30;
 let selectedFakeDelay = 0;
 function bindWomen() {
+  bindWomenSos();
+  bindFakeCall();
   const form = $('#tripForm');
   if (form) {
     form.addEventListener('input', refreshTripShare);
@@ -977,22 +1512,6 @@ function bindWomen() {
     if (ok) { store.del('uyir_checkin'); render(false); }
   });
 
-  $$('[data-fake-delay]').forEach((chip) => chip.addEventListener('click', () => {
-    selectedFakeDelay = Number(chip.dataset.fakeDelay);
-    $$('[data-fake-delay]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-  }));
-  const fakeBtn = $('#fakeCallStart');
-  if (fakeBtn) fakeBtn.addEventListener('click', () => {
-    if (selectedFakeDelay > 0) {
-      toast(L(`${selectedFakeDelay} வினாடிகளில் போலி அழைப்பு வரும்.`, `Fake call in ${selectedFakeDelay} seconds.`));
-      setTimeout(showFakeCall, selectedFakeDelay * 1000);
-    } else showFakeCall();
-  });
-  const silent = $('#silentSosBtn');
-  if (silent) silent.addEventListener('click', () => {
-    store.set('uyir_sos_draft', Object.assign(store.get('uyir_sos_draft', {}), { template: 'danger' }));
-    location.hash = '#/sos-builder';
-  });
   loadWomenExtras();
 }
 function bindLocRemove(prefix, onRemove) {
@@ -1006,8 +1525,8 @@ function bindLocRemove(prefix, onRemove) {
 
 /* Fake call overlay */
 let fakeCallState = { timer: null, startedAt: 0, returnFocus: null };
-function showFakeCall() {
-  const name = ($('#fakeName') && $('#fakeName').value.trim()) || L('அம்மா', 'Mother');
+function showFakeCall(nameOverride) {
+  const name = (nameOverride && String(nameOverride).trim()) || ($('#fakeName') && $('#fakeName').value.trim()) || store.get('uyir_fake_name','') || L('அம்மா', 'Mother');
   const box = $('#fakeCall');
   fakeCallState.returnFocus = document.activeElement;
   box.innerHTML = `<div>
@@ -1024,7 +1543,7 @@ function showFakeCall() {
     </div>`;
   box.classList.remove('hidden');
   $('#sosPill').classList.add('hidden');
-  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+  if (navigator.vibrate && settings.fakeSilentScreen !== false) navigator.vibrate([400, 200, 400, 200, 400]);
   const decline = $('#fcDecline');
   if (decline) decline.focus();
   $('#fcAccept').addEventListener('click', () => {
@@ -1155,7 +1674,7 @@ async function loadSosRecipients() {
         <div class="actions">
           <a class="btn small" target="_blank" rel="noopener" data-sos-wa="${esc(c.phone)}" href="${waLink(sosMessageFromForm(), c.phone)}">${icon('message')} WhatsApp</a>
           <a class="btn small ghost" data-sos-sms="${esc(c.phone)}" href="${smsLink(sosMessageFromForm(), c.phone)}">SMS</a>
-          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
+          <button type="button" class="btn small sos" data-direct-call="${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</button>
         </div></div>`).join('')
       : emptyState('users', L('இன்னும் தொடர்புகள் இல்லை', 'No contacts yet'),
         L('நம்பிக்கையான நபரைச் சேர்க்கவும், அல்லது கீழே பொதுப் பகிர்வைப் பயன்படுத்தவும்.', 'Add a trusted person, or use generic share below.'),
@@ -1228,8 +1747,7 @@ function nearbyLinks(cat) {
   const where = n.coords ? `${n.coords.lat},${n.coords.lng}` : (n.area || '');
   const query = `${cat.q} near ${where}`.trim();
   return {
-    google: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
-    osm: `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`,
+    google: `https://www.google.com/maps/search/${encodeURIComponent(query)}`,
   };
 }
 function nearbyCardsHtml() {
@@ -1245,21 +1763,19 @@ function nearbyCardsHtml() {
         ${cat.id === n.category ? `<span class="badge open">${L('தேர்ந்தெடுக்கப்பட்டது', 'Selected')}</span>` : ''}</div>
       <p class="muted small">${ready
         ? (n.coords
-          ? L(`உங்கள் இருப்பிடத்திற்கு அருகில் (${n.radiusKm} கி.மீ. பகுதி) ${L(cat.ta, cat.en)} தேட வரைபடம் திறக்கும்.`,
-              `Opens maps to find ${cat.en} near your location (${n.radiusKm} km area).`)
-          : L(`"${n.area}" அருகில் ${L(cat.ta, cat.en)} தேட வரைபடம் திறக்கும்.`,
-              `Opens maps to find ${cat.en} near "${n.area}".`))
+          ? L(`உங்கள் இருப்பிடத்திற்கு அருகில் (${n.radiusKm} கி.மீ. பகுதி) ${L(cat.ta, cat.en)} தேட Google Maps திறக்கும்.`,
+              `Opens Google Maps to find ${cat.en} near your location (${n.radiusKm} km area).`)
+          : L(`"${n.area}" அருகில் ${L(cat.ta, cat.en)} தேட Google Maps திறக்கும்.`,
+              `Opens Google Maps to find ${cat.en} near "${n.area}".`))
         : L('இருப்பிடம் அல்லது பகுதியைக் கொடுத்தால், அருகிலுள்ள இடங்களை வரைபடம் காட்டும்.',
             'Give location or an area and maps will show places nearby.')}</p>
       <div class="actions">
         <a class="btn small ${ready ? '' : 'ghost'}" target="_blank" rel="noopener" href="${links.google}">
           ${icon('navigation')} ${L('Google Maps-இல் பார்க்கவும்', 'See on Google Maps')}</a>
-        <a class="btn small ghost" target="_blank" rel="noopener" href="${links.osm}">
-          ${icon('mapPin')} OpenStreetMap</a>
       </div></div>`;
   }).join('')}</div>
-  <p class="small muted">${L('விவரங்கள் Google Maps / OpenStreetMap-இலிருந்து வருகின்றன. செல்வதற்கு முன் அழைத்து உறுதி செய்யவும். பட்டியல் முழுமையானது என உறுதி இல்லை — ஆபத்தில் 112-ஐ அழைக்கவும், அவர்கள் மருத்துவமனைக்கு வழிகாட்டுவார்கள்.',
-    'Details come from Google Maps / OpenStreetMap. Call and confirm before going. The list is not guaranteed complete — in danger call 112 and they will guide you to a hospital.')}</p>`;
+  <p class="small muted">${L('விவரங்கள் Google Maps-இலிருந்து வருகின்றன. செல்வதற்கு முன் அழைத்து உறுதி செய்யவும். பட்டியல் முழுமையானது என உறுதி இல்லை — ஆபத்தில் 112-ஐ அழைக்கவும், அவர்கள் மருத்துவமனைக்கு வழிகாட்டுவார்கள்.',
+    'Details come from Google Maps. Call and confirm before going. The list is not guaranteed complete — in danger call 112 and they will guide you to a hospital.')}</p>`;
 }
 function viewNearby() {
   const n = state.nearby;
@@ -1282,6 +1798,7 @@ function viewNearby() {
     <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 ${L('ஆம்புலன்ஸ்', 'Ambulance')}</a>
   </div>
   ${statusBox}
+  ${singappenNearbyHtml('nearby')}
   <div class="chip-row" role="group" aria-label="${esc(L('வகை', 'Category'))}">
     ${NEARBY_CATS.map((c) => `<button type="button" class="chip" data-nearby-cat="${c.id}"
       aria-pressed="${n.category === c.id}">${icon(c.icon)} ${esc(L(c.ta, c.en))}</button>`).join('')}
@@ -1346,41 +1863,9 @@ function bindNearby() {
   });
 }
 
-/* ---------------- Blood ---------------- */
-function donorBadgeHtml(donor) {
-  return donor && donor.verified
-    ? `<span class="badge verified">${icon('checkShield')} ${L('நிர்வாகி சரிபார்த்தார்', 'Admin verified')}</span>`
-    : `<span class="badge">${icon('user')} ${L('தானே அறிவித்தது', 'Self-declared')}</span>`;
-}
-function eligibilityHtml(lastDate) {
-  if (!lastDate) return `<span class="muted small">${L('கடைசி இரத்த தானத் தேதி கொடுக்கப்படவில்லை', 'Last donation date not given')}</span>`;
-  const days = Math.floor((Date.now() - new Date(lastDate).getTime()) / 86400000);
-  if (Number.isNaN(days)) return '';
-  if (days < 90) {
-    return `<span class="badge urgent">${icon('clock')} ${L(
-      `கடைசி தானம் ${fmtDate(lastDate)} — 90 நாட்களுக்குள் (${days} நாட்கள்), தானம் செய்ய முடியாமல் இருக்கலாம். இரத்த வங்கியில் உறுதி செய்யவும்.`,
-      `Last donation ${fmtDate(lastDate)} — under 90 days (${days} days), may not be able to donate. Confirm at the blood bank.`)}</span>`;
-  }
-  return `<span class="muted small">${L('கடைசி தானம்', 'Last donation')}: ${esc(fmtDate(lastDate))} (${days} ${L('நாட்களுக்கு முன்', 'days ago')})</span>`;
-}
-function expiryHtml(r) {
-  const exp = r.expiresAt || r.expires_at;
-  if (!exp) return '';
-  const leftMs = new Date(exp).getTime() - Date.now();
-  if (Number.isNaN(leftMs)) return '';
-  if (leftMs <= 0) return `<span class="badge closed">${icon('clock')} ${L('காலாவதியானது', 'Expired')}</span>`;
-  const hours = Math.floor(leftMs / 3600000);
-  const mins = Math.floor((leftMs % 3600000) / 60000);
-  const left = hours >= 24 ? `${Math.floor(hours / 24)} ${L('நாட்கள்', 'days')}`
-    : hours >= 1 ? `${hours} ${L('மணி நேரம்', 'hours')}` : `${mins} ${L('நிமிடம்', 'minutes')}`;
-  return `<span class="badge urgent">${icon('clock')} ${L(`மேலும் ${left} திறந்திருக்கும்`, `Open for ${left} more`)} · ${esc(fmtDateTime(exp))} ${L('வரை', '')}</span>`;
-}
-function urgencyBadge(u) {
-  const map = { critical: ['critical', 'alert', 'மிகவும் அவசரம்', 'Critical'],
-    urgent: ['urgent', 'clock', 'அவசரம்', 'Urgent'], normal: ['', 'info', 'சாதாரணம்', 'Normal'] };
-  const m = map[u] || map.normal;
-  return `<span class="badge ${m[0]}">${icon(m[1])} ${L(m[2], m[3])}</span>`;
-}
+/* ---------------- Blood Help (official only) ----------------
+   Official helplines + nearby blood bank / hospital map links only.
+   No personal list and no personal numbers anywhere on this page. */
 function statusLabel(status) {
   const map = { open: ['திறந்தது', 'Open'], fulfilled: ['நிறைவேற்றப்பட்டது', 'Fulfilled'],
     expired: ['காலாவதியானது', 'Expired'], resolved: ['தீர்க்கப்பட்டது', 'Resolved'],
@@ -1391,369 +1876,88 @@ function statusLabel(status) {
 }
 function categoryLabel(category) {
   const map = { problem: ['பிரச்சினை', 'Problem'], idea: ['யோசனை', 'Idea'],
-    blood_report: ['இரத்தப் புகார்', 'Blood report'], other: ['வேறு', 'Other'],
-    feedback: ['கருத்து', 'Feedback'] };
+    other: ['வேறு', 'Other'], feedback: ['கருத்து', 'Feedback'] };
   const pair = map[category];
   return pair ? L(pair[0], pair[1]) : String(category || '');
 }
-function requestShareText(r) {
-  return [
-    `${L('இரத்தம் தேவை', 'Blood needed')}: ${r.blood_group} — ${r.units} ${L('அலகுகள்', 'units')}`,
-    `${L('மருத்துவமனை', 'Hospital')}: ${r.hospital}, ${r.area}`,
-    r.note ? `${L('குறிப்பு', 'Note')}: ${r.note}` : '',
-    `${L('தொடர்பு', 'Contact')}: ${r.contact_phone}`,
-    L('இரத்தத்திற்கு ஒருபோதும் பணம் கொடுக்காதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும். (Uyir Nanban by CodeQor)',
-      'Never pay for blood. Donate only at a licensed blood bank / hospital. (Uyir Nanban by CodeQor)'),
-  ].filter(Boolean).join('\n');
-}
-function reportSheet(targetType, targetId, label) {
-  const reasons = [
-    ['fake', L('போலி கோரிக்கை / தானம் செய்பவர்', 'Fake request / donor')],
-    ['money_asked', L('பணம் கேட்கிறார்கள்', 'Asking for money')],
-    ['wrong_number', L('தவறான எண்', 'Wrong number')],
-    ['already_fulfilled', L('ஏற்கனவே நிறைவேற்றப்பட்டது', 'Already fulfilled')],
-    ['other', L('வேறு பிரச்சினை', 'Other problem')],
-  ];
-  let selected = 'fake';
-  openSheet(`<h2>${icon('flag')} ${L('போலி எனப் புகாரளிக்கவும்', 'Report as fake')}</h2>
-    <p class="muted">${esc(label)}</p>
-    <div class="chip-row" role="group" aria-label="${esc(L('காரணம்', 'Reason'))}">
-      ${reasons.map(([id, text]) => `<button type="button" class="chip" data-report-reason="${id}"
-        aria-pressed="${id === selected}">${esc(text)}</button>`).join('')}
-    </div>
-    <label class="field">${L('விவரங்கள் (விருப்பம்)', 'Details (optional)')}
-      <textarea id="reportDetails" maxlength="500" placeholder="${esc(L('என்ன தவறு எனச் சுருக்கமாகச் சொல்லவும்', 'Briefly say what is wrong'))}"></textarea></label>
-    <p class="small muted">${L('உங்கள் பெயர் கோரிக்கையின் உரிமையாளருக்குக் காட்டப்படாது. நிர்வாகி சரிபார்ப்பார்.',
-      'Your name is not shown to the request owner. Admin will check.')}</p>
-    <div class="btn-row">
-      <button type="button" class="btn ghost" id="reportCancel">${L('ரத்து செய்', 'Cancel')}</button>
-      <button type="button" class="btn sos" id="reportSubmit">${L('புகாரை அனுப்பவும்', 'Send report')}</button>
-    </div>`, L('புகார்', 'Report'));
-  $$('[data-report-reason]').forEach((chip) => chip.addEventListener('click', () => {
-    selected = chip.dataset.reportReason;
-    $$('[data-report-reason]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-  }));
-  $('#reportCancel').addEventListener('click', closeSheet);
-  $('#reportSubmit').addEventListener('click', async (ev) => {
-    const btn = ev.currentTarget;
-    setBusy(btn, true, L('அனுப்புகிறது…', 'Sending…'));
-    try {
-      await api('/api/reports', { method: 'POST', body: {
-        targetType, targetId: String(targetId),
-        target_type: targetType, target_id: String(targetId), reason: selected,
-        details: ($('#reportDetails') && $('#reportDetails').value.trim()) || '' } });
-      closeSheet();
-      toast(L('புகார் அனுப்பப்பட்டது. நிர்வாகி சரிபார்ப்பார். நன்றி.',
-        'Report sent. Admin will check. Thank you.'));
-    } catch (err) {
-      setBusy(btn, false);
-      toast(err.status === 429
-        ? L('அதிகப் புகார்கள். சிறிது நேரம் காத்திருக்கவும்.', 'Too many reports. Please wait a while.')
-        : err.message);
-    }
-  });
+function bloodMapCardsHtml() {
+  const n = state.nearby;
+  const ready = !!(n.coords || n.area);
+  return `<div class="nearby-grid">${['bloodbank', 'hospital'].map((id) => {
+    const cat = NEARBY_CATS.find((x) => x.id === id);
+    const links = nearbyLinks(cat);
+    return `<div class="card list-card nearby-card">
+      <div class="row-top"><span class="tile-icon">${icon(cat.icon)}</span>
+        <strong>${esc(L(cat.ta, cat.en))}</strong></div>
+      <p class="muted small">${ready
+        ? L('உங்கள் இருப்பிடத்திற்கு அருகில் தேட Google Maps திறக்கும். செல்வதற்கு முன் அழைத்து உறுதி செய்யவும்.',
+            'Opens maps to search near your location. Call and confirm before going.')
+        : L('அருகிலுள்ள இடங்களைக் காட்ட வரைபடம் திறக்கும். செல்வதற்கு முன் அழைத்து உறுதி செய்யவும்.',
+            'Opens maps to show places nearby. Call and confirm before going.')}</p>
+      <div class="actions">
+        <a class="btn small" target="_blank" rel="noopener" href="${links.google}">
+          ${icon('navigation')} ${L('Google Maps-இல் பார்க்கவும்', 'See on Google Maps')}</a>
+      </div></div>`;
+  }).join('')}</div>`;
 }
 function viewBlood() {
+  const n = state.nearby;
   return `<h1 tabindex="-1">${L('இரத்த உதவி', 'Blood Help')}</h1>
-  <div class="panel warn">${icon('alert')}<p>${L('கோரிக்கையைச் சரிபார்க்கவும். இரத்தத்திற்கு யாருக்கும் ஒருபோதும் பணம் கொடுக்காதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும்.',
-    'Verify the request. Never pay anyone for blood. Donate only at a licensed blood bank / hospital.')}</p></div>
+  <p class="muted">${L('அதிகாரப்பூர்வ வழி மட்டும்: சுகாதார உதவி எண், ஆம்புலன்ஸ், அருகிலுள்ள இரத்த வங்கி மற்றும் மருத்துவமனை. இந்தச் செயலியில் தனிநபர் பட்டியல் இல்லை.',
+    'Official route only: health helpline, ambulance, nearby blood bank and hospital. This app has no personal list.')}</p>
+  <div class="panel sos-soft">${icon('alert')}<p>${L('உயிர் ஆபத்து என்றால் முதலில்', 'If life is in danger, first call')}
+    <a href="tel:112"><strong>112 ${L('அழைக்கவும்', 'call')}</strong></a>.</p></div>
 
-  <h2>${icon('search')} ${L('தானம் செய்பவரைக் கண்டறியவும்', 'Find a donor')}</h2>
-  <form class="card" id="donorSearchForm">
-    <label class="field">${L('இரத்த வகை (நோயாளியின் வகை)', 'Blood group (patient group)')}
-      <span class="helper">${L('பொருந்தும் தானம் செய்பவர்களும் காட்டப்படுவார்கள், சரியான வகை முதலில்', 'Compatible donors shown too, exact group first')}</span>
-      <select name="group">${groupOptions('', L('எல்லா வகைகளும்', 'All groups'))}</select></label>
-    <label class="field">${L('பகுதி / நகரம்', 'Area / city')}
-      <input name="area" maxlength="80" autocomplete="off" placeholder="${esc(L('எ.கா. வேளச்சேரி', 'e.g. Velachery'))}"></label>
-    <button type="submit" class="btn block">${icon('search')} ${L('தானம் செய்பவர்களைத் தேடவும்', 'Search donors')}</button>
-    <p class="small muted">${icon('checkShield')} <strong>${L('நிர்வாகி சரிபார்த்தார்', 'Admin verified')}</strong> =
-      ${L('நிர்வாகி அடையாளம்/வகையைச் சரிபார்த்தார்.', 'admin checked identity/group.')}
-      ${icon('user')} <strong>${L('தானே அறிவித்தது', 'Self-declared')}</strong> =
-      ${L('தானம் செய்பவர் சொன்னது, இன்னும் சரிபார்க்கப்படவில்லை. எப்போதும் சரிபார்க்கவும்.',
-        'donor said so, not yet checked. Always verify.')}</p>
-  </form>
-  <div id="donorResults"><p class="muted">${L('வகை / பகுதியைத் தேர்ந்தெடுத்துத் தேடவும்.', 'Select a group / area and search.')}</p></div>
+  <a class="btn sos big block" href="tel:104" aria-label="${esc(L('104 தமிழ்நாடு சுகாதார உதவி எண்ணை அழைக்கவும்', 'Call 104 TN Health Helpline'))}">${icon('phone')} 104 — ${L('தமிழ்நாடு சுகாதார உதவி எண்', 'TN Health Helpline')}</a>
+  <div class="btn-row">
+    <a class="btn ghost" href="tel:108">${icon('ambulance')} 108 ${L('ஆம்புலன்ஸ்', 'Ambulance')}</a>
+    <a class="btn sos" href="tel:112">${icon('phone')} 112 — ${L('அவசரம்', 'Emergency')}</a>
+  </div>
+  <p class="small muted">${L('104-இல் இரத்தம் எங்கு கிடைக்கும், எந்த மருத்துவமனை / இரத்த வங்கிக்குச் செல்ல வேண்டும் என வழிகாட்டுவார்கள். உள்நுழைவு தேவையில்லை.',
+    '104 will guide you on where blood is available and which hospital / blood bank to go to. No login needed.')}</p>
 
-  <h2>${icon('droplet')} ${L('இரத்தக் கோரிக்கைகள் (திறந்தவை)', 'Blood requests (open)')}</h2>
-  <form class="card" id="requestFilterForm">
-    <label class="field">${L('இரத்த வகை வடிகட்டி', 'Blood group filter')}
-      <select name="group">${groupOptions('', L('எல்லா வகைகளும்', 'All groups'))}</select></label>
-    <label class="field">${L('பகுதி வடிகட்டி', 'Area filter')}
-      <input name="area" maxlength="80" autocomplete="off"></label>
-    <button type="submit" class="btn ghost block">${L('வடிகட்டியைப் பயன்படுத்தவும்', 'Apply filter')}</button>
-  </form>
-  <div id="requestList">${skeletonCards(2)}</div>
+  <h2>${icon('mapPin')} ${L('அருகிலுள்ள இரத்த வங்கி + மருத்துவமனை', 'Nearby blood bank + hospital')}</h2>
+  <div class="card">
+    <p class="muted">${L('உங்கள் இருப்பிடம் இந்தத் தொலைபேசியில் மட்டுமே இருக்கும் — வரைபட இணைப்பை உருவாக்க மட்டுமே பயன்படும், சேவையகத்தில் சேமிக்கப்படாது. நீங்கள் தட்டும்போது மட்டுமே கேட்கும்.',
+      'Your location stays on this phone only — it is used only to build the maps link and is never saved on a server. Asked only when you tap.')}</p>
+    <button type="button" class="btn block" id="bloodLocBtn">${icon('navigation')}
+      ${L('என் இருப்பிடத்தைப் பயன்படுத்தவும்', 'Use my location')}</button>
+    <p class="small" id="bloodLocStatus">${n.coords
+      ? `${icon('check')} ${L('இருப்பிடம் கிடைத்தது — கீழுள்ள வரைபட இணைப்புகள் அருகிலுள்ள இடங்களைக் காட்டும்.', 'Location found — the maps links below will show places nearby.')}`
+      : L('இருப்பிடம் இன்னும் எடுக்கப்படவில்லை. இருப்பிடம் இல்லாமலும் வரைபடத்தில் தேடலாம்.', 'Location not taken yet. You can still search on maps without it.')}</p>
+  </div>
+  ${bloodMapCardsHtml()}
 
-  <h2>${L('இரத்தக் கோரிக்கையை உருவாக்கவும்', 'Create a blood request')}</h2>
-  <div id="createRequestBox">${state.user ? `
-  <form class="card" id="bloodRequestForm">
-    <label class="field">${L('இரத்த வகை', 'Blood group')}
-      <select name="blood_group" required>${groupOptions(state.user.blood_group || '')}</select></label>
-    <label class="field">${L('அலகுகள் (1-20)', 'Units (1-20)')}
-      <input name="units" type="number" min="1" max="20" value="1" required inputmode="numeric"></label>
-    <label class="field">${L('மருத்துவமனைப் பெயர்', 'Hospital name')}
-      <input name="hospital" required maxlength="120" autocomplete="off"></label>
-    <label class="field">${L('பகுதி', 'Area')}
-      <input name="area" required maxlength="80" autocomplete="off" value="${esc(state.user.area || '')}"></label>
-    <label class="field">${L('தொடர்புத் தொலைபேசி', 'Contact phone')}
-      <input name="contact_phone" required maxlength="20" autocomplete="tel" inputmode="tel"
-        placeholder="${esc(L('10 இலக்க எண்', '10-digit number'))}"></label>
-    <span class="field"><strong>${L('அவசர நிலை', 'Urgency')}</strong>
-      <span class="chip-row" role="group" aria-label="${esc(L('அவசர நிலை', 'Urgency'))}">
-        <button type="button" class="chip" data-urgency="normal" aria-pressed="false">${L('சாதாரணம்', 'Normal')}</button>
-        <button type="button" class="chip" data-urgency="urgent" aria-pressed="true">${L('அவசரம்', 'Urgent')}</button>
-        <button type="button" class="chip" data-urgency="critical" aria-pressed="false">${L('மிகவும் அவசரம்', 'Critical')}</button>
-      </span></span>
-    <label class="field">${L('கோரிக்கை எவ்வளவு நேரம் திறந்திருக்க வேண்டும்?', 'How long should the request stay open?')}
-      <span class="helper">${L('நேரம் முடிந்ததும் கோரிக்கை தானாக மூடப்படும். தேவைப்பட்டால் புதுப்பிக்கலாம்.',
-        'When time ends the request closes automatically. You can renew if needed.')}</span>
-      <select name="expiry_days">
-        <option value="1">1 ${L('நாட்கள்', 'day')}</option>
-        <option value="3" selected>3 ${L('நாட்கள்', 'days')}</option>
-        <option value="7">7 ${L('நாட்கள்', 'days')}</option>
-      </select></label>
-    <label class="field">${L('குறிப்பு (விருப்பம்)', 'Note (optional)')}
-      <textarea name="note" maxlength="300" placeholder="${esc(L('நோயாளி விவரங்களைப் பகிராதீர்கள் — மருத்துவமனை + வகை போதும்',
-        'Do not share patient details — hospital + group is enough'))}"></textarea></label>
-    <button type="submit" class="btn block">${L('கோரிக்கையை வெளியிடவும்', 'Publish request')}</button>
-    <p class="small muted">${L('போலிக் கோரிக்கைகளை இடாதீர்கள் — புகாரளிக்கப்பட்டவற்றை நிர்வாகி நீக்குவார். இரத்தத்திற்கு ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ செய்யாதீர்கள்.',
-      'Do not post fake requests — admin removes reported ones. Never ask or pay money for blood.')}</p>
-  </form>` : loginPrompt('கோரிக்கையை உருவாக்க உள்நுழையவும், அப்போது உங்கள் கோரிக்கையை நிர்வகிக்க / புதுப்பிக்கலாம். தானம் செய்பவர் தேடல் + கோரிக்கைப் பலகையை விருந்தினராகப் பார்க்கலாம்.',
-      'Login to create a request so you can manage / renew it. Donor search and the request board work as guest.')}</div>
-  <div id="requestSuccess"></div>
+  <div class="card"><h2>${icon('checkShield')} ${L('பாதுகாப்பான அதிகாரப்பூர்வ வழி', 'Safe official route')}</h2>
+    <div class="step-list">
+      <div class="step-row"><span class="step-box">${icon('check')}</span><span><strong>1.</strong> ${L('மருத்துவமனை / இரத்த வங்கியின் அதிகாரப்பூர்வ வழியில் மட்டும் செல்லவும். சிகிச்சை அளிக்கும் மருத்துவரிடம் இரத்த வகை மற்றும் எத்தனை அலகுகள் தேவை என உறுதி செய்யவும்.', 'Go only through the official hospital / blood bank route. Confirm the blood group and how many units are needed with the treating doctor.')}</span></div>
+      <div class="step-row"><span class="step-box">${icon('check')}</span><span><strong>2.</strong> ${L('இரத்தம் தேவை என்றால், எங்கு கிடைக்கும் எனத் தெரியாவிட்டால் 104 தமிழ்நாடு சுகாதார உதவி எண்ணை அழைக்கவும்.', 'If blood is needed and you do not know where it is available, call the 104 TN Health Helpline.')}</span></div>
+      <div class="step-row"><span class="step-box">${icon('check')}</span><span><strong>3.</strong> ${L('இரத்தம் கொடுக்க விரும்பினால் உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே கொடுக்கவும்.', 'If you want to give blood, give only at a licensed blood bank / hospital.')}</span></div>
+      <div class="step-row"><span class="step-box">${icon('check')}</span><span><strong>4.</strong> ${L('இரத்தத்திற்கு யாருக்கும் ஒருபோதும் பணம் கொடுக்காதீர்கள். பணம் கேட்டால் அது மோசடி — மருத்துவமனையில் தெரிவிக்கவும், அவசரம் என்றால் 112-ஐ அழைக்கவும்.', 'Never pay anyone for blood. If money is asked, it is fraud — inform the hospital, and in an emergency call 112.')}</span></div>
+    </div></div>
 
-  <h2>${L('தானம் செய்பவராகப் பதிவு செய்யவும்', 'Register as a donor')}</h2>
-  <div id="donorBox">${state.user ? skeletonCards(1)
-    : loginPrompt('தானம் செய்பவர் பட்டியலில் வர உள்நுழையவும். உங்கள் தொலைபேசியைக் காட்ட வேண்டுமா என நீங்களே முடிவு செய்வீர்கள்.',
-        'Login to join the donor list. You decide whether your phone is shown.')}</div>`;
-}
-let selectedUrgency = 'urgent';
-async function loadRequests(group = '', area = '') {
-  const list = $('#requestList');
-  if (!list) return;
-  list.innerHTML = skeletonCards(2);
-  try {
-    const qs = new URLSearchParams({ status: 'open' });
-    if (group) qs.set('group', group);
-    if (area) qs.set('area', area);
-    const { requests } = await api(`/api/blood-requests?${qs}`);
-    const sorted = [...requests].sort((a, b) => {
-      const rank = { critical: 0, urgent: 1, normal: 2 };
-      const byUrgency = (rank[a.urgency] ?? 1) - (rank[b.urgency] ?? 1);
-      if (byUrgency) return byUrgency;
-      const ea = new Date(a.expiresAt || a.expires_at || '2999-01-01').getTime();
-      const eb = new Date(b.expiresAt || b.expires_at || '2999-01-01').getTime();
-      return ea - eb;
-    });
-    if (!sorted.length) {
-      list.innerHTML = emptyState('droplet', L('திறந்த கோரிக்கைகள் இல்லை', 'No open requests'),
-        L('இந்த வடிகட்டிக்குக் கோரிக்கைகள் இல்லை. தேவைப்பட்டால் ஒன்றை உருவாக்கவும், அல்லது அருகிலுள்ள இரத்த வங்கியைப் பார்க்கவும்.',
-          'No requests for this filter. Create one if needed, or check a blood bank nearby.'),
-        `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள இரத்த வங்கி', 'Blood bank nearby')}</a>`);
-      return;
-    }
-    list.innerHTML = sorted.map((r) => {
-      const mine = state.user && (r.user_id === state.user.id || r.ownerId === state.user.id);
-      return `<div class="card list-card">
-        <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(r.blood_group)}</span>
-          ${urgencyBadge(r.urgency)} <strong>${esc(String(r.units))} ${L('அலகுகள்', 'units')}</strong>
-          ${expiryHtml(r)}</div>
-        <span><strong>${esc(r.hospital)}</strong> · ${esc(r.area)}</span>
-        ${r.requester_name ? `<span class="muted small">${L('கோரியவர்', 'Requested by')}: ${esc(r.requester_name)}</span>` : ''}
-        ${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
-        <span class="caption">${L('இடப்பட்டது', 'Posted')}: ${esc(fmtDateTime(r.created_at || r.createdAt))}</span>
-        <div class="actions">
-          <a class="btn small sos" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} ${L('இப்போது அழைக்கவும்', 'Call')}</a>
-          <a class="btn small" target="_blank" rel="noopener" href="${waLink(requestShareText(r))}">${icon('share')} ${L('WhatsApp-இல் பகிரவும்', 'WhatsApp share')}</a>
-          ${mine ? `<button type="button" class="btn small ghost" data-renew-request="${esc(r.id)}">${icon('refresh')} ${L('புதுப்பிக்கவும்', 'Renew')}</button>
-                    <button type="button" class="btn small ghost" data-fulfil="${esc(r.id)}">${icon('check')} ${L('நிறைவேற்றப்பட்டது', 'Fulfilled')}</button>
-                    <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('நீக்கவும்', 'Remove')}</button>`
-                 : `<button type="button" class="btn small danger-ghost" data-report-request="${esc(r.id)}"
-                      data-report-label="${esc(`${r.blood_group} · ${r.hospital}, ${r.area}`)}">${icon('flag')} ${L('போலி எனப் புகாரளிக்கவும்', 'Report fake')}</button>`}
-        </div></div>`;
-    }).join('');
-    bindRequestActions(list, () => loadRequests(group, area));
-  } catch (err) {
-    list.innerHTML = navigator.onLine ? errorState(err.message, 'requestRetry')
-      : errorState(L('ஆஃப்லைன் — பலகையைக் காட்ட முடியவில்லை. ஆன்லைன் வந்ததும் ஏற்றும். அவசரம்: 112.',
-          'Offline — cannot show the board. It will load when online. Emergency: 112.'), 'requestRetry');
-    const retry = $('#requestRetry');
-    if (retry) retry.addEventListener('click', () => loadRequests(group, area));
-  }
-}
-function bindRequestActions(root, reload) {
-  $$('[data-report-request]', root).forEach((b) => b.addEventListener('click', () =>
-    reportSheet('blood_request', b.dataset.reportRequest, b.dataset.reportLabel)));
-  $$('[data-renew-request]', root).forEach((b) => b.addEventListener('click', async () => {
-    try {
-      await api(`/api/blood-requests/${encodeURIComponent(b.dataset.renewRequest)}/renew`,
-        { method: 'POST', body: {} });
-      toast(L('கோரிக்கை புதுப்பிக்கப்பட்டது — திறந்திருக்கும் நேரம் நீட்டிக்கப்பட்டது.', 'Request renewed — open time extended.'));
-      reload();
-    } catch (err) { toast(err.message); }
-  }));
-  $$('[data-fulfil]', root).forEach((b) => b.addEventListener('click', async () => {
-    try {
-      await api(`/api/blood-requests/${encodeURIComponent(b.dataset.fulfil)}/fulfil`, { method: 'PATCH', body: {} });
-      toast(L('நிறைவேற்றப்பட்டதாகக் குறிக்கப்பட்டது. நன்றி!', 'Marked fulfilled. Thank you!'));
-      reload();
-    } catch (err) { toast(err.message); }
-  }));
-  $$('[data-del-request]', root).forEach((b) => b.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: L('இந்தக் கோரிக்கையை நீக்கவா?', 'Remove this request?'),
-      body: L('இந்தக் கோரிக்கை பலகையிலிருந்து நீங்கும்.', 'This request will leave the board.'),
-      confirmLabel: L('நீக்கவும்', 'Remove') });
-    if (!ok) return;
-    try {
-      await api(`/api/blood-requests/${encodeURIComponent(b.dataset.delRequest)}`, { method: 'DELETE' });
-      toast(L('கோரிக்கை நீக்கப்பட்டது.', 'Request removed.'));
-      reload();
-    } catch (err) { toast(err.message); }
-  }));
-}
-async function loadDonorBox() {
-  const box = $('#donorBox');
-  if (!box || !state.user) return;
-  let donor = null;
-  try { donor = (await api('/api/donor/me')).donor; } catch { donor = null; }
-  box.innerHTML = `
-    ${donor && donor.is_active ? `<div class="panel good">${icon('checkShield')}<p>
-      ${L('நீங்கள் தானம் செய்பவர் பட்டியலில் இருக்கிறீர்கள்.', 'You are on the donor list.')} ${donorBadgeHtml(donor)}<br>
-      <small>${donor.verified
-        ? L('நிர்வாகி உங்கள் விவரங்களைச் சரிபார்த்துள்ளார்.', 'Admin has verified your details.')
-        : L('தானே அறிவித்தது — நிர்வாகி சரிபார்க்கும்போது அடையாளம் மாறும்.', 'Self-declared — the badge changes when admin verifies.')}</small></p></div>` : ''}
-    <form class="card" id="donorForm">
-      <label class="field">${L('இரத்த வகை', 'Blood group')}
-        <select name="blood_group" required>${groupOptions((donor && donor.blood_group) || state.user.blood_group || '')}</select></label>
-      <label class="field">${L('பகுதி', 'Area')}
-        <input name="area" required maxlength="80" autocomplete="off" value="${esc((donor && donor.area) || state.user.area || '')}"></label>
-      <label class="field">${L('நகரம்', 'City')}
-        <input name="city" maxlength="80" autocomplete="off" value="${esc((donor && donor.city) || '')}"></label>
-      <label class="field">${L('தொலைபேசி எண்', 'Phone number')}
-        <input name="phone" required maxlength="20" autocomplete="tel" inputmode="tel" value="${esc((donor && donor.phone) || '')}"></label>
-      <label class="field">${L('கடைசி இரத்த தானத் தேதி (தெரிந்தால்)', 'Last donation date (if known)')}
-        <span class="helper">${L('மீண்டும் தானம் செய்வதற்கு முன் இரத்த வங்கிகளுக்குப் பொதுவாக 90 நாள் இடைவெளி தேவை.',
-          'Blood banks usually need a 90-day gap before donating again.')}</span>
-        <input name="last_donation_date" type="date" value="${esc((donor && donor.last_donation_date) || '')}"></label>
-      <label class="check-row"><input type="checkbox" name="consent" ${donor ? 'checked' : ''}>
-        <span>${L('என் பெயர், இரத்த வகை மற்றும் பகுதியைத் தானம் செய்பவர் பட்டியலில் காட்டவும். (ஒப்புதல்)', 'Show my name, blood group and area in the donor list. (Consent)')}</span></label>
-      <label class="check-row"><input type="checkbox" name="phone_visible" ${donor && donor.phone_visible ? 'checked' : ''}>
-        <span>${L('என் தொலைபேசி எண்ணையும் காட்டவும். (தனி ஒப்புதல் — வேண்டாம் என்றால் தேர்வு செய்யாதீர்கள்)',
-          'Also show my phone number. (Separate consent — leave unticked if not)')}</span></label>
-      <button type="submit" class="btn block">${donor ? L('தானம் செய்பவர் விவரங்களைப் புதுப்பிக்கவும்', 'Update donor details') : L('தானம் செய்பவராகப் பதிவு செய்யவும்', 'Register as donor')}</button>
-      ${donor && donor.is_active ? `<button type="button" class="btn danger-ghost block" id="donorRemove">
-        ${icon('trash')} ${L('தானம் செய்பவர் பட்டியலிலிருந்து என்னை நீக்கவும்', 'Remove me from donor list')}</button>` : ''}
-    </form>`;
-  const form = $('#donorForm');
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const data = formData(form);
-    const btn = $('button[type="submit"]', form);
-    setBusy(btn, true, L('சேமிக்கிறது…', 'Saving…'));
-    try {
-      await api('/api/donor', { method: 'PUT', body: {
-        blood_group: data.blood_group, area: data.area, city: data.city || '',
-        phone: data.phone, phone_visible: !!data.phone_visible, consent: !!data.consent,
-        last_donation_date: data.last_donation_date || null } });
-      toast(L('தானம் செய்பவர் விவரங்கள் சேமிக்கப்பட்டது. அடையாளம்: தானே அறிவித்தது — நிர்வாகி சரிபார்க்கும்போது மாறும்.',
-        'Donor details saved. Badge: Self-declared — changes when admin verifies.'));
-      loadDonorBox();
-    } catch (err) { setBusy(btn, false); toast(err.message); }
-  });
-  const remove = $('#donorRemove');
-  if (remove) remove.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: L('தானம் செய்பவர் பட்டியலிலிருந்து நீக்கவா?', 'Remove from donor list?'),
-      body: L('உங்கள் தானம் செய்பவர் அட்டை தேடலிலிருந்து நீங்கும். பிறகு மீண்டும் பதிவு செய்யலாம்.',
-        'Your donor card will leave search. You can register again later.'),
-      confirmLabel: L('நீக்கவும்', 'Remove') });
-    if (!ok) return;
-    try { await api('/api/donor', { method: 'DELETE' }); toast(L('தானம் செய்பவர் பட்டியலிலிருந்து நீக்கப்பட்டது.', 'Removed from donor list.')); loadDonorBox(); }
-    catch (err) { toast(err.message); }
-  });
+  <div class="panel warn">${icon('lock')}<p><strong>${L('உங்கள் தனிப்பட்ட தொலைபேசி எண்ணைப் பகிராதீர்கள்.', 'Do not share your personal phone number.')}</strong>
+    ${L('அந்நியர்களிடமோ பொது இடங்களிலோ உங்கள் எண்ணைக் கொடுக்காதீர்கள். இந்தச் செயலி எந்தத் தனிநபர் எண்ணையும் காட்டாது — அதிகாரப்பூர்வ எண்கள் மட்டுமே: 104, 108, 112.',
+      'Do not give your number to strangers or in public places. This app shows no personal numbers — official numbers only: 104, 108, 112.')}</p></div>`;
 }
 function bindBlood() {
-  loadRequests();
-  loadDonorBox();
-  const searchForm = $('#donorSearchForm');
-  if (searchForm) searchForm.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const data = formData(searchForm);
-    const box = $('#donorResults');
-    box.innerHTML = skeletonCards(2);
-    try {
-      const qs = new URLSearchParams();
-      if (data.group) qs.set('group', data.group);
-      if (data.area) qs.set('area', data.area);
-      const { donors } = await api(`/api/donors?${qs}`);
-      if (!donors.length) {
-        box.innerHTML = emptyState('droplet', L('தானம் செய்பவர்கள் கிடைக்கவில்லை', 'No donors found'),
-          L('இந்த வகை/பகுதிக்குத் தானம் செய்பவர் இல்லை. அருகிலுள்ள இரத்த வங்கியைப் பார்க்கவும், அல்லது கோரிக்கையை உருவாக்கவும்.',
-            'No donor for this group/area. Check a blood bank nearby, or create a request.'),
-          `<a class="btn ghost" href="#/nearby">${L('அருகிலுள்ள இரத்த வங்கி', 'Blood bank nearby')}</a>`);
-        return;
-      }
-      box.innerHTML = donors.map((d) => `
-        <div class="card list-card">
-          <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(d.blood_group)}</span>
-            <strong>${esc(d.name)}</strong> ${donorBadgeHtml(d)}</div>
-          <span class="muted">${esc(d.area)}${d.city ? `, ${esc(d.city)}` : ''}</span>
-          ${eligibilityHtml(d.last_donation_date)}
-          <div class="actions">
-            ${d.phone
-              ? `<a class="btn small" href="tel:${esc(digits(d.phone))}">${icon('phone')} ${L('இப்போது அழைக்கவும்', 'Call')}</a>
-                 <a class="btn small ghost" target="_blank" rel="noopener"
-                   href="${waLink(L(`வணக்கம், Uyir Nanban-இல் உங்கள் தானம் செய்பவர் விவரங்களைப் பார்த்தேன். எங்களுக்கு ${d.blood_group} இரத்தம் தேவை. நீங்கள் தானம் செய்ய முடியுமா? உரிமம் பெற்ற இரத்த வங்கியில் மட்டுமே.`,
-                     `Hello, I saw your donor details on Uyir Nanban. We need ${d.blood_group} blood. Can you donate? At a licensed blood bank only.`), d.phone)}">
-                   ${icon('message')} WhatsApp</a>`
-              : `<span class="badge">${icon('lock')} ${L('தொலைபேசி மறைக்கப்பட்டது (தானம் செய்பவர் ஒப்புதல் இல்லை)', 'Phone hidden (no donor consent)')}</span>`}
-            <button type="button" class="btn small danger-ghost" data-report-donor="${esc(d.user_id || d.id || '')}"
-              data-report-label="${esc(`${d.name} · ${d.blood_group} · ${d.area}`)}">${icon('flag')} ${L('புகார்', 'Report')}</button>
-          </div></div>`).join('');
-      $$('[data-report-donor]', box).forEach((b) => b.addEventListener('click', () =>
-        reportSheet('donor', b.dataset.reportDonor, b.dataset.reportLabel)));
-    } catch (err) {
-      box.innerHTML = errorState(err.message, 'donorRetry');
-      const retry = $('#donorRetry');
-      if (retry) retry.addEventListener('click', () => searchForm.requestSubmit());
-    }
-  });
-  const filterForm = $('#requestFilterForm');
-  if (filterForm) filterForm.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const data = formData(filterForm);
-    loadRequests(data.group || '', data.area || '');
-  });
-  $$('[data-urgency]').forEach((chip) => chip.addEventListener('click', () => {
-    selectedUrgency = chip.dataset.urgency;
-    $$('[data-urgency]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-  }));
-  const reqForm = $('#bloodRequestForm');
-  if (reqForm) reqForm.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const data = formData(reqForm);
-    const btn = $('button[type="submit"]', reqForm);
-    setBusy(btn, true, L('வெளியிடுகிறது…', 'Publishing…'));
-    try {
-      const { request } = await api('/api/blood-requests', { method: 'POST', body: {
-        blood_group: data.blood_group, units: Number(data.units), hospital: data.hospital,
-        area: data.area, contact_phone: data.contact_phone, urgency: selectedUrgency,
-        note: data.note || '', expiry_days: Number(data.expiry_days) || 3 } });
-      const box = $('#requestSuccess');
-      if (box) box.innerHTML = `<div class="panel good">${icon('check')}<div>
-        <p><strong>${L('கோரிக்கை வெளியிடப்பட்டது.', 'Request published.')}</strong>
-        ${expiryHtml(request)}</p>
-        <div class="preview-box">${esc(requestShareText(request))}</div>
-        <div class="btn-row">
-          <a class="btn" target="_blank" rel="noopener" href="${waLink(requestShareText(request))}">${icon('share')} ${L('WhatsApp-இல் பகிரவும்', 'WhatsApp share')}</a>
-          <button type="button" class="btn ghost" id="copyRequestShare">${icon('copy')} ${L('நகலெடுக்கவும்', 'Copy')}</button>
-        </div></div></div>`;
-      const copyBtn = $('#copyRequestShare');
-      if (copyBtn) copyBtn.addEventListener('click', () => copyText(requestShareText(request)));
-      toast(L('இரத்தக் கோரிக்கை வெளியிடப்பட்டது.', 'Blood request published.'));
-      loadRequests();
-      if (box) box.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
-    } catch (err) { toast(err.message); }
-    setBusy(btn, false);
+  const locBtn = $('#bloodLocBtn');
+  if (!locBtn) return;
+  locBtn.addEventListener('click', () => {
+    const status = $('#bloodLocStatus');
+    if (status) status.textContent = L('இருப்பிடத்தைப் பெறுகிறது…', 'Getting location…');
+    getLocationOnce((loc) => {
+      state.nearby.coords = loc;
+      state.nearby.status = 'granted';
+      toast(L('இருப்பிடம் கிடைத்தது. கீழே வரைபடத்தில் பார்க்கவும்.', 'Location found. See maps below.'));
+      render(false);
+    }, (why) => {
+      if (status) status.textContent = why === 'denied'
+        ? L('இருப்பிட அனுமதி மறுக்கப்பட்டது. பரவாயில்லை — 104-ஐ அழைக்கவும் அல்லது வரைபடத்தில் பகுதிப் பெயரால் தேடவும்.',
+            'Location permission denied. No problem — call 104 or search maps by area name.')
+        : L('இருப்பிடம் கிடைக்கவில்லை. பரவாயில்லை — 104-ஐ அழைக்கவும் அல்லது வரைபடத்தில் பகுதிப் பெயரால் தேடவும்.',
+            'Location unavailable. No problem — call 104 or search maps by area name.');
+    });
   });
 }
 
@@ -2052,8 +2256,8 @@ function scheduleReminderCheck() {
 function viewAccount() {
   if (!state.user) {
     return `<h1 tabindex="-1">${L('கணக்கு', 'Account')}</h1>
-    <p class="muted">${L('தொடர்புகள், தானம் செய்பவர் பட்டியல், மனநிலை வரலாறு மற்றும் சேமித்த பயணங்களுக்கு மட்டுமே உள்நுழைவு. அவசர உதவிக்கு ஒருபோதும் தேவையில்லை.',
-      'Login only for contacts, donor list, mood history and saved trips. Emergency help never needs it.')}</p>
+    <p class="muted">${L('தொடர்புகள், மனநிலை வரலாறு மற்றும் சேமித்த பயணங்களுக்கு மட்டுமே உள்நுழைவு. அவசர உதவிக்கு ஒருபோதும் தேவையில்லை.',
+      'Login only for contacts, mood history and saved trips. Emergency help never needs it.')}</p>
     ${navigator.onLine ? '' : `<div class="panel warn">${icon('wifiOff')}<p>${L('ஆஃப்லைனில் உள்நுழைவு கிடைக்காது. அவசர உதவி விருந்தினராகத் தொடர்ந்து வேலை செய்யும்.',
       'Login is unavailable offline. Emergency help still works as guest.')}</p></div>`}
     <form class="card" id="loginForm"><h2>${L('உள்நுழையவும்', 'Login')}</h2>
@@ -2078,7 +2282,8 @@ function viewAccount() {
       <button type="submit" class="btn block">${L('கணக்கை உருவாக்கவும்', 'Create account')}</button>
       <p class="small muted">${L('OTP / PIN இல்லை. உங்கள் கடவுச்சொல்லை யாரிடமும் சொல்லாதீர்கள்.', 'No OTP / PIN. Never share your password.')}</p></form>
     <p><a href="#/home">${L('விருந்தினராகத் தொடரவும்', 'Continue as guest')}</a></p>
-    ${settingsCardHtml()}`;
+    ${settingsCardHtml()}
+    ${aboutCardHtml()}`;
   }
   const u = state.user;
   return `<h1 tabindex="-1">${L('கணக்கு', 'Account')}</h1>
@@ -2091,7 +2296,7 @@ function viewAccount() {
     <button type="submit" class="btn">${L('சேமிக்கவும்', 'Save')}</button></form>
 
   ${u.role === 'admin' ? `<a class="action-tile" href="#/admin"><span class="tile-icon">${icon('settings')}</span>
-    <span><strong>${L('நிர்வாகி', 'Admin')}</strong><small>${L('புகார்கள், தானம் செய்பவர்கள், கோரிக்கைகளை நிர்வகிக்கவும்', 'Manage reports, donors, requests')}</small></span>
+    <span><strong>${L('நிர்வாகி', 'Admin')}</strong><small>${L('கருத்துகளை நிர்வகிக்கவும்', 'Manage feedback')}</small></span>
     <span class="chev">${icon('chevR')}</span></a>` : ''}
 
   <h2>${icon('users')} ${L('அவசரத் தொடர்புகள்', 'Emergency contacts')}</h2>
@@ -2110,8 +2315,8 @@ function viewAccount() {
   <h2>${L('என் செயல்பாடு', 'My activity')}</h2>
   <div class="action-grid">
     <a class="action-tile" href="#/blood"><span class="tile-icon blood">${icon('droplet')}</span>
-      <span><strong>${L('இரத்தக் கோரிக்கைகள் + தானம் செய்பவர்', 'Blood requests + donor')}</strong>
-      <small>${L('புதுப்பிப்பு / நிறைவேற்றப்பட்டது / தானம் செய்பவர் நிலை', 'Renew / fulfilled / donor status')}</small></span>
+      <span><strong>${L('இரத்த உதவி', 'Blood Help')}</strong>
+      <small>${L('104 · அருகிலுள்ள இரத்த வங்கி / மருத்துவமனை', '104 · Nearby blood bank / hospital')}</small></span>
       <span class="chev">${icon('chevR')}</span></a>
     <a class="action-tile" href="#/women"><span class="tile-icon women">${icon('shield')}</span>
       <span><strong>${L('சேமித்த பயணங்கள்', 'Saved trips')}</strong>
@@ -2124,10 +2329,25 @@ function viewAccount() {
   </div>
   ${settingsCardHtml()}
   <div class="card"><h2>${L('கணக்குச் செயல்கள்', 'Account actions')}</h2>
-    <div class="btn-row"><button type="button" class="btn ghost" id="logoutBtn">${icon('logout')} ${L('வெளியேறு', 'Logout')}</button></div>
-    <p class="small muted">${L('உங்கள் கணக்கு / தரவை நீக்க, கருத்துப் பக்கத்தில் "தரவை நீக்கவும்" எனச் சொல்லவும் — நிர்வாகி உறுதி செய்து நீக்குவார். விவரங்கள் தனியுரிமைப் பக்கத்தில் உள்ளன.',
-      'To delete your account / data, use the Feedback page and say "Data delete" — admin will confirm and delete. Details are on the Privacy page.')}
-      <a href="#/feedback">${L('கருத்து', 'Feedback')}</a> · <a href="#/privacy">${L('தனியுரிமை', 'Privacy')}</a></p></div>`;
+    <p class="small muted">${L('உங்கள் தரவின் நகலை JSON கோப்பாகப் பதிவிறக்கலாம். கணக்கை நீக்கினால் உங்கள் கணக்கும் தரவும் நிரந்தரமாக நீக்கப்படும் — இதை மீட்க முடியாது.',
+      'Download a copy of your data as a JSON file. Deleting your account permanently removes your account and data — this cannot be undone.')}</p>
+    <div class="btn-row">
+      <button type="button" class="btn ghost" id="exportDataBtn">${icon('download')} ${L('என் தரவைப் பதிவிறக்கவும்', 'Download my data')}</button>
+      <button type="button" class="btn ghost" id="logoutBtn">${icon('logout')} ${L('வெளியேறு', 'Logout')}</button>
+    </div>
+    <button type="button" class="btn danger-ghost block" id="deleteAccountBtn">${icon('trash')} ${L('கணக்கை நீக்கவும்', 'Delete account')}</button>
+  </div>
+  ${aboutCardHtml()}`;
+}
+function aboutCardHtml() {
+  return `<div class="card"><h2>${icon('info')} ${L('பற்றி', 'About')}</h2>
+    <p><strong>Uyir Nanban by CodeQor</strong></p>
+    <p class="muted">${L('பதிப்பு 1.2', 'Version 1.2')}</p>
+    <div class="btn-row">
+      <a class="btn ghost small" href="#/privacy">${L('தனியுரிமை', 'Privacy')}</a>
+      <a class="btn ghost small" href="#/terms">${L('விதிமுறைகள்', 'Terms')}</a>
+      <a class="btn ghost small" href="#/feedback">${L('ஆதரவு — கருத்து', 'Support — Feedback')}</a>
+    </div></div>`;
 }
 function settingsCardHtml() {
   const reminder = reminderState();
@@ -2193,7 +2413,7 @@ async function loadContacts() {
         ${c.relation ? `<span class="badge">${esc(c.relation)}</span>` : ''}</div>
         <span class="muted">${esc(c.phone)}</span>
         <div class="actions">
-          <a class="btn small sos" href="tel:${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
+          <button type="button" class="btn small sos" data-direct-call="${esc(digits(c.phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</button>
           <a class="btn small" target="_blank" rel="noopener" href="${waLink(sosPresetText('help'), c.phone)}">${icon('message')} WhatsApp SOS</a>
           <button type="button" class="btn small ghost" data-edit-contact="${esc(c.id)}">${icon('edit')} ${L('திருத்தவும்', 'Edit')}</button>
           <button type="button" class="btn small danger-ghost" data-del-contact="${esc(c.id)}"
@@ -2313,6 +2533,64 @@ function bindAccount() {
     toast(L('வெளியேறினீர்கள். அவசர உதவி எப்போதும் வேலை செய்யும்.', 'Logged out. Emergency help always works.'));
     render(false);
   });
+  const exportBtn = $('#exportDataBtn');
+  if (exportBtn) exportBtn.addEventListener('click', async () => {
+    setBusy(exportBtn, true, L('பதிவிறக்குகிறது…', 'Downloading…'));
+    try {
+      const data = await api('/api/profile/export');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const filename = 'uyir-nanban-my-data.json';
+      if (window.NanbanApp && window.NanbanApp.saveBlob) {
+        await window.NanbanApp.saveBlob(blob, filename);
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      toast(L('உங்கள் தரவு பதிவிறக்கப்பட்டது.', 'Your data was downloaded.'));
+    } catch (err) {
+      toast(err.message);
+    }
+    setBusy(exportBtn, false);
+  });
+  const deleteBtn = $('#deleteAccountBtn');
+  if (deleteBtn) deleteBtn.addEventListener('click', () => {
+    openSheet(`<h2>${icon('trash')} ${L('கணக்கை நீக்கவா?', 'Delete account?')}</h2>
+      <p class="muted">${L('உங்கள் கணக்கும் தரவும் நிரந்தரமாக நீக்கப்படும். இதை மீட்க முடியாது. உறுதி செய்ய உங்கள் கடவுச்சொல்லை உள்ளிடவும்.',
+        'Your account and data will be permanently deleted. This cannot be undone. Enter your password to confirm.')}</p>
+      <form id="deleteAccountForm">
+        <label class="field">${L('கடவுச்சொல்', 'Password')}
+          <input name="password" type="password" required autocomplete="current-password"></label>
+        <p class="field-error hidden" id="deleteError" role="alert"></p>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="deleteCancel">${L('வேண்டாம், ரத்து செய்', 'No, cancel')}</button>
+          <button type="submit" class="btn sos">${L('கணக்கை நிரந்தரமாக நீக்கவும்', 'Permanently delete account')}</button>
+        </div>
+      </form>`, L('கணக்கை நீக்கவும்', 'Delete account'));
+    $('#deleteCancel').addEventListener('click', closeSheet);
+    $('#deleteAccountForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = $('button[type="submit"]', ev.target);
+      const password = formData(ev.target).password || '';
+      setBusy(btn, true, L('நீக்குகிறது…', 'Deleting…'));
+      try {
+        await api('/api/profile/delete', { method: 'POST', body: { password } });
+        closeSheet();
+        state.user = null; state.contacts = null;
+        applyChrome();
+        toast(L('உங்கள் கணக்கு நீக்கப்பட்டது. அவசர உதவி எப்போதும் வேலை செய்யும்.',
+          'Your account was deleted. Emergency help always works.'));
+        location.hash = '#/home';
+        render(false);
+      } catch (err) {
+        const box = $('#deleteError');
+        if (box) { box.textContent = err.message; box.classList.remove('hidden'); }
+        setBusy(btn, false);
+      }
+    });
+  });
   loadContacts();
 }
 
@@ -2332,8 +2610,7 @@ function viewAdmin() {
   return `<h1 tabindex="-1">${L('நிர்வாகி', 'Admin')} — Uyir Nanban</h1>
   <div id="adminStats">${skeletonCards(1)}</div>
   <div class="chip-row" role="group" aria-label="${esc(L('நிர்வாகிப் பிரிவுகள்', 'Admin sections'))}">
-    ${[['reports', L('புகார்கள் வரிசை', 'Reports queue')], ['donors', L('தானம் செய்பவர்கள்', 'Donors')],
-       ['requests', L('இரத்தக் கோரிக்கைகள்', 'Blood requests')], ['feedback', 'Feedback']]
+    ${[['feedback', L('கருத்து', 'Feedback')]]
       .map(([id, label]) => `<button type="button" class="chip" data-admin-tab="${id}"
         aria-pressed="${state.adminTab === id}">${esc(label)}</button>`).join('')}
   </div>
@@ -2346,10 +2623,7 @@ async function loadAdminStats() {
     const { stats } = await api('/api/admin/stats');
     const cards = [
       ['users', stats.users, L('பயனர்கள்', 'Users')],
-      ['droplet', stats.donors_active, L('செயலில் உள்ள தானம் செய்பவர்கள்', 'Active donors')],
-      ['droplet', stats.blood_requests_open, L('திறந்த கோரிக்கைகள்', 'Open requests')],
-      ['flag', stats.reports_pending ?? stats.reports_open ?? '—', L('நிலுவையில் உள்ள புகார்கள்', 'Reports pending')],
-      ['message', stats.feedback_total ?? stats.feedback ?? '—', 'Feedback'],
+      ['message', stats.feedback_total ?? stats.feedback ?? '—', L('கருத்து', 'Feedback')],
       ['navigation', stats.trips, L('பயணங்கள்', 'Trips')],
       ['users', stats.contacts, L('தொடர்புகள்', 'Contacts')],
       ['heartPulse', stats.mood_checkins, L('மனநிலைச் சரிபார்ப்புகள்', 'Mood check-ins')],
@@ -2368,123 +2642,7 @@ async function loadAdminTab() {
   if (!box) return;
   box.innerHTML = skeletonCards(2);
   try {
-    if (state.adminTab === 'reports') {
-      const data = await api('/api/admin/reports');
-      const reports = data.reports || [];
-      if (!reports.length) {
-        box.innerHTML = emptyState('checkShield', L('புகார்கள் இல்லை. எல்லாம் நன்றாக உள்ளது.', 'No reports. All good.'),
-          L('போலிப் புகார்கள் இங்கே தோன்றும்.', 'Fake reports will appear here.'));
-        return;
-      }
-      box.innerHTML = reports.map((r) => `
-        <div class="card list-card">
-          <div class="row-top"><span class="badge urgent">${icon('flag')} ${esc(r.targetType || r.target_type || '')}</span>
-            <strong>${esc(r.reason || '')}</strong>
-            <span class="caption">${esc(fmtDateTime(r.createdAt || r.created_at))}</span></div>
-          ${r.target ? `<span>${esc(r.target.blood_group || '')} · ${esc(r.target.hospital || r.target.name || '')}${r.target.area ? `, ${esc(r.target.area)}` : ''}${r.target.status ? ` · ${esc(r.target.status)}` : ''}</span>` : ''}
-          ${r.details ? `<span class="muted">${esc(r.details)}</span>` : ''}
-          <span class="caption">ID: ${esc(String(r.targetId || r.target_id || ''))}
-            ${(r.reporterCount || r.reporter_count) ? `· ${esc(String(r.reporterCount || r.reporter_count))} ${L('புகார்கள்', 'reports')}` : ''}
-            ${r.status ? `· ${esc(statusLabel(r.status))}` : ''}</span>
-          <div class="actions">
-            <button type="button" class="btn small sos" data-report-action="remove_target" data-report-id="${esc(r.id)}">
-              ${icon('trash')} ${L('இலக்கை நீக்கவும்', 'Remove target')}</button>
-            <button type="button" class="btn small" data-report-action="resolve" data-report-id="${esc(r.id)}">
-              ${icon('check')} ${L('தீர்க்கவும்', 'Resolve')}</button>
-            <button type="button" class="btn small ghost" data-report-action="dismiss" data-report-id="${esc(r.id)}">
-              ${L('நிராகரிக்கவும் — பிரச்சினை இல்லை', 'Dismiss — no problem')}</button>
-          </div></div>`).join('');
-      $$('[data-report-action]', box).forEach((b) => b.addEventListener('click', async () => {
-        const action = b.dataset.reportAction;
-        if (action === 'remove_target') {
-          const ok = await confirmSheet({ title: L('புகாரளிக்கப்பட்ட இலக்கை நீக்கவா?', 'Remove the reported target?'),
-            body: L('புகாரளிக்கப்பட்ட கோரிக்கை/தானம் செய்பவர் நீக்கப்படுவார்/செயலிழக்கச் செய்யப்படுவார்.', 'The reported request/donor will be removed/deactivated.'),
-            confirmLabel: L('நீக்கவும்', 'Remove') });
-          if (!ok) return;
-        }
-        try {
-          await api(`/api/admin/reports/${encodeURIComponent(b.dataset.reportId)}`,
-            { method: 'PATCH', body: { action } });
-          toast(L('புகார் புதுப்பிக்கப்பட்டது.', 'Report updated.'));
-          loadAdminTab(); loadAdminStats();
-        } catch (err) { toast(err.message); }
-      }));
-    } else if (state.adminTab === 'donors') {
-      const { donors } = await api('/api/admin/donors');
-      if (!donors.length) {
-        box.innerHTML = emptyState('droplet', L('தானம் செய்பவர்கள் இல்லை', 'No donors'), L('பதிவு செய்த தானம் செய்பவர்கள் இங்கே தோன்றுவார்கள்.', 'Registered donors appear here.'));
-        return;
-      }
-      box.innerHTML = donors.map((d) => {
-        const id = d.user_id || d.id;
-        return `<div class="card list-card">
-          <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(d.blood_group)}</span>
-            <strong>${esc(d.name)}</strong> ${donorBadgeHtml(d)}
-            ${d.is_active ? '' : `<span class="badge closed">${L('செயலில் இல்லை', 'Inactive')}</span>`}</div>
-          <span class="muted">${esc(d.area)}${d.city ? `, ${esc(d.city)}` : ''} · ${esc(d.email || '')}</span>
-          ${d.phone ? `<span class="small">${icon('lock')} ${L('தொலைபேசி (நிர்வாகிக்கு மட்டும்)', 'Phone (admin only)')}: ${esc(d.phone)}</span>` : ''}
-          ${eligibilityHtml(d.last_donation_date)}
-          <div class="actions">
-            ${d.verified
-              ? `<button type="button" class="btn small ghost" data-verify-donor="${esc(id)}" data-verified="0">
-                   ${L('சரிபார்ப்பை நீக்கவும்', 'Remove verification')}</button>`
-              : `<button type="button" class="btn small" data-verify-donor="${esc(id)}" data-verified="1">
-                   ${icon('checkShield')} ${L('சரிபார்க்கவும்', 'Verify')}</button>`}
-            ${d.is_active ? `<button type="button" class="btn small danger-ghost" data-deactivate-donor="${esc(id)}">
-              ${L('செயலிழக்கச் செய்யவும்', 'Deactivate')}</button>` : ''}
-          </div></div>`;
-      }).join('');
-      $$('[data-verify-donor]', box).forEach((b) => b.addEventListener('click', async () => {
-        const verified = b.dataset.verified === '1';
-        const ok = await confirmSheet({
-          title: verified ? L('இந்தத் தானம் செய்பவரைச் சரிபார்க்கவா?', 'Verify this donor?') : L('சரிபார்ப்பை நீக்கவா?', 'Remove verification?'),
-          body: verified
-            ? L('அடையாளம்/வகையைச் சரிபார்த்திருந்தால் மட்டுமே சரிபார்க்கவும். அடையாளம் "நிர்வாகி சரிபார்த்தார்" என மாறும்.',
-                'Verify only if you checked identity/group. Badge becomes "Admin verified".')
-            : L('அடையாளம் "தானே அறிவித்தது" எனத் திரும்பும்.', 'Badge returns to "Self-declared".'),
-          confirmLabel: verified ? L('சரிபார்க்கவும்', 'Verify') : L('நீக்கவும்', 'Remove'),
-          danger: !verified });
-        if (!ok) return;
-        try {
-          await api(`/api/admin/donors/${encodeURIComponent(b.dataset.verifyDonor)}/verify`,
-            { method: 'PATCH', body: { verified } });
-          toast(verified ? L('தானம் செய்பவர் சரிபார்க்கப்பட்டார்.', 'Donor verified.') : L('சரிபார்ப்பு நீக்கப்பட்டது.', 'Verification removed.'));
-          loadAdminTab();
-        } catch (err) { toast(err.message); }
-      }));
-      $$('[data-deactivate-donor]', box).forEach((b) => b.addEventListener('click', async () => {
-        const ok = await confirmSheet({ title: L('தானம் செய்பவரைச் செயலிழக்கச் செய்யவா?', 'Deactivate donor?'),
-          body: L('தானம் செய்பவர் தேடல் முடிவுகளில் வரமாட்டார்.', 'Donor will leave search results.'),
-          confirmLabel: L('செயலிழக்கச் செய்யவும்', 'Deactivate') });
-        if (!ok) return;
-        try {
-          await api(`/api/admin/donors/${encodeURIComponent(b.dataset.deactivateDonor)}/deactivate`,
-            { method: 'PATCH', body: {} });
-          toast(L('தானம் செய்பவர் செயலிழக்கச் செய்யப்பட்டார்.', 'Donor deactivated.'));
-          loadAdminTab(); loadAdminStats();
-        } catch (err) { toast(err.message); }
-      }));
-    } else if (state.adminTab === 'requests') {
-      const { requests } = await api('/api/blood-requests?status=all');
-      if (!requests.length) {
-        box.innerHTML = emptyState('droplet', L('கோரிக்கைகள் இல்லை', 'No requests'), L('இரத்தக் கோரிக்கைகள் இங்கே தோன்றும்.', 'Blood requests appear here.'));
-        return;
-      }
-      box.innerHTML = requests.map((r) => `
-        <div class="card list-card">
-          <div class="row-top"><span class="badge group">${icon('droplet')} ${esc(r.blood_group)}</span>
-            ${urgencyBadge(r.urgency)}
-            <span class="badge ${r.status === 'open' ? 'open' : 'closed'}">${esc(statusLabel(r.status))}</span>
-            ${expiryHtml(r)}</div>
-          <span><strong>${esc(r.hospital)}</strong> · ${esc(r.area)} · ${esc(String(r.units))} ${L('அலகுகள்', 'units')}</span>
-          <span class="muted small">${esc(r.requester_name || '')} · ${esc(r.contact_phone)} · ${esc(fmtDateTime(r.created_at || r.createdAt))}</span>
-          ${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
-          <div class="actions">
-            <a class="btn small ghost" href="tel:${esc(digits(r.contact_phone))}">${icon('phone')} ${L('அழைக்கவும்', 'Call')}</a>
-            <button type="button" class="btn small danger-ghost" data-del-request="${esc(r.id)}">${icon('trash')} ${L('நீக்கவும்', 'Remove')}</button>
-          </div></div>`).join('');
-      bindRequestActions(box, loadAdminTab);
-    } else if (state.adminTab === 'feedback') {
+    if (state.adminTab === 'feedback') {
       const data = await api('/api/admin/feedback');
       const items = data.feedback || [];
       if (!items.length) {
@@ -2539,24 +2697,24 @@ function viewPrivacy() {
     'அவசர உதவிக்கு உள்நுழைவு இல்லை. நீங்கள் தட்டும்போது மட்டுமே இருப்பிடம், நேரடி கண்காணிப்பு இல்லை. நாங்கள் ஒருபோதும் தரவை விற்க மாட்டோம், விளம்பரங்கள் இல்லை.',
     'No login for emergency help. Location only when you tap, no live tracking. We never sell data, no ads.',
     h2p('நாங்கள் என்ன தரவைச் சேகரிக்கிறோம்?', 'What data do we collect?',
-      'நீங்கள் கணக்கை உருவாக்கினால்: பெயர், மின்னஞ்சல், கடவுச்சொல் (பாதுகாப்பாக மறைக்கப்பட்டது), இரத்த வகை, பகுதி. நீங்கள் சேர்ப்பது: அவசரத் தொடர்புகள், தானம் செய்பவர் விவரங்கள், இரத்தக் கோரிக்கைகள், மனநிலைச் சரிபார்ப்புகள், சேமித்த பயணங்கள். நீங்கள் அனுப்பும் கருத்து/புகார் உரை. அவ்வளவு தான்.',
-      'If you create an account: name, email, password (securely hashed), blood group, area. What you add: emergency contacts, donor details, blood requests, mood check-ins, saved trips. Feedback/report text you send. That is all.')
-    + h2p('இருப்பிடம்', 'இருப்பிடம்',
+      'நீங்கள் கணக்கை உருவாக்கினால்: பெயர், மின்னஞ்சல், கடவுச்சொல் (பாதுகாப்பாக மறைக்கப்பட்டது), இரத்த வகை, பகுதி. நீங்கள் சேர்ப்பது: அவசரத் தொடர்புகள், மனநிலைச் சரிபார்ப்புகள், சேமித்த பயணங்கள். நீங்கள் அனுப்பும் கருத்து உரை. அவ்வளவு தான்.',
+      'If you create an account: name, email, password (securely hashed), blood group, area. What you add: emergency contacts, mood check-ins, saved trips. Feedback text you send. That is all.')
+    + h2p('இருப்பிடம்', 'Location',
       'நீங்கள் பொத்தானைத் தட்டும்போது மட்டுமே, அந்த நேரத்திற்கு மட்டுமே இருப்பிடம் எடுக்கப்படும். நேரடி கண்காணிப்பு இல்லை. இருப்பிடம் சேவையகத்தில் சேமிக்கப்படாது — WhatsApp/SMS வழியாக நீங்கள் அனுப்பும் செய்தியில் மட்டுமே செல்லும். அருகிலுள்ள உதவியில் வரைபட இணைப்பை உருவாக்க மட்டுமே பயன்படும்.',
       'Location is taken only when you tap the button, for that moment only. No live tracking. Location is not saved on the server — it only goes in a message you send via WhatsApp/SMS. In Nearby Help it is only used to build a maps link.')
     + h2p('உங்கள் தொலைபேசி எண் எப்போது தெரியும்?', 'When is your phone number visible?',
-      'தானம் செய்பவர் தொலைபேசி: தனி ஒப்புதலைத் தேர்வு செய்தால் மட்டுமே தேடலில் காட்டப்படும். இரத்தக் கோரிக்கைத் தொடர்புத் தொலைபேசி: தானம் செய்பவர்கள் அழைக்கப் பலகையில் காட்டப்படும். தொடர்புகள் உங்கள் கணக்கில் மட்டுமே இருக்கும். சரிபார்ப்பு/புகார் சோதனைகளுக்கு நிர்வாகி தானம் செய்பவர் தொலைபேசியைப் பார்க்கலாம்.',
-      'Donor phone: shown in search only if you tick the separate consent. Blood request contact phone: shown on the board so donors can call. Contacts stay in your account. Admin can see donor phone for verification/report checks.')
+      'உங்கள் தொடர்புகள் உங்கள் கணக்கில் மட்டுமே இருக்கும்; மற்ற பயனர்களுக்குக் காட்டப்படாது. இரத்த உதவிப் பக்கம் அதிகாரப்பூர்வ எண்களை மட்டுமே காட்டும் (104, 108, 112) — எந்தத் தனிநபர் எண்ணும் காட்டப்படாது.',
+      'Your contacts stay in your account only and are never shown to other users. The Blood Help page shows official numbers only (104, 108, 112) — no personal numbers are shown.')
     + h2p('உங்கள் தொலைபேசியில் சேமிக்கப்படுவது (localStorage)', 'Saved on your phone (localStorage)',
-      'மொழி (uyir_lang), தோற்றம் (uyir_theme), அமைப்புகள் (uyir_settings), பயண வரைவு (uyir_trip), SOS வரைவு (uyir_sos_draft), சரிபார்ப்பு நேரக்கருவி (uyir_checkin), நினைவூட்டல் (uyir_reminder), நிறுவல் நிராகரிப்பு (uyir_install_dismissed). எல்லாம் உங்கள் தொலைபேசியில் மட்டுமே இருக்கும்.',
-      'Language (uyir_lang), theme (uyir_theme), settings (uyir_settings), trip draft (uyir_trip), SOS draft (uyir_sos_draft), check-in timer (uyir_checkin), reminder (uyir_reminder), install dismiss (uyir_install_dismissed). All stay on your phone only.')
+      'மொழி (uyir_lang), தோற்றம் (uyir_theme), அமைப்புகள் (uyir_settings), பயண வரைவு (uyir_trip), SOS வரைவு (uyir_sos_draft), சரிபார்ப்பு நேரக்கருவி (uyir_checkin), நினைவூட்டல் (uyir_reminder), நிறுவல் நிராகரிப்பு (uyir_install_dismissed), விருந்தினர் நம்பிக்கைத் தொடர்பு (uyir_guest_trusted), போலி அழைப்புப் பெயர் (uyir_fake_name), SOS முறை (uyir_sos_mode), செயலில் உள்ள Live SOS அமர்வு (uyir_live_sos — டோக்கன்கள் இந்தத் தொலைபேசியில் மட்டும், நிறுத்தம்/காலாவதியில் நீக்கப்படும்). எல்லாம் உங்கள் தொலைபேசியில் மட்டுமே இருக்கும்.',
+      'Language (uyir_lang), theme (uyir_theme), settings (uyir_settings), trip draft (uyir_trip), SOS draft (uyir_sos_draft), check-in timer (uyir_checkin), reminder (uyir_reminder), install dismiss (uyir_install_dismissed), guest trusted contact (uyir_guest_trusted), fake-call name (uyir_fake_name), SOS mode (uyir_sos_mode) and an active Live SOS session (uyir_live_sos, tokens on this phone only, cleared on stop/expiry). All stay on your phone only.')
     + h2p('தரவு விற்பனை / விளம்பரங்கள்', 'Data selling / ads',
       'நாங்கள் ஒருபோதும் தரவை விற்க மாட்டோம். விளம்பரங்கள் இல்லை. Aadhaar / PAN / OTP / வங்கி விவரங்களை ஒருபோதும் கேட்க மாட்டோம் — யாராவது கேட்டால் அது மோசடி; 1930-ஐ அழைக்கவும்.',
       'We never sell data. No ads. We never ask for Aadhaar / PAN / OTP / bank details — if anyone asks, it is fraud; call 1930.')
     + h2p('உங்கள் தரவை நீக்குவது', 'Deleting your data',
-      'தானம் செய்பவர் பட்டியலிலிருந்து நீங்களே நீக்கலாம் (இரத்தப் பக்கம்), தொடர்புகள் / பயணங்கள் / கோரிக்கைகளையும் நீங்களே நீக்கலாம். முழுக் கணக்கு + தரவு நீக்கத்திற்கு, கருத்துப் பக்கம் வழியாக உங்கள் கணக்கு மின்னஞ்சலுடன் "தரவை நீக்கவும்" என அனுப்பவும் — நிர்வாகி உறுதி செய்து நீக்குவார்.',
-      'You can remove yourself from the donor list (Blood page), and delete contacts / trips / requests yourself. For full account + data deletion, send "Data delete" with your account email via the Feedback page — admin will confirm and delete.')
-    + h2p('தொடர்பு', 'தொடர்பு',
+      'தொடர்புகள் மற்றும் பயணங்களை நீங்களே நீக்கலாம். கணக்குப் பக்கத்தில் உங்கள் தரவை JSON கோப்பாகப் பதிவிறக்கலாம், கடவுச்சொல்லை உறுதி செய்து கணக்கையும் தரவையும் நிரந்தரமாக நீக்கலாம்.',
+      'You can delete contacts and trips yourself. On the Account page you can download your data as a JSON file, and permanently delete your account and data after confirming your password.')
+    + h2p('தொடர்பு', 'Contact',
       'தனியுரிமைக் கேள்விகளுக்குக் கருத்துப் பக்கத்தைப் பயன்படுத்தவும். அவசரத்தில் கருத்திற்காகக் காத்திருக்காதீர்கள் — 112-ஐ அழைக்கவும்.',
       'For privacy questions use the Feedback page. In an emergency do not wait for feedback — call 112.'));
 }
@@ -2570,13 +2728,13 @@ function viewTerms() {
     + h2p('அரசு / மருத்துவம் / சட்டம் அல்ல', 'Not government / medical / legal',
       'இது CodeQor உதவிக் கருவி, அரசு செயலி அல்ல. விபத்து வழிமுறைகள், CPR மற்றும் மனக் குறிப்புகள் பொதுவான தகவல் — மருத்துவ ஆலோசனை அல்ல. நல்ல சமாரியன் உரிமைகள் பொதுவான தகவல் — சட்ட ஆலோசனை அல்ல.',
       'This is a CodeQor help tool, not a government app. Accident steps, CPR and mind tips are general information — not medical advice. Good Samaritan rights are general information — not legal advice.')
-    + h2p('இரத்த விதிகள்', 'இரத்த விதிகள்',
-      'இரத்தத்திற்கு ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ செய்யாதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையில் மட்டுமே தானம் செய்யவும். கோரிக்கை/தானம் செய்பவர் விவரங்களைச் சரிபார்க்கவும். போலிக் கோரிக்கைகள், பணம் கேட்பது, தவறான விவரங்கள் — புகாரில் நிர்வாகி அவற்றை நீக்குவார், கணக்கும் தடுக்கப்படலாம்.',
-      'Never ask or pay money for blood. Donate only at a licensed blood bank / hospital. Verify request/donor details. Fake requests, asking money, wrong details — admin removes them on report and the account may be blocked.')
-    + h2p('போலி அழைப்பு + SOS', 'போலி அழைப்பு + SOS',
+    + h2p('இரத்த விதிகள்', 'Blood rules',
+      'இரத்தத்திற்கு ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ செய்யாதீர்கள். உரிமம் பெற்ற இரத்த வங்கி / மருத்துவமனையின் அதிகாரப்பூர்வ வழியில் மட்டும் செல்லவும்; வழிகாட்டுதலுக்கு 104-ஐ அழைக்கவும். உங்கள் தனிப்பட்ட தொலைபேசி எண்ணை அந்நியர்களிடம் பகிராதீர்கள்.',
+      'Never ask or pay money for blood. Use only the official licensed blood bank / hospital route; call 104 for guidance. Do not share your personal phone number with strangers.')
+    + h2p('போலி அழைப்பு + SOS', 'Fake call + SOS',
       'போலி அழைப்பு தொந்தரவிலிருந்து தப்பிக்கும் பாதுகாப்புக் கருவி. யாரையும் ஏமாற்றவோ துன்புறுத்தவோ பயன்படுத்தாதீர்கள். நீங்கள் அனுப்பு எனத் தட்டும்போது மட்டுமே SOS செய்திகள் செல்லும்; சரிபார்ப்பு நேரக்கருவி யாருக்கும் தானாக எச்சரிக்கை அனுப்பாது.',
       'Fake call is a safety tool to escape trouble. Do not use it to cheat or harass anyone. SOS messages go only when you tap Send; the check-in timer never alerts anyone automatically.')
-    + h2p('கிடைக்கும் தன்மை', 'கிடைக்கும் தன்மை',
+    + h2p('கிடைக்கும் தன்மை', 'Availability',
       'செயலி "உள்ளபடியே" வழங்கப்படுகிறது — இணையம், தொலைபேசி அல்லது வரைபடப் பிரச்சினைகள் சில வசதிகளைப் பாதிக்கலாம். அவசர எண்கள் ஆஃப்லைனிலும் கிடைக்கும். உதவி எண்கள் இந்தியாவின் பொது எண்கள்; மாறினால் புதுப்பிப்போம்.',
       'The app is provided "as-is" — internet, phone or maps problems may affect some features. Emergency numbers stay available offline. Helplines are public India numbers; we update them if they change.'));
 }
@@ -2590,23 +2748,23 @@ function viewAbout() {
      <h2>${L('என்ன செய்யும் / என்ன செய்யாது', 'What it does / does not do')}</h2>
      <table class="cap-table"><thead><tr><th>${L('செய்யும்', 'Does')}</th><th>${L('செய்யாது', 'Does not')}</th></tr></thead>
      <tbody>
-       <tr><td>${L('112 / 108 / 181 / 1098 / 1930 / 14416 அழைப்பு இணைப்புகள்', 'Call links for 112 / 108 / 181 / 1098 / 1930 / 14416')}</td>
+       <tr><td>${L('112 / 1091 / 181 / 108 / 104 / 1098 / 1930 / 14416 அழைப்பு இணைப்புகள்', 'Call links for 112 / 1091 / 181 / 108 / 104 / 1098 / 1930 / 14416')}</td>
            <td>${L('SMS / WhatsApp தானாக அனுப்புவது', 'Send SMS / WhatsApp automatically')}</td></tr>
        <tr><td>${L('SOS / பயணச் செய்திகளைத் தயாரிப்பது', 'Prepare SOS / trip messages')}</td>
            <td>${L('நேரடி இருப்பிடக் கண்காணிப்பு', 'Live location tracking')}</td></tr>
        <tr><td>${L('விபத்து வழிமுறைகள் + CPR நேரக்கருவி (ஆஃப்லைன்)', 'Accident steps + CPR timer (offline)')}</td>
            <td>${L('ஆம்புலன்ஸ் / காவல் முன்பதிவு', 'Book ambulance / police')}</td></tr>
-       <tr><td>${L('தானம் செய்பவர் தேடல் + இரத்தக் கோரிக்கைப் பலகை', 'Donor search + blood request board')}</td>
+       <tr><td>${L('அதிகாரப்பூர்வ இரத்த உதவி: 104 + அருகிலுள்ள இரத்த வங்கி / மருத்துவமனை', 'Official blood help: 104 + nearby blood bank / hospital')}</td>
            <td>${L('இரத்த உறுதி / பணப் பரிவர்த்தனை', 'Guarantee blood / handle money')}</td></tr>
        <tr><td>${L('மனநிலைச் சரிபார்ப்பு + மூச்சுப் பயிற்சி + நினைவூட்டல்', 'Mood check-in + breathing + reminder')}</td>
            <td>${L('நோயறிதல் / மருத்துவ ஆலோசனை', 'Diagnosis / medical advice')}</td></tr>
      </tbody></table>
-     <p class="small muted">${L('பதிப்பு: Night & Dawn மேம்படுத்தல் (டிசம்பர் 2026). கருத்துப் பக்கத்தில் கருத்தைப் பகிரவும்.',
-       'Version: Night & Dawn upgrade (Dec 2026). Share feedback on the Feedback page.')}</p>`);
+     <p class="small muted">${L('Uyir Nanban by CodeQor · பதிப்பு 1.2. ஆதரவிற்குக் கருத்துப் பக்கத்தைப் பயன்படுத்தவும்.',
+       'Uyir Nanban by CodeQor · Version 1.2. For support, use the Feedback page.')}</p>`);
 }
 function viewFeedback() {
   const cats = [['problem', L('பிரச்சினை', 'Problem')], ['idea', L('யோசனை', 'Idea')],
-    ['blood_report', L('இரத்தப் புகார்', 'Blood report')], ['other', L('வேறு', 'Other')]];
+    ['other', L('வேறு', 'Other')]];
   return `<div class="reading"><p><a href="#/home">${icon('arrowLeft')} ${L('முகப்பு', 'Home')}</a></p>
   <h1 tabindex="-1">${L('கருத்து', 'Feedback')}</h1>
   <div class="panel warn">${icon('alert')}<p>${L('அவசரத்தில் கருத்திற்காகக் காத்திருக்காதீர்கள் — 112-ஐ அழைக்கவும்.',
@@ -2755,6 +2913,7 @@ function render(scrollTop = true) {
   if (lastRoute === 'manasu' && route !== 'manasu') stopBreathing();
   state.route = route;
   state.routeParam = param;
+  document.body.dataset.route = route;
   lastRoute = route;
   // Static pre-JS home is replaced by the enhanced JS home (same 112 hero).
   const staticHome = $('#staticHome');
@@ -2787,13 +2946,24 @@ function init() {
   updateCheckinPill();
   scheduleReminderCheck();
 
+  notifyNativeLang();
+  document.addEventListener('click', (ev) => {
+    const dc = ev.target.closest && ev.target.closest('[data-direct-call]');
+    if (dc) { directCallTo(dc.dataset.directCall); return; }
+    const mq = ev.target.closest && ev.target.closest('[data-maps-query]');
+    if (mq) { openMapsQueryTo(mq.dataset.mapsQuery); return; }
+    const sc = ev.target.closest && ev.target.closest('[data-scroll-to]');
+    if (sc) { const t = document.getElementById(sc.dataset.scrollTo);
+      if (t) t.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
+  });
   $('#langToggle').addEventListener('click', () => {
     state.lang = state.lang === 'en' ? 'ta' : 'en';
     store.set('uyir_lang', state.lang);
     applyChrome();
     render(false);
   });
-  $('#themeToggle').addEventListener('click', () => {
+  const headerThemeToggle = $('#themeToggle');
+  if (headerThemeToggle) headerThemeToggle.addEventListener('click', () => {
     applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
   });
   $('#offlineDismiss').addEventListener('click', () => {

@@ -387,3 +387,178 @@ input.upper{text-transform:uppercase}
 [data-motion="reduce"] .skeleton{animation:none}
 .view-enter{animation:view-in var(--motion-base) var(--ease-out)}
 @keyframes view-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- approved design: indigo-night home + dark chrome ----------
+   Nanban design sheet (Uyir Nanban): bg #0D0B1E, crimson SOS only,
+   2x2 tiles with colour dots, helpline strip, dark bottom nav.
+   Home is always indigo-night; other screens keep their light/dark
+   theme, but header + bottom nav stay dark on every screen. */
+body[data-route="home"]{
+  --color-bg:#0D0B1E; --color-surface:#1A1733; --color-surface-2:#262142;
+  --color-ink:#F4F2FF; --color-ink-2:#C9C4E6; --color-ink-3:#A49EC4;
+  --color-border:#37315E; --color-border-strong:#6B64A3;
+  --color-primary:#A5B4FC; --color-primary-hover:#C7D2FE; --color-primary-soft:#2A2660; --color-on-primary:#171233;
+  --color-accent:#FBBF24; --color-accent-soft:#3A2E10;
+  --color-sos:#B42318; --color-sos-hover:#912018; --color-on-sos:#FFFFFF; --color-sos-soft:#3D1712;
+  --color-success:#32D583; --color-success-soft:#0E2E1F;
+  --color-warning-ink:#FCD34D; --color-danger-ink:#FDA29B; --color-focus:#FBBF24;
+  --color-blood:#FDA4AF; --color-manasu:#C4B5FD; --color-women:#67E8F9; --color-nearby:#6EE7B7;
+  --shadow-card:0 1px 2px rgba(0,0,0,.45),0 4px 16px rgba(0,0,0,.35);
+  --shadow-raised:0 8px 28px rgba(0,0,0,.55);
+  --shadow-sos:0 10px 28px rgba(180,35,24,.4);
+  background:#0D0B1E;color:#F4F2FF;color-scheme:dark;
+}
+/* header: title + Tamil subtitle left, தமிழ் pill right, on indigo-night */
+.topbar{background:#0D0B1E;border-bottom:1px solid #1E1A3D;min-height:68px;padding:10px var(--space-4)}
+.brand{min-height:48px;color:#FFFFFF}
+.brand-text strong{font-size:21px;line-height:1.15;color:#FFFFFF}
+.brand-text small{font-size:13px;font-weight:600;color:#A49EC4}
+.lang-pill{min-height:40px;padding:8px 18px;border:none;background:#262142;color:#FFFFFF;font-size:15px}
+.lang-pill:active{background:#37315E}
+/* bottom nav: dark on every screen, Home/Nearby/Blood/Mind/Account */
+.bottomnav{background:#14102E;border-top:1px solid #262142}
+.bottomnav .nav-item{color:#A49EC4}
+.bottomnav .nav-item.active{color:#C7D2FE}
+.bottomnav .nav-item.active .nav-icon{background:#2A2660}
+@media (min-width:900px){
+  .desktopnav{background:#14102E;max-width:none;
+    padding:0 max(var(--space-4),calc((100% - var(--content-max))/2 + var(--space-4)))}
+  .desktopnav a{color:#C9C4E6}
+  .desktopnav a.active{color:#FFFFFF;border-bottom-color:#A5B4FC}
+}
+/* home top section fills the first phone screen; preserved sections scroll below */
+.home-top{display:flex;flex-direction:column;
+  min-height:calc(100vh - 148px - env(safe-area-inset-bottom));
+  min-height:calc(100dvh - 148px - env(safe-area-inset-bottom))}
+.home-sos{min-height:0;padding:20px;border-radius:20px;background:#B42318;box-shadow:var(--shadow-sos)}
+.home-sos:active{background:#912018}
+.home-sos .sos-eyebrow{font-size:12.5px;letter-spacing:.06em;white-space:nowrap}
+.home-sos .sos-number{font-size:64px}
+.home-sos .sos-label{font-size:16px}
+.sos-call-btn{flex:none;align-self:center;background:#FFFFFF;color:#B42318;font-weight:800;
+  font-size:15px;letter-spacing:.02em;padding:12px 18px;border-radius:var(--radius-full);white-space:nowrap}
+html[lang="ta"] .home-sos .sos-eyebrow{letter-spacing:.02em;white-space:normal}
+html[lang="ta"] .sos-call-btn{font-size:13px;padding:11px 14px}
+.home-help-heading{font-size:20px;margin:22px 0 14px;color:#FFFFFF}
+.home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.home-tile{display:flex;flex-direction:column;align-items:flex-start;min-height:124px;
+  padding:18px;background:#1A1733;border:1px solid #2A2660;border-radius:18px;
+  color:#FFFFFF;text-decoration:none}
+.home-tile:active{background:#262142}
+.home-dot{width:24px;height:24px;border-radius:50%;flex:none}
+.dot-amber{background:#FBBF24}
+.dot-cyan{background:#67E8F9}
+.dot-pink{background:#FDA4AF}
+.dot-lavender{background:#C4B5FD}
+.home-tile strong{margin-top:auto;padding-top:18px;font-size:17px;line-height:1.3}
+.home-tile small{margin-top:4px;font-size:13.5px;line-height:1.4;color:#A49EC4}
+.home-strip{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;background:#262142;border-radius:16px;overflow:hidden}
+.home-strip a{display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:54px;padding:10px 6px;color:#FFFFFF;font-size:14px;line-height:1.3;font-weight:800;text-decoration:none}
+.home-strip a:nth-child(even){border-left:1px solid rgba(244,242,255,.14)}
+.home-strip a:nth-child(n+3){border-top:1px solid rgba(244,242,255,.14)}
+.home-strip a:active{background:#37315E}
+.btn.big{min-height:72px;font-size:19px}
+.home-safety{margin:12px 8px 0;text-align:center;font-size:12.5px;line-height:1.5;color:#A49EC4}
+.home-more{margin-top:var(--space-8)}
+@media (min-width:720px){
+  .home-top{min-height:0}
+  .home-tiles{grid-template-columns:repeat(4,1fr)}
+  .home-tile{min-height:150px}
+}
+
+/* Tamil home strings are longer: keep hero/strip on one line each */
+html[lang="ta"] .home-sos .sos-eyebrow{font-size:12.5px}
+html[lang="ta"] .home-sos .sos-label{font-size:15px;white-space:nowrap}
+html[lang="ta"] .home-tile strong{font-size:15.5px}
+html[lang="ta"] .home-tile small{font-size:12.5px}
+html[lang="ta"] .home-strip a{font-size:13px}
+html[lang="ta"] .home-safety{font-size:12px}
+
+/* ---------- v1.2: direct call / Women SOS / Singappen Nearby / Fake call / Live SOS ---------- */
+.btn{white-space:normal;overflow-wrap:break-word;line-height:1.35}
+.tap-call-note{color:#B45309;font-weight:800;font-size:14.5px;line-height:1.5;margin:10px 2px}
+body[data-route="home"] .tap-call-note,.women-sos-card .tap-call-note,.singappen-card .tap-call-note{color:#FBBF24}
+.women-sos-card,.singappen-card,.fake-card{background:#0D0B1E;color:#F4F2FF;border:1px solid #262142;border-radius:22px}
+.women-sos-card h2,.singappen-card h2,.fake-card h2{color:#FFFFFF}
+.women-sos-card h3,.fake-card h3{color:#FFFFFF;margin-top:var(--space-5)}
+.women-sos-card .muted,.singappen-card .muted,.fake-card .muted,.sos-dim{color:#A49EC4}
+.women-sos-card label.field,.fake-card label.field{color:#F4F2FF}
+.women-sos-card input,.fake-card input{background:#1A1733;color:#FFFFFF;border-color:#37315E}
+.women-sos-card .btn.ghost,.singappen-card .btn.ghost,.fake-card .btn.ghost{background:#262142;color:#FFFFFF;border-color:#37315E}
+.women-sos-card .btn.danger-ghost,.fake-card .btn.danger-ghost{background:#262142;color:#FDA29B;border-color:#7A271A}
+.sos-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#1A1733;border:1px solid #262142;border-radius:999px;padding:5px;margin:0 0 var(--space-4)}
+.sos-mode-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:8px 10px;border:none;border-radius:999px;background:transparent;color:#C9C4E6;font:inherit;font-weight:800;font-size:15px;line-height:1.3;cursor:pointer;white-space:normal}
+.sos-mode-btn[aria-pressed="true"]{background:#B42318;color:#FFFFFF}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#F04438;flex:none;display:inline-block}
+.live-dot.pulsing{animation:live-pulse 1.2s ease-in-out infinite}
+@keyframes live-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+.sos-circle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:176px;height:176px;margin:10px auto 14px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 30%,#D92D20,#B42318 70%);color:#FFFFFF;box-shadow:0 0 0 3px #0D0B1E,0 0 0 6px #FBBF24,0 14px 34px rgba(180,35,24,.45);font:inherit}
+.sos-circle:active{background:#912018}
+.sos-circle-word{font-size:46px;font-weight:900;letter-spacing:.04em;line-height:1}
+.sos-circle-sub{font-size:13px;font-weight:700;opacity:.92;padding:0 18px;text-align:center;line-height:1.35}
+.sos-lead{text-align:center;font-weight:700;color:#F4F2FF}
+.sos-contact-option{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;margin:0 0 10px;border:1.5px solid #262142;border-radius:16px;background:#1A1733;color:#FFFFFF;font:inherit;text-align:left;cursor:pointer}
+.sos-contact-option[aria-pressed="true"]{border-color:#32D583;background:#262142}
+.sos-avatar{width:46px;height:46px;border-radius:50%;background:#0E7490;color:#FFFFFF;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+.sos-contact-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.sos-contact-text strong{overflow-wrap:anywhere}
+.sos-contact-text small{color:#A49EC4;font-weight:600;overflow-wrap:anywhere}
+.sos-check{width:30px;height:30px;border-radius:50%;background:#12B76A;color:#FFFFFF;display:grid;place-items:center;flex:none}
+.sos-check svg{width:18px;height:18px}
+.guest-trusted{border-top:1px solid #262142;margin-top:var(--space-4);padding-top:2px}
+.sos-preview{background:#1A1733;border-color:#262142;color:#F4F2FF;margin-top:var(--space-4)}
+.sos-status{color:#FCD34D;font-weight:700;line-height:1.55}
+.sos-status a{color:#FBBF24}
+.btn.whatsapp{background:#22C55E;color:#052E16}
+.btn.whatsapp:hover{background:#16A34A;color:#FFFFFF}
+.btn.sms-dark{background:#262142;color:#FFFFFF;border-color:#37315E}
+.women-sos-card .btn.block{margin:0 0 12px}
+.sos-call-row .btn{flex:1 1 140px}
+.sos-notes{background:#1A1733;border-left:5px solid #FBBF24;border-radius:14px;padding:14px 16px;margin:var(--space-4) 0}
+.sos-notes p{color:#E9E5FF;font-size:15px;line-height:1.6}
+.sos-notes p:last-child{margin-bottom:0}
+.live-consent,.live-active{background:#1A1733;border:1.5px solid #7A271A;border-radius:16px;padding:16px;margin:0 0 var(--space-4)}
+.live-consent h3{margin-top:0}
+.live-on{display:flex;align-items:center;gap:9px;font-size:18px;color:#FFFFFF}
+.live-link{overflow-wrap:anywhere;color:#FBBF24;font-weight:700}
+.singappen-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#B42318;color:#FFFFFF;border-radius:20px;padding:18px 20px;text-decoration:none;box-shadow:var(--shadow-sos)}
+.singappen-hero:active{background:#912018}
+.singappen-hero-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+.singappen-number{font-size:56px;line-height:1;font-weight:900;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.btn.nearby-btn{background:#262142;color:#FFFFFF;border-color:#37315E;width:100%;margin:0 0 12px}
+.btn.nearby-btn:hover{background:#37315E}
+.singappen-note{background:#3A2E10;border-radius:16px;padding:14px 16px;margin:var(--space-3) 0 var(--space-4)}
+.singappen-note p{color:#FDE68A;font-size:15px;line-height:1.6}
+.singappen-note p:last-child{margin-bottom:0}
+.fake-when{font-weight:800;color:#FFFFFF;margin:0 0 2px}
+.fake-card .chip{background:#262142;color:#F4F2FF;border-color:#37315E}
+.fake-card .chip[aria-pressed="true"]{background:#B42318;color:#FFFFFF;border-color:#B42318}
+.fake-card .switch{background:#37315E;border-color:#37315E}
+.fake-card .switch[aria-checked="true"]{background:#12B76A;border-color:#12B76A}
+.fake-card .switch-text strong{color:#FFFFFF}
+.fake-card .switch-text small{color:#A49EC4}
+.fake-card .btn.block{margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){.live-dot.pulsing{animation:none}}
+
+/* v1.2 polish: women page dark like design, scroll offset under sticky header, home fits first screen */
+body[data-route="women"]{
+  --color-bg:#0D0B1E; --color-surface:#1A1733; --color-surface-2:#262142;
+  --color-ink:#F4F2FF; --color-ink-2:#C9C4E6; --color-ink-3:#A49EC4;
+  --color-border:#37315E; --color-border-strong:#6B64A3;
+  --color-primary:#A5B4FC; --color-primary-hover:#C7D2FE; --color-primary-soft:#2A2660; --color-on-primary:#171233;
+  --color-accent:#FBBF24; --color-accent-soft:#3A2E10;
+  --color-sos:#D92D20; --color-sos-hover:#B42318; --color-sos-soft:#3D1712;
+  --color-success:#32D583; --color-success-soft:#0E2E1F;
+  --color-warning-ink:#FCD34D; --color-danger-ink:#FDA29B;
+  background:#0D0B1E;color:#F4F2FF;color-scheme:dark;
+}
+.women-sos-card,.singappen-card,.fake-card{scroll-margin-top:84px}
+.home-tile{min-height:104px}
+.home-help-heading{margin:16px 0 12px}
+
+.tap-call-note{font-size:13.5px}
+.home-tile{min-height:96px}
+.singappen-hero{flex-wrap:nowrap}
+.singappen-number{font-size:50px}
+.singappen-hero .sos-eyebrow{font-size:11.5px;letter-spacing:.08em}

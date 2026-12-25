@@ -2,7 +2,9 @@
 # NOT deployed. Owner Sreejith approval required; he deploys himself on his
 # own system (same route as OfferCheck/SevaiReady: Render free + Neon free).
 # Database lives in Neon Postgres, NOT on Render filesystem, so accounts,
-# donors, requests and mood history survive free sleep/restart/redeploy.
+# contacts, trips and mood history survive free sleep/restart/redeploy.
+# Blood Help is official-only (no donor list / request board; legacy rows
+# are purged at startup). Service name stays uyirnanban-codeqor.
 # Use a NEW Neon project for Uyir Nanban — do not reuse OfferCheck/SevaiReady DB.
 # Secrets are entered only in the Render dashboard — never chat/GitHub.
 services:

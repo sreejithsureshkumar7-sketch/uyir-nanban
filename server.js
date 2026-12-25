@@ -3,12 +3,20 @@
 // DATABASE_URL set -> cloud Postgres (Neon); unset -> local SQLite.
 // Admin: first registered user becomes admin; or register with the email
 // set in ADMIN_EMAIL env to become admin. No default password anywhere.
+// Blood Help is official-only: no donor list, no blood request board
+// (those routes answer 410 Gone; legacy rows are purged at startup).
+// Live SOS (v1.2, guest, no login): POST /api/live-sos creates a 2-hour
+// live-location session {sessionId, ownerToken, viewerToken, expiresAt};
+// owner posts the latest point with header x-live-owner, anyone with the
+// viewer link /live/<viewerToken> watches it. Only token hashes and the
+// latest point are stored; stop/expiry purges the location at once.
 // Nothing publishes/deploys without Sreejith's approval.
 
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createDb } = require('./lib/db');
+const crypto = require('node:crypto');
+const { createDb, LIVE_SOS_TOMBSTONE_GRACE_MS } = require('./lib/db');
 const auth = require('./lib/auth');
 const help = require('./lib/help');
 const { AsyncLocalStorage } = require('node:async_hooks');
@@ -26,10 +34,8 @@ function requestLang(req, url) {
 function msg(en, ta) { return langStore.getStore() === 'ta' ? ta : en; }
 const LABEL_TA = { Name: 'பெயர்', Email: 'மின்னஞ்சல்', Area: 'பகுதி', Relation: 'உறவு',
   'Blood group': 'இரத்த வகை', 'Phone number': 'தொலைபேசி எண்', City: 'நகரம்',
-  Urgency: 'அவசர நிலை', Hospital: 'மருத்துவமனை', 'Contact phone': 'தொடர்புத் தொலைபேசி',
   Note: 'குறிப்பு', From: 'இருந்து', To: 'செல்லும் இடம்', 'Vehicle number': 'வாகன எண்',
-  Target: 'இலக்கு', Details: 'விவரங்கள்', Message: 'செய்தி', Contact: 'தொடர்பு',
-  'Last donation': 'கடைசி இரத்த தானம்', 'Check-in': 'சரிபார்ப்பு' };
+  Details: 'விவரங்கள்', Message: 'செய்தி', Contact: 'தொடர்பு', 'Check-in': 'சரிபார்ப்பு' };
 function labelText(label) { return langStore.getStore() === 'ta' ? (LABEL_TA[label] || label) : label; }
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -61,13 +67,21 @@ function sendJson(res, status, obj, extraHeaders = {}) {
   });
   res.end(body);
 }
-function setSecurityHeaders(res) {
+function setSecurityHeaders(res, { liveViewer = false } = {}) {
   // Maps links are plain <a> navigation (not fetch/frame), so they need no
-  // CSP allowance; everything loadable stays same-origin.
-  res.setHeader('Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-    "font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
-    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  // CSP allowance; everything loadable stays same-origin. The one exception
+  // is the Live SOS viewer page (/live/<token>): it is a single self-
+  // contained live.html with inline CSS/JS (so a shared link works with no
+  // other asset) and a Google Maps embed iframe, so ONLY that route
+  // allows inline script/style and framing maps.google.com.
+  res.setHeader('Content-Security-Policy', liveViewer
+    ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+      "img-src 'self' data:; font-src 'self'; connect-src 'self'; " +
+      "frame-src https://maps.google.com https://www.google.com; " +
+      "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    : "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+      "font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
+      "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -146,17 +160,45 @@ function moodStreak(entries) {
   return streak;
 }
 
-const REPORT_REASONS = new Set([
-  'fake', 'fake_request', 'money_asked', 'payment_asked', 'asking_money',
-  'panam_ketkaanga', 'panam_ketkuraanga', 'wrong_number', 'already_fulfilled',
-  'fulfilled', 'spam', 'harassment', 'other', 'vera',
-]);
+// Feedback categories: problem / idea / other. The legacy 'blood_report'
+// category (from the removed donor/request board) maps to 'other' so old
+// clients still succeed instead of erroring.
 const FEEDBACK_CATEGORIES = {
   problem: 'problem', bug: 'problem', idea: 'idea', suggestion: 'idea',
-  blood_report: 'blood_report', other: 'other', vera: 'other',
+  blood_report: 'other', other: 'other',
 };
 function enumKey(value) {
   return typeof value === 'string' ? value.trim().toLowerCase().replace(/[\s-]+/g, '_') : '';
+}
+
+// ---------- Live SOS validation ----------
+// Numbers must arrive as JSON numbers (geolocation APIs give numbers);
+// strings/booleans/null coordinates are rejected, never coerced.
+function liveCoordinate(body, key, min, max, labelEn, labelTa) {
+  const value = body[key];
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+    bad(msg(`${labelEn} is not valid (${min} to ${max}).`, `${labelTa} சரியில்லை (${min} முதல் ${max} வரை).`));
+  }
+  return value;
+}
+function liveOptionalNumber(body, key, min, max, { integer = false, labelEn, labelTa }) {
+  const value = body[key];
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'number' || !Number.isFinite(value)
+    || value < min || value > max || (integer && !Number.isInteger(value))) {
+    bad(msg(`${labelEn} is not valid (${min} to ${max}).`, `${labelTa} சரியில்லை (${min} முதல் ${max} வரை).`));
+  }
+  return value;
+}
+function parseLivePoint(body) {
+  return {
+    lat: liveCoordinate(body, 'lat', -90, 90, 'Latitude', 'அட்சரேகை'),
+    lng: liveCoordinate(body, 'lng', -180, 180, 'Longitude', 'தீர்க்கரேகை'),
+    accuracy: liveOptionalNumber(body, 'accuracy', 0, 100000,
+      { labelEn: 'Accuracy', labelTa: 'துல்லியம்' }),
+    battery: liveOptionalNumber(body, 'battery', 0, 100,
+      { integer: true, labelEn: 'Battery', labelTa: 'பேட்டரி' }),
+  };
 }
 
 async function createServer(options = {}) {
@@ -171,7 +213,15 @@ async function createServer(options = {}) {
   const cookieSecure = options.cookieSecure != null ? !!options.cookieSecure
     : (process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production');
   const adminEmail = String(options.adminEmail || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const limits = { auth: 30, write: 60, report: 20, feedback: 20, ...(options.rateLimits || {}) };
+  // Per-IP per-minute caps. Live SOS: create is rare (10), point updates
+  // arrive every few seconds from one phone (120), viewer polls every
+  // 10s and several family members may share one NAT address (120).
+  const limits = { auth: 30, write: 60, report: 20, feedback: 20,
+    liveSos: 10, liveSosPoint: 120, liveSosView: 120, ...(options.rateLimits || {}) };
+  // Live SOS session lifetime: 2 hours. options.liveSosTtlMs exists so
+  // tests can exercise expiry without waiting (not an env knob).
+  const liveSosTtlMs = Number.isFinite(Number(options.liveSosTtlMs)) && Number(options.liveSosTtlMs) > 0
+    ? Number(options.liveSosTtlMs) : 2 * 60 * 60 * 1000;
 
   const buckets = new Map();
   function rateLimited(req, kind, limit) {
@@ -197,18 +247,67 @@ async function createServer(options = {}) {
   function requireUser(user) { if (!user) throw httpError(401, msg('Please log in. Emergency help never needs login.', 'உள்நுழையவும். அவசர உதவிக்கு உள்நுழைவு தேவையில்லை.')); }
   function requireAdmin(user) { requireUser(user); if (user.role !== 'admin') throw httpError(403, msg('Only admin can view this page.', 'நிர்வாகி மட்டுமே இந்தப் பக்கத்தைப் பார்க்க முடியும்.')); }
 
+  // ----- Live SOS helpers -----
+  // Session state from a row: 'active' | 'stopped' | 'expired' | 'gone'.
+  // 'gone' = tombstone past the 24h grace: delete the row, answer 404.
+  // Stopped/expired with location still present (expired unwatched):
+  // purge the location fields before answering 410.
+  async function liveSosState(row) {
+    if (!row) return 'gone';
+    const nowMs = Date.now();
+    const stoppedMs = row.stopped_at ? new Date(row.stopped_at).getTime() : null;
+    const expiresMs = new Date(row.expires_at).getTime();
+    if ((stoppedMs !== null && nowMs - stoppedMs > LIVE_SOS_TOMBSTONE_GRACE_MS)
+      || nowMs - expiresMs > LIVE_SOS_TOMBSTONE_GRACE_MS) {
+      await db.deleteLiveSos(row.id);
+      return 'gone';
+    }
+    if (stoppedMs !== null) return 'stopped';
+    if (expiresMs <= nowMs) {
+      if (row.lat !== null || row.lng !== null) await db.purgeLiveSosLocation(row.id);
+      return 'expired';
+    }
+    return 'active';
+  }
+  function liveGoneError(state) {
+    return httpError(410, state === 'stopped'
+      ? msg('Live location sharing has stopped.', 'நேரடி இருப்பிடப் பகிர்வு நிறுத்தப்பட்டுவிட்டது.')
+      : msg('This live location link has expired.', 'இந்த நேரடி இருப்பிட இணைப்பு காலாவதியாகிவிட்டது.'));
+  }
+  // Owner check: header x-live-owner must hash to the stored owner_hash.
+  // The viewer token deliberately does NOT pass this (viewer isolation).
+  function requireLiveOwner(req, row) {
+    const token = String(req.headers['x-live-owner'] || '');
+    if (!token || auth.hashToken(token) !== row.owner_hash) {
+      throw httpError(401, msg('Live SOS owner token is missing or not correct.',
+        'நேரடி SOS உரிமையாளர் டோக்கன் இல்லை அல்லது சரியில்லை.'));
+    }
+  }
+
   const server = http.createServer((req, res) => {
     let reqUrl = null;
     try { reqUrl = new URL(req.url, 'http://localhost'); } catch { /* handled below */ }
     return langStore.run(requestLang(req, reqUrl), () => handleRequest(req, res));
   });
   async function handleRequest(req, res) {
-    setSecurityHeaders(res);
+    let pathname = '';
+    try { pathname = new URL(req.url, 'http://localhost').pathname; } catch { /* 404 below */ }
+    const isLiveViewer = req.method === 'GET' && /^\/live\/[^/]+$/.test(pathname);
+    setSecurityHeaders(res, { liveViewer: isLiveViewer });
     try {
       const url = new URL(req.url, 'http://localhost');
-      const pathname = url.pathname;
+      pathname = url.pathname;
       const method = req.method;
 
+      // Live SOS viewer page: served for any token shape; the page itself
+      // asks the view API and shows live / stopped / expired / not-found.
+      // no-store + no-referrer: the URL carries the viewer token.
+      if (isLiveViewer) {
+        const body = fs.readFileSync(path.join(PUBLIC_DIR, 'live.html'));
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': body.length, 'Cache-Control': 'no-store' });
+        return res.end(body);
+      }
       if (method === 'GET' && STATIC_FILES[pathname]) {
         const { file, type } = STATIC_FILES[pathname];
         const body = fs.readFileSync(path.join(PUBLIC_DIR, file));
@@ -251,6 +350,20 @@ async function createServer(options = {}) {
       scanSecrets(body, '');
       const seg = pathname.split('/').filter(Boolean); // ['api', ...]
 
+      // ----- removed: donor list + blood request board (official-only) -----
+      // Every spelling, every method, guest or logged in: 410 Gone. Blood
+      // help is now official routes only (licensed blood bank / hospital,
+      // 104 TN Health Helpline, 112 in an emergency).
+      const removedBloodRoute = seg[1] === 'donors' || seg[1] === 'donor'
+        || seg[1] === 'blood-requests'
+        || (seg[1] === 'blood' && seg[2] === 'requests')
+        || (seg[1] === 'admin' && (seg[2] === 'donors' || seg[2] === 'blood-requests'));
+      if (removedBloodRoute) {
+        return sendJson(res, 410, { error: msg(
+          'The donor list and blood request board have been removed. For blood help, contact a licensed blood bank or hospital, or call 104. In an emergency call 112.',
+          'தானம் செய்பவர் பட்டியலும் இரத்தக் கோரிக்கைப் பலகையும் நீக்கப்பட்டுவிட்டன. இரத்த உதவிக்கு உரிமம் பெற்ற இரத்த வங்கி அல்லது மருத்துவமனையைத் தொடர்பு கொள்ளவும், அல்லது 104-ஐ அழைக்கவும். அவசரம் என்றால் 112-ஐ அழைக்கவும்.') });
+      }
+
       // ----- guest -----
       if (method === 'GET' && pathname === '/api/health') {
         return sendJson(res, 200, { ok: true, app: 'Uyir Nanban by CodeQor', dbMode: db.mode });
@@ -270,6 +383,93 @@ async function createServer(options = {}) {
           note_ta: 'உங்கள் இருப்பிடம் உங்கள் தொலைபேசியிலேயே இருக்கும், சேவையகத்தை ஒருபோதும் அடையாது. செல்வதற்கு முன் அழைத்து உறுதி செய்யவும். ஆபத்தில் 112-ஐ அழைக்கவும்.',
           note_en: 'Your location stays on your phone and never reaches the server. Call to confirm before going. In danger call 112.',
         });
+      }
+
+      // ----- Live SOS (guest, no login) -----
+      // Contract for native/web siblings:
+      //   POST /api/live-sos {} -> 201 {sessionId, ownerToken, viewerToken, expiresAt}
+      //   POST /api/live-sos/:sessionId/point  header x-live-owner: <ownerToken>
+      //        body {lat, lng, accuracy?, battery?} -> 200 {ok, active, updatedAt, expiresAt}
+      //   GET  /api/live-sos/view/:viewerToken -> 200 {active, lat, lng, accuracy,
+      //        battery, updatedAt, expiresAt} (lat/lng null until first point)
+      //   POST /api/live-sos/:sessionId/stop   header x-live-owner -> 200 {ok, active:false}
+      // Viewer link to share: /live/<viewerToken>. Errors: 400 bad point,
+      // 401 missing/wrong owner token, 404 unknown session/viewer token,
+      // 410 stopped/expired, 429 rate limited. Tokens are shown once here;
+      // only their SHA-256 hashes are stored.
+      if (method === 'POST' && pathname === '/api/live-sos') {
+        if (rateLimited(req, 'live-sos-create', limits.liveSos)) {
+          throw httpError(429, msg('Too many live SOS sessions. Wait 1 minute.', 'அதிக நேரடி SOS அமர்வுகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        }
+        await db.cleanupLiveSos();
+        const sessionId = crypto.randomUUID();
+        const ownerToken = crypto.randomBytes(32).toString('base64url');
+        const viewerToken = crypto.randomBytes(32).toString('base64url');
+        const expiresAt = new Date(Date.now() + liveSosTtlMs).toISOString();
+        await db.createLiveSos({
+          id: sessionId,
+          ownerHash: auth.hashToken(ownerToken),
+          viewerHash: auth.hashToken(viewerToken),
+          expiresAt,
+        });
+        return sendJson(res, 201, { sessionId, ownerToken, viewerToken, expiresAt });
+      }
+      if (method === 'GET' && seg[1] === 'live-sos' && seg[2] === 'view' && seg[3] && !seg[4]) {
+        if (rateLimited(req, 'live-sos-view', limits.liveSosView)) {
+          throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        }
+        let viewerToken = seg[3];
+        try { viewerToken = decodeURIComponent(seg[3]); } catch { /* hash as-is -> 404 */ }
+        const row = await db.getLiveSosByViewerHash(auth.hashToken(viewerToken));
+        const state = await liveSosState(row);
+        if (state === 'gone') {
+          throw httpError(404, msg('This live location link was not found.', 'இந்த நேரடி இருப்பிட இணைப்பு கிடைக்கவில்லை.'));
+        }
+        if (state !== 'active') {
+          const err = liveGoneError(state);
+          return sendJson(res, 410, { active: false, error: err.message, expiresAt: row.expires_at });
+        }
+        // Never leak sessionId or owner data to viewers.
+        return sendJson(res, 200, {
+          active: true,
+          lat: row.lat === null ? null : Number(row.lat),
+          lng: row.lng === null ? null : Number(row.lng),
+          accuracy: row.accuracy === null ? null : Number(row.accuracy),
+          battery: row.battery === null ? null : Number(row.battery),
+          updatedAt: row.updated_at || null,
+          expiresAt: row.expires_at,
+        });
+      }
+      if (method === 'POST' && seg[1] === 'live-sos' && seg[2] && seg[3] === 'point' && !seg[4]) {
+        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint)) {
+          throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        }
+        const row = await db.getLiveSosById(seg[2]);
+        if (!row) throw httpError(404, msg('Live SOS session not found.', 'நேரடி SOS அமர்வு கிடைக்கவில்லை.'));
+        requireLiveOwner(req, row);
+        const state = await liveSosState(row);
+        if (state === 'gone') throw httpError(404, msg('Live SOS session not found.', 'நேரடி SOS அமர்வு கிடைக்கவில்லை.'));
+        if (state !== 'active') throw liveGoneError(state);
+        const point = parseLivePoint(body);
+        const updatedAt = new Date().toISOString();
+        const written = await db.updateLiveSosPoint(row.id, { ...point, updatedAt });
+        if (!written) throw liveGoneError('expired'); // stopped/expired mid-request
+        return sendJson(res, 200, { ok: true, active: true, updatedAt, expiresAt: row.expires_at });
+      }
+      if (method === 'POST' && seg[1] === 'live-sos' && seg[2] && seg[3] === 'stop' && !seg[4]) {
+        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint)) {
+          throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        }
+        const row = await db.getLiveSosById(seg[2]);
+        if (!row) throw httpError(404, msg('Live SOS session not found.', 'நேரடி SOS அமர்வு கிடைக்கவில்லை.'));
+        requireLiveOwner(req, row);
+        const state = await liveSosState(row);
+        if (state === 'gone') throw httpError(404, msg('Live SOS session not found.', 'நேரடி SOS அமர்வு கிடைக்கவில்லை.'));
+        if (state === 'expired') throw liveGoneError(state);
+        // Idempotent: stopping an already-stopped session still succeeds,
+        // so a phone retrying after a network drop is not told it failed.
+        if (state === 'active') await db.stopLiveSos(row.id, new Date().toISOString());
+        return sendJson(res, 200, { ok: true, active: false });
       }
 
       // ----- auth -----
@@ -320,6 +520,32 @@ async function createServer(options = {}) {
         });
         return sendJson(res, 200, { user: updated });
       }
+      if (method === 'GET' && pathname === '/api/profile/export') {
+        requireUser(user);
+        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        const data = await db.exportUserData(user.id);
+        if (!data) throw httpError(404, msg('Account not found.', 'கணக்கு கிடைக்கவில்லை.'));
+        return sendJson(res, 200, data,
+          { 'Content-Disposition': 'attachment; filename="uyir-nanban-my-data.json"' });
+      }
+      if (method === 'POST' && pathname === '/api/profile/delete') {
+        requireUser(user);
+        if (rateLimited(req, 'auth', limits.auth)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        if (typeof body.password !== 'string' || !body.password) {
+          bad(msg('Enter your password to delete your account.', 'கணக்கை நீக்க உங்கள் கடவுச்சொல்லை உள்ளிடவும்.'));
+        }
+        const authRow = await db.getUserAuth(user.id);
+        if (!authRow || !auth.verifyPassword(body.password, authRow.password_hash)) {
+          throw httpError(401, msg('Password is not correct. Your account was not deleted.', 'கடவுச்சொல் சரியில்லை. உங்கள் கணக்கு நீக்கப்படவில்லை.'));
+        }
+        if (!(await db.deleteUserAccount(user.id))) {
+          throw httpError(404, msg('Account not found.', 'கணக்கு கிடைக்கவில்லை.'));
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          message: msg('Your account and its data have been deleted.', 'உங்கள் கணக்கும் அதன் தரவும் நீக்கப்பட்டுவிட்டன.'),
+        }, { 'Set-Cookie': auth.clearSessionCookie(cookieSecure) });
+      }
 
       // ----- emergency contacts -----
       if (pathname === '/api/contacts' && method === 'GET') {
@@ -350,106 +576,6 @@ async function createServer(options = {}) {
       if (seg[1] === 'contacts' && seg[2] && method === 'DELETE') {
         requireUser(user);
         if (!(await db.deleteContact(user.id, seg[2]))) throw httpError(404, msg('Contact not found.', 'தொடர்பு கிடைக்கவில்லை.'));
-        return sendJson(res, 200, { ok: true });
-      }
-
-      // ----- donors -----
-      if (method === 'GET' && pathname === '/api/donors') {
-        const group = url.searchParams.get('group') || '';
-        if (group && !help.isBloodGroup(group.toUpperCase())) bad(msg('Blood group is not valid.', 'இரத்த வகை சரியில்லை.'));
-        const donors = await db.searchDonors({
-          group: group ? group.toUpperCase() : '',
-          area: (url.searchParams.get('area') || '').slice(0, 80),
-        });
-        return sendJson(res, 200, { donors });
-      }
-      if (method === 'GET' && pathname === '/api/donor/me') {
-        requireUser(user);
-        return sendJson(res, 200, { donor: await db.getOwnDonor(user.id) });
-      }
-      if (method === 'PUT' && pathname === '/api/donor') {
-        requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
-        if (body.consent !== true) bad(msg('Tick consent to appear in the donor list.', 'தானம் செய்பவர் பட்டியலில் வர ஒப்புதலைத் தேர்வு செய்யவும்.'));
-        const lastDonation = dateField(body, 'last_donation_date', 'Last donation');
-        if (lastDonation && lastDonation > todayIST()) bad(msg('Last donation date cannot be in the future.', 'கடைசி இரத்த தானத் தேதி எதிர்காலத்தில் இருக்க முடியாது.'));
-        const donor = await db.upsertDonor(user.id, {
-          bloodGroup: bloodGroupField(body, 'blood_group', { required: true }),
-          area: stringField(body, 'area', { required: true, max: 80, label: 'Area' }),
-          city: stringField(body, 'city', { max: 80, label: 'City' }) || '',
-          phone: phoneField(body, 'phone', { required: true }),
-          phoneVisible: body.phone_visible === true,
-          lastDonationDate: lastDonation,
-        });
-        return sendJson(res, 200, { donor });
-      }
-      if (method === 'DELETE' && pathname === '/api/donor') {
-        requireUser(user);
-        await db.deactivateDonor(user.id);
-        return sendJson(res, 200, { ok: true });
-      }
-
-      // ----- blood requests -----
-      if (method === 'GET' && pathname === '/api/blood-requests') {
-        const group = url.searchParams.get('group') || '';
-        if (group && !help.isBloodGroup(group.toUpperCase())) bad(msg('Blood group is not valid.', 'இரத்த வகை சரியில்லை.'));
-        const status = url.searchParams.get('status') || 'open';
-        if (!['open', 'fulfilled', 'expired', 'all'].includes(status)) bad(msg('Status is not valid.', 'நிலை சரியில்லை.'));
-        return sendJson(res, 200, { requests: await db.listBloodRequests({
-          group: group ? group.toUpperCase() : '',
-          area: (url.searchParams.get('area') || '').slice(0, 80), status,
-        }) });
-      }
-      if (method === 'POST' && pathname === '/api/blood-requests') {
-        requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
-        const units = Number(body.units);
-        if (!Number.isInteger(units) || units < 1 || units > 20) bad(msg('Units must be 1-20.', 'அலகுகள் 1-20 ஆக இருக்க வேண்டும்.'));
-        const urgency = stringField(body, 'urgency', { max: 10, label: 'Urgency' }) || 'urgent';
-        if (!['normal', 'urgent', 'critical'].includes(urgency)) bad(msg('Urgency is not valid.', 'அவசர நிலை சரியில்லை.'));
-        // Default expiry is 7 days; a shorter/longer window may be asked for.
-        let expiryDays;
-        const rawExpiry = body.expiry_days !== undefined ? body.expiry_days : body.expires_in_days;
-        if (rawExpiry !== undefined && rawExpiry !== null && rawExpiry !== '') {
-          expiryDays = Number(rawExpiry);
-          if (!Number.isInteger(expiryDays) || expiryDays < 1 || expiryDays > 30) {
-            bad(msg('Expiry must be 1-30 days.', 'காலாவதி 1-30 நாட்களாக இருக்க வேண்டும்.'));
-          }
-        }
-        const request = await db.createBloodRequest(user.id, {
-          bloodGroup: bloodGroupField(body, 'blood_group', { required: true }),
-          units,
-          hospital: stringField(body, 'hospital', { required: true, max: 120, label: 'Hospital' }),
-          area: stringField(body, 'area', { required: true, max: 80, label: 'Area' }),
-          contactPhone: phoneField(body, 'contact_phone', { required: true, label: 'Contact phone' }),
-          urgency, expiryDays,
-          note: stringField(body, 'note', { max: 300, label: 'Note' }) || '',
-        });
-        return sendJson(res, 201, { request });
-      }
-      const renewId = (seg[1] === 'blood-requests' && seg[2] && seg[3] === 'renew') ? seg[2]
-        : (seg[1] === 'blood' && seg[2] === 'requests' && seg[3] && seg[4] === 'renew') ? seg[3] : null;
-      if (renewId && method === 'POST') {
-        requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
-        const out = await db.renewBloodRequest(renewId, user.id, user.role === 'admin');
-        if (out === null) throw httpError(404, msg('Request not found.', 'கோரிக்கை கிடைக்கவில்லை.'));
-        if (out === 'forbidden') throw httpError(403, msg('This request is not yours.', 'இந்தக் கோரிக்கை உங்களுடையது அல்ல.'));
-        if (out === 'not_open') throw httpError(400, msg('A fulfilled request cannot be renewed. Create a new request.', 'நிறைவேற்றப்பட்ட கோரிக்கையைப் புதுப்பிக்க முடியாது. புதிய கோரிக்கையை உருவாக்கவும்.'));
-        return sendJson(res, 200, { request: out });
-      }
-      if (seg[1] === 'blood-requests' && seg[2] && seg[3] === 'fulfil' && method === 'PATCH') {
-        requireUser(user);
-        const out = await db.fulfilBloodRequest(seg[2], user.id, user.role === 'admin');
-        if (out === null) throw httpError(404, msg('Request not found.', 'கோரிக்கை கிடைக்கவில்லை.'));
-        if (out === 'forbidden') throw httpError(403, msg('This request is not yours.', 'இந்தக் கோரிக்கை உங்களுடையது அல்ல.'));
-        return sendJson(res, 200, { request: out });
-      }
-      if (seg[1] === 'blood-requests' && seg[2] && method === 'DELETE') {
-        requireUser(user);
-        const out = await db.deleteBloodRequest(seg[2], user.id, user.role === 'admin');
-        if (out === null) throw httpError(404, msg('Request not found.', 'கோரிக்கை கிடைக்கவில்லை.'));
-        if (out === 'forbidden') throw httpError(403, msg('This request is not yours.', 'இந்தக் கோரிக்கை உங்களுடையது அல்ல.'));
         return sendJson(res, 200, { ok: true });
       }
 
@@ -506,33 +632,19 @@ async function createServer(options = {}) {
       }
 
 
-      // ----- reports (guest allowed) -----
+      // ----- reports (removed with the donor/request board) -----
       if (method === 'POST' && pathname === '/api/reports') {
         if (rateLimited(req, 'report', limits.report)) {
           throw httpError(429, msg('Too many reports. Wait 1 minute.', 'அதிகப் புகார்கள். 1 நிமிடம் காத்திருக்கவும்.'));
         }
         if (typeof body.website === 'string' && body.website.trim() !== '') bad(msg('Invalid request.', 'கோரிக்கை சரியில்லை.'));
         const rawType = enumKey(body.target_type);
-        const targetType = rawType === 'donor' ? 'donor'
-          : (['blood_request', 'request', 'bloodrequest'].includes(rawType) ? 'blood_request' : null);
-        if (!targetType) bad(msg('Report target is not valid (donor / blood_request).', 'புகார் இலக்கு சரியில்லை (donor / blood_request).'));
-        const targetId = stringField(body, 'target_id', { required: true, max: 80, label: 'Target' });
-        const reason = enumKey(body.reason);
-        if (!REPORT_REASONS.has(reason)) bad(msg('Select a report reason.', 'புகார் காரணத்தைத் தேர்ந்தெடுக்கவும்.'));
-        const details = stringField(
-          { details: body.details !== undefined ? body.details : (body.note !== undefined ? body.note : body.message) },
-          'details', { max: 500, label: 'Details' }) || '';
-        if (!(await db.reportTargetExists(targetType, targetId))) {
-          throw httpError(404, msg('Reported item not found. Refresh the page.', 'புகாரளிக்கப்பட்ட பொருள் கிடைக்கவில்லை. பக்கத்தைப் புதுப்பிக்கவும்.'));
+        if (['donor', 'blood_request', 'request', 'bloodrequest'].includes(rawType)) {
+          return sendJson(res, 410, { error: msg(
+            'The donor list and blood request board have been removed, so this report is no longer needed. For blood help, contact a licensed blood bank or hospital, or call 104. In an emergency call 112.',
+            'தானம் செய்பவர் பட்டியலும் இரத்தக் கோரிக்கைப் பலகையும் நீக்கப்பட்டுவிட்டன, எனவே இந்தப் புகார் இனி தேவையில்லை. இரத்த உதவிக்கு உரிமம் பெற்ற இரத்த வங்கி அல்லது மருத்துவமனையைத் தொடர்பு கொள்ளவும், அல்லது 104-ஐ அழைக்கவும். அவசரம் என்றால் 112-ஐ அழைக்கவும்.') });
         }
-        if (await db.findRecentDuplicateReport({ targetType, targetId, reason })) {
-          throw httpError(409, msg('This report is already with admin. They will check it, thank you.', 'இந்தப் புகார் ஏற்கனவே நிர்வாகியிடம் உள்ளது. அவர் சரிபார்ப்பார், நன்றி.'));
-        }
-        const report = await db.createReport({
-          targetType, targetId, reason, details,
-          reporterUserId: user ? user.id : null,
-        });
-        return sendJson(res, 201, { report, message: msg('Report sent. Admin will check. Thank you.', 'புகார் அனுப்பப்பட்டது. நிர்வாகி சரிபார்ப்பார். நன்றி.') });
+        bad(msg('Report target is not valid.', 'புகார் இலக்கு சரியில்லை.'));
       }
 
       // ----- feedback (guest allowed) -----
@@ -542,7 +654,7 @@ async function createServer(options = {}) {
         }
         if (typeof body.website === 'string' && body.website.trim() !== '') bad(msg('Invalid request.', 'கோரிக்கை சரியில்லை.'));
         const category = FEEDBACK_CATEGORIES[enumKey(body.category)];
-        if (!category) bad(msg('Select a feedback category (problem / idea / blood_report / other).', 'கருத்து வகையைத் தேர்ந்தெடுக்கவும் (problem / idea / blood_report / other).'));
+        if (!category) bad(msg('Select a feedback category (problem / idea / other).', 'கருத்து வகையைத் தேர்ந்தெடுக்கவும் (problem / idea / other).'));
         const message = stringField(body, 'message', { required: true, min: 3, max: 1000, label: 'Message' });
         const name = stringField(body, 'name', { max: 80, label: 'Name' }) || '';
         const contactRaw = body.contact !== undefined ? body.contact
@@ -559,30 +671,6 @@ async function createServer(options = {}) {
       if (method === 'GET' && pathname === '/api/admin/stats') {
         requireAdmin(user);
         return sendJson(res, 200, { stats: await db.adminStats() });
-      }
-      if (method === 'GET' && pathname === '/api/admin/donors') {
-        requireAdmin(user);
-        return sendJson(res, 200, { donors: await db.listDonorsAdmin() });
-      }
-      if (seg[1] === 'admin' && seg[2] === 'donors' && seg[3] && seg[4] === 'deactivate' && method === 'PATCH') {
-        requireAdmin(user);
-        if (!(await db.deactivateDonor(seg[3]))) throw httpError(404, msg('Donor not found.', 'தானம் செய்பவர் கிடைக்கவில்லை.'));
-        return sendJson(res, 200, { ok: true });
-      }
-
-
-      if (seg[1] === 'admin' && seg[2] === 'donors' && seg[3] && seg[4] === 'verify' && method === 'PATCH') {
-        requireAdmin(user);
-        if (typeof body.verified !== 'boolean') bad(msg('Send verified as true / false.', 'verified-ஐ true / false ஆக அனுப்பவும்.'));
-        const donor = await db.setDonorVerified(seg[3], body.verified);
-        if (!donor) throw httpError(404, msg('Donor not found.', 'தானம் செய்பவர் கிடைக்கவில்லை.'));
-        return sendJson(res, 200, { ok: true, donor });
-      }
-      if (method === 'GET' && pathname === '/api/admin/blood-requests') {
-        requireAdmin(user);
-        const status = url.searchParams.get('status') || 'all';
-        if (!['open', 'fulfilled', 'expired', 'all'].includes(status)) bad(msg('Status is not valid.', 'நிலை சரியில்லை.'));
-        return sendJson(res, 200, { requests: await db.listBloodRequests({ status }) });
       }
       if (method === 'GET' && pathname === '/api/admin/reports') {
         requireAdmin(user);

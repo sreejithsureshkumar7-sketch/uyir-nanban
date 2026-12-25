@@ -6,21 +6,25 @@ call, blood help, nearby help, and student stress / loneliness support.**
 and accident steps open offline too.
 
 **In danger, call 112 first.** 112 is the main emergency number (Police /
-Fire / Ambulance). Others are secondary by use case: 108 Ambulance, 181
-Women Helpline, 1098 Child Helpline, 1930 Cyber fraud, 14416 Tele-MANAS.
+Fire / Ambulance). Others are secondary by use case, in this order: 1091
+Singappen Force (சிங்கப்பெண் படை, Tamil Nadu women safety), 181 Women
+Helpline, 108 Ambulance, 104 TN Health Helpline (தமிழ்நாடு சுகாதார உதவி
+எண்), 1098 Child Helpline, 1930 Cyber fraud, 14416 Tele-MANAS.
 
 **Emergency help never needs login.** Login is only for account features:
-emergency contacts, donor list, creating/managing blood requests, mood
-history, saved trips. Guests can use emergency help, situation help,
-accident steps, the SOS builder, nearby help, donor search, the blood
-request board, reports and feedback.
+emergency contacts, mood history, saved trips, data export and account
+deletion. Guests can use emergency help, situation help, accident steps,
+the SOS builder, nearby help and feedback. **Blood Help is official-only**
+(licensed blood bank / hospital, 104, 112): there is no donor list and no
+blood request board — those routes answer `410 Gone`, and any legacy
+donor/request/report rows are purged from the database at startup.
 
 ## Language (English | தமிழ்)
 
 - Every displayed string is English or proper Tamil script (தமிழ்): all
   screens/navigation, emergency situations + what-to-say scripts,
   accident/CPR guide, SOS templates + share messages, safe trip / fake
-  call, nearby categories, blood donor/request/report flows, Student Mind
+  call, nearby categories, official Blood Help, Student Mind
   (மாணவர் மனம்) mood/breathing/trusted-person message, account/contacts,
   admin, Privacy/Terms/About, feedback, empty/loading/error/offline
   states, PWA manifest and notifications. No other language is shown.
@@ -54,7 +58,7 @@ request board, reports and feedback.
 
 ## Features
 
-1. **Guest Emergency** — one-tap 112 (main), 108, 181, 1098, 1930, 14416.
+1. **Guest Emergency** — one-tap 112 (main), 1091 Singappen Force, 181, 108, 104 TN Health Helpline, 1098, 1930, 14416.
    Situation picker (accident / women in danger / fire / child / fraud /
    feeling very low) → correct number + "what to say on the phone" script
    (copyable) + first-steps checklist.
@@ -81,35 +85,36 @@ request board, reports and feedback.
    **Not an in-app list or booking** — Google Maps / OpenStreetMap links;
    call and confirm before going; list not guaranteed complete. Location
    never reaches the server. Offline, maps need internet; 112/108 remain.
-6. **Blood Help** — donor search with compatible groups (exact first),
-   area filter, last-donation + 90-day eligibility hint (confirm at the
-   blood bank; not a medical judgement). **Badges:** "Admin verified" =
-   admin checked identity/group, **not medical verification**;
-   "Self-declared" = donor said so, unchecked; always verify. Listing
-   only with consent; phone in search only with separate consent,
-   otherwise absent from the API. Request board with group/area filter,
-   urgency, units, hospital, contact, WhatsApp share; **expiry** 1/3/7
-   days (default 3; API default 7), owner **Renew** (+7 days), fulfilled
-   cannot renew. **Report fake** (guest allowed; reporter name hidden
-   from owner; admin queue). Never pay for blood; licensed bank/hospital
-   only.
+6. **Blood Help (official-only)** — blood-group compatibility information
+   and official routes only: licensed blood bank / hospital (Nearby Help),
+   104 TN Health Helpline, 112 in an emergency. **No donor list, no blood
+   request board, no personal phone numbers** — the old donor/request/
+   report routes answer `410 Gone` (English/Tamil), legacy rows are purged
+   at startup, and admin stats carry no donor/request counts. Never pay
+   for blood; licensed bank/hospital only.
 7. **Student Mind** (மாணவர் மனம்) — daily mood check-in
    (score/note/sleep), 30-day chart + streak, breathing 4-4-4-4, daily
    task, trusted-person message, exam tips, opt-in daily reminder (off by
    default; explains before permission). **Not a diagnosis**; very low
    mood shows Tele-MANAS 14416 / 112 prominently.
 8. **Trust + Feedback** — Privacy, Terms, About ("what it does / does not
-   do" table), Feedback (problem / idea / blood report / other; guest
-   allowed). Data deletion via Privacy page route (Feedback "Data
-   delete" + account email).
+   do" table), Feedback (problem / idea / other; guest allowed; the legacy
+   `blood_report` category maps to `other`). Account data is self-serve:
+   export (`GET /api/profile/export`) and password-confirmed deletion
+   (`POST /api/profile/delete`) — no need to email anyone.
 9. **Account** — register/login/logout, scrypt hash, HttpOnly session
    cookie (Secure in production), profile, contacts CRUD (max 20) with
    one-tap call + WhatsApp SOS, settings (language, theme, reduce motion,
-   vibration, reminder).
-10. **Admin** — first registered user, or `ADMIN_EMAIL` account. Stats,
-    reports queue (resolve/dismiss/remove target), donor verify/unverify
-    + deactivate, blood requests filter, feedback list + status. No
-    default password anywhere.
+   vibration, reminder), **data export** (JSON download: profile, contacts,
+   mood, trips — never the password hash or session) and **account
+   deletion** (password-confirmed, rate-limited; deletes sessions,
+   contacts, mood, trips, reports filed and the account itself, clears the
+   cookie). Feedback has no account link, so it is not in the export and
+   is not deleted with the account.
+10. **Admin** — first registered user, or `ADMIN_EMAIL` account. Stats
+    (users, feedback, mood, trips, contacts — no donor/request counts),
+    legacy reports queue (normally empty after the startup purge),
+    feedback list + status. No default password anywhere.
 11. **PWA install / offline** — manifest + service worker, install page
     (Android prompt/menu steps, iOS Safari steps, already-installed
     state); home install card dismiss hides it 30 days, never blocks
@@ -131,19 +136,14 @@ routes need the admin role. Message language: `?lang=ta|en`,
 | `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Auth |
 | `PATCH /api/profile` | Profile update |
 | `GET/POST /api/contacts` · `PATCH/DELETE /api/contacts/:id` | Emergency contacts |
-| `GET /api/donors?group=&area=` | Donor search (badge + eligibility hint) |
-| `GET /api/donor/me` · `PUT /api/donor` · `DELETE /api/donor` | Own donor listing |
-| `GET /api/blood-requests?group=&area=&status=` | Board (`open` default; `fulfilled`/`expired`/`all`) |
-| `POST /api/blood-requests` | Create (`expiry_days` 1–30, default 7) |
-| `POST /api/blood-requests/:id/renew` | Renew — owner/admin, +7 days |
-| `PATCH /api/blood-requests/:id/fulfil` · `DELETE /api/blood-requests/:id` | Fulfil / remove |
+| `GET /api/profile/export` | Own data as JSON download (profile, contacts, mood, trips) |
+| `POST /api/profile/delete` | Delete own account + linked data (`{password}` confirm) |
+| `GET/PUT/DELETE /api/donor*` · `/api/donors` · `/api/blood-requests*` · `/api/admin/donors*` · `/api/admin/blood-requests` | **Removed — `410 Gone`** (official-only Blood Help) |
 | `POST /api/mood` · `GET /api/mood` | Check-in + history/streak (support `message_en`/`message_ta`) |
 | `GET/POST /api/trips` · `DELETE /api/trips/:id` | Saved trips |
-| `POST /api/reports` | Report donor/request (guest, rate-limited) |
-| `POST /api/feedback` | Feedback (guest, rate-limited) |
+| `POST /api/reports` | **Removed for donor/blood_request targets — `410 Gone`** |
+| `POST /api/feedback` | Feedback (guest, rate-limited; legacy `blood_report` → `other`) |
 | `GET /api/admin/stats` | Admin stats |
-| `GET /api/admin/donors` · `PATCH /api/admin/donors/:id/verify` · `PATCH /api/admin/donors/:id/deactivate` | Donor verify/deactivate |
-| `GET /api/admin/blood-requests?status=` | All requests |
 | `GET /api/admin/reports?status=` · `PATCH /api/admin/reports/:id` | Reports queue |
 | `GET /api/admin/feedback?status=` · `PATCH /api/admin/feedback/:id` | Feedback queue/status |
 
@@ -170,8 +170,9 @@ dashboard — never chat/GitHub. History: `CHANGELOG.md`.
 - **No push server**: reminders are phone-local (permission required),
   may be delayed/dropped by phone restrictions (iOS stricter); nobody is
   alerted automatically.
-- "Admin verified" is not medical verification; donor phone absent from
-  API without consent; never pay for blood.
+- Blood Help is official-only: no donor list or request board, no
+  personal phone numbers stored for it (legacy rows purged at startup);
+  never pay for blood — licensed bank/hospital, 104, or 112.
 - Mood feature is support only — not diagnosis/treatment.
 - **Render free sleep** (~15 min idle; first open ~1 min): installed PWA
   emergency numbers open from the offline shell; live data waits for wake.

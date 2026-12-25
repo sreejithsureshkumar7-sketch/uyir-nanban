@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Live SOS Location — Uyir Nanban · நேரடி SOS இருப்பிடம்</title>
+<meta name="theme-color" content="#0D0B1E">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  /* Uyir Nanban "Night & Dawn" palette: deep indigo #0D0B1E, crimson SOS,
+     dawn amber accent. Self-contained page (inline CSS/JS) so a shared
+     viewer link works on any phone with no login and no other asset. */
+  :root{
+    --bg:#0D0B1E; --surface:#1A1733; --surface-2:#262142;
+    --ink:#F4F2FF; --ink-2:#C9C4E6; --ink-3:#A49EC4;
+    --border:#37315E; --amber:#FBBF24; --amber-soft:#3A2E10;
+    --sos:#D92D20; --sos-hover:#B42318; --on-sos:#FFFFFF;
+    --success:#32D583; --radius:16px;
+    --font:system-ui,"Segoe UI",Roboto,"Noto Sans Tamil","Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    font-size:16px;line-height:1.55;min-height:100dvh}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 16px 122px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 14px}
+  .brand strong{display:block;font-size:19px;line-height:1.2}
+  .brand small{color:var(--ink-3);font-size:13px}
+  .lang-btn{flex:none;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);
+    border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
+  .lang-btn:active{background:var(--surface)}
+  .live-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+  .live-badge{display:inline-flex;align-items:center;gap:7px;background:var(--amber-soft);
+    color:var(--amber);border:1px solid var(--amber);border-radius:999px;
+    padding:3px 12px;font-size:13px;font-weight:800;letter-spacing:.08em}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--sos);
+    animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+  h1{font-size:26px;line-height:1.25;margin:0 0 4px}
+  .sub{color:var(--ink-2);margin:0 0 12px}
+  .map-box{position:relative;border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;background:var(--surface);height:224px}
+  .map-box iframe{display:block;width:100%;height:100%;border:0}
+  .map-waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--ink-2)}
+  .map-waiting .pin{width:18px;height:18px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 0 10px rgba(251,191,36,.18);animation:pulse 1.6s ease-in-out infinite}
+  .map-waiting strong{color:var(--ink);font-size:18px}
+  .hidden{display:none!important}
+  .alert{border-radius:var(--radius);padding:14px 16px;margin:16px 0 0;font-weight:600}
+  .alert-stale{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:10px 14px;min-width:0}
+  .stat .label{color:var(--ink-3);font-size:13px;font-weight:700;letter-spacing:.02em}
+  .stat .value{font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  .stat .value.small{font-size:15px;font-weight:700}
+  .maps-link{display:flex;align-items:center;justify-content:center;min-height:50px;margin:12px 0 0;
+    background:var(--surface-2);color:var(--ink);border:1px solid var(--border);
+    border-radius:var(--radius);font-weight:800;text-decoration:none}
+  .privacy{color:var(--ink-3);font-size:13.5px;margin:12px 2px 0}
+  .call-bar{position:fixed;left:0;right:0;bottom:0;background:rgba(13,11,30,.94);
+    border-top:1px solid var(--border);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .call-bar-inner{max-width:560px;margin:0 auto}
+  .call-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;
+    background:var(--sos);color:var(--on-sos);border-radius:var(--radius);
+    font-size:20px;font-weight:900;text-decoration:none;letter-spacing:.01em}
+  .call-btn:active{background:var(--sos-hover)}
+  .danger-note{text-align:center;color:var(--ink-2);font-size:14px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <strong>Uyir Nanban</strong>
+      <small>உயிர் நண்பன் · CodeQor</small>
+    </div>
+    <button id="langBtn" class="lang-btn" type="button">தமிழ்</button>
+  </header>
+
+  <div class="live-row">
+    <span id="liveBadge" class="live-badge"><span class="live-dot" aria-hidden="true"></span><span id="liveBadgeText">LIVE</span></span>
+  </div>
+  <h1 id="title">Live SOS location</h1>
+  <p id="sub" class="sub">Someone is sharing their live location with you.</p>
+
+  <div class="map-box">
+    <iframe id="mapFrame" class="hidden" title="Map" loading="lazy"
+      referrerpolicy="no-referrer"></iframe>
+    <div id="mapWaiting" class="map-waiting">
+      <span class="pin" aria-hidden="true"></span>
+      <strong id="waitingTitle">Waiting for location…</strong>
+      <span id="waitingBody">The phone has not sent its location yet. This page updates automatically.</span>
+    </div>
+  </div>
+
+  <div id="staleAlert" class="alert alert-stale hidden" role="status"></div>
+  <div id="errorAlert" class="alert alert-stale hidden" role="status"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label" id="labelUpdated">Last updated</div>
+      <div class="value" id="valueUpdated">—</div>
+    </div>
+    <div class="stat">
+      <div class="label" id="labelAccuracy">Accuracy</div>
+      <div class="value" id="valueAccuracy">—</div>
+    </div>
+    <div class="stat">
+      <div class="label" id="labelBattery">Phone battery</div>
+      <div class="value" id="valueBattery">—</div>
+    </div>
+    <div class="stat">
+      <div class="label" id="labelExpires">Link expires</div>
+      <div class="value small" id="valueExpires">—</div>
+    </div>
+  </div>
+
+  <a id="mapsLink" class="maps-link hidden" href="#" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+  <a id="directionsLink" class="maps-link hidden" href="#" target="_blank" rel="noopener noreferrer">Directions</a>
+
+  <p id="privacy" class="privacy">Only the latest location is shown. No login is needed. This link stops working when sharing stops or after 2 hours.</p>
+</div>
+
+<div class="call-bar">
+  <div class="call-bar-inner">
+    <a class="call-btn" href="tel:112"><span id="callText">Emergency — call 112</span></a>
+    <p id="dangerNote" class="danger-note">If this person is in danger, call 112 now.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+// Viewer token comes from the URL path (/live/<viewerToken>). It is used
+// only to call the view API — never logged, never stored.
+var token = '';
+try {
+  var parts = window.location.pathname.split('/').filter(Boolean);
+  token = decodeURIComponent(parts[1] || '');
+} catch (e) { token = ''; }
+
+var STR = {
+  en: {
+    langBtn: 'தமிழ்', live: 'LIVE', ended: 'ENDED',
+    title: 'Live SOS location',
+    sub: 'Someone is sharing their live location with you.',
+    waitingTitle: 'Waiting for location…',
+    waitingBody: 'The phone has not sent its location yet. This page updates automatically.',
+    updated: 'Last updated', accuracy: 'Accuracy', battery: 'Phone battery',
+    expires: 'Link expires', openMaps: 'Open in Google Maps', directions: 'Directions',
+    call: 'Emergency — call 112',
+    danger: 'If this person is in danger, call 112 now.',
+    privacy: 'Only the latest location is shown. No login is needed. This link stops working when sharing stops or after 2 hours.',
+    justNow: 'Just now',
+    secAgo: function (n) { return n + ' sec ago'; },
+    minAgo: function (n) { return n + ' min ago'; },
+    hourAgo: function (n) { return n + ' hr ago'; },
+    stale: 'Location may be old. The phone may have lost signal or battery.',
+    stoppedTitle: 'Sharing stopped',
+    stoppedBody: 'The person stopped sharing their live location.',
+    expiredTitle: 'Link expired',
+    expiredBody: 'This live location link has expired (2 hours). Ask the person to share a new link.',
+    notFoundTitle: 'Link not found',
+    notFoundBody: 'Check the link and try again. If the person is in danger, call 112.',
+    loadError: 'Could not load the location. Retrying…',
+    expiresIn: function (h, m) { return 'in ' + h + 'h ' + m + 'm'; },
+    expiresSoon: function (m) { return 'in ' + m + ' min'; }
+  },
+  ta: {
+    langBtn: 'English', live: 'நேரலை', ended: 'முடிந்தது',
+    title: 'நேரடி SOS இருப்பிடம்',
+    sub: 'ஒருவர் தனது நேரடி இருப்பிடத்தை உங்களுடன் பகிர்கிறார்.',
+    waitingTitle: 'இருப்பிடத்திற்காகக் காத்திருக்கிறது…',
+    waitingBody: 'தொலைபேசி இன்னும் இருப்பிடத்தை அனுப்பவில்லை. இந்தப் பக்கம் தானாகவே புதுப்பிக்கப்படும்.',
+    updated: 'கடைசியாகப் புதுப்பிக்கப்பட்டது', accuracy: 'துல்லியம்', battery: 'தொலைபேசி பேட்டரி',
+    expires: 'இணைப்பு காலாவதி', openMaps: 'Google Maps-இல் திறக்கவும்', directions: 'வழிகாட்டுதல்',
+    call: 'அவசரம் — 112-ஐ அழைக்கவும்',
+    danger: 'இந்த நபர் ஆபத்தில் இருந்தால், இப்போதே 112-ஐ அழைக்கவும்.',
+    privacy: 'சமீபத்திய இருப்பிடம் மட்டுமே காட்டப்படும். உள்நுழைவு தேவையில்லை. பகிர்வு நிறுத்தப்பட்டால் அல்லது 2 மணி நேரத்திற்குப் பிறகு இந்த இணைப்பு வேலை செய்யாது.',
+    justNow: 'இப்போதுதான்',
+    secAgo: function (n) { return n + ' வினாடிகளுக்கு முன்'; },
+    minAgo: function (n) { return n + ' நிமிடங்களுக்கு முன்'; },
+    hourAgo: function (n) { return n + ' மணி நேரத்திற்கு முன்'; },
+    stale: 'இருப்பிடம் பழையதாக இருக்கலாம். தொலைபேசிக்கு சிக்னல் அல்லது பேட்டரி இல்லாமல் இருக்கலாம்.',
+    stoppedTitle: 'பகிர்வு நிறுத்தப்பட்டது',
+    stoppedBody: 'அந்த நபர் நேரடி இருப்பிடப் பகிர்வை நிறுத்திவிட்டார்.',
+    expiredTitle: 'இணைப்பு காலாவதியானது',
+    expiredBody: 'இந்த நேரடி இருப்பிட இணைப்பு காலாவதியாகிவிட்டது (2 மணி நேரம்). புதிய இணைப்பை அனுப்பச் சொல்லவும்.',
+    notFoundTitle: 'இணைப்பு கிடைக்கவில்லை',
+    notFoundBody: 'இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். அந்த நபர் ஆபத்தில் இருந்தால் 112-ஐ அழைக்கவும்.',
+    loadError: 'இருப்பிடத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கிறது…',
+    expiresIn: function (h, m) { return h + ' மணி ' + m + ' நிமிடத்தில்'; },
+    expiresSoon: function (m) { return m + ' நிமிடத்தில்'; }
+  }
+};
+
+var lang = 'en';
+try {
+  var saved = window.localStorage.getItem('uyir_lang');
+  if (saved === 'ta' || saved === 'en') lang = saved;
+  else if ((navigator.language || '').toLowerCase().indexOf('ta') === 0) lang = 'ta';
+} catch (e) { /* storage unavailable: keep default */ }
+
+// state: 'waiting' | 'live' | 'stopped' | 'expired' | 'notfound' | 'error'
+var state = 'waiting';
+var point = null;        // last view payload while active
+var lastMapKey = '';     // avoid reloading the map iframe every poll
+var pollTimer = null;
+
+function el(id) { return document.getElementById(id); }
+function t() { return STR[lang]; }
+
+function agoText(iso) {
+  if (!iso) return '—';
+  var sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 5) return t().justNow;
+  if (sec < 60) return t().secAgo(sec);
+  if (sec < 3600) return t().minAgo(Math.floor(sec / 60));
+  return t().hourAgo(Math.floor(sec / 3600));
+}
+function expiresText(iso) {
+  if (!iso) return '—';
+  var ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return '—';
+  var mins = Math.ceil(ms / 60000);
+  if (mins < 60) return t().expiresSoon(mins);
+  return t().expiresIn(Math.floor(mins / 60), mins % 60);
+}
+
+function render() {
+  var s = t();
+  document.documentElement.lang = lang === 'ta' ? 'ta' : 'en';
+  el('langBtn').textContent = s.langBtn;
+  el('title').textContent = s.title;
+  el('sub').textContent = s.sub;
+  el('waitingTitle').textContent = s.waitingTitle;
+  el('waitingBody').textContent = s.waitingBody;
+  el('labelUpdated').textContent = s.updated;
+  el('labelAccuracy').textContent = s.accuracy;
+  el('labelBattery').textContent = s.battery;
+  el('labelExpires').textContent = s.expires;
+  el('mapsLink').textContent = s.openMaps;
+  el('directionsLink').textContent = s.directions;
+  el('callText').textContent = s.call;
+  el('dangerNote').textContent = s.danger;
+  el('privacy').textContent = s.privacy;
+
+  var ended = state === 'stopped' || state === 'expired' || state === 'notfound';
+  el('liveBadgeText').textContent = ended ? s.ended : s.live;
+
+  var hasPoint = !ended && point && point.lat !== null && point.lng !== null;
+  el('mapFrame').classList.toggle('hidden', !hasPoint);
+  el('mapWaiting').classList.toggle('hidden', !!hasPoint || ended);
+  if (ended) el('mapWaiting').classList.remove('hidden');
+
+  if (hasPoint) {
+    // Reload the embed only when the person moved ~50 m or more.
+    var key = point.lat.toFixed(3) + ',' + point.lng.toFixed(3);
+    if (key !== lastMapKey) {
+      lastMapKey = key;
+      el('mapFrame').src = 'https://maps.google.com/maps?q='
+        + point.lat + ',' + point.lng + '&z=16&output=embed';
+    }
+    el('mapsLink').href = 'https://www.google.com/maps?q=' + point.lat + ',' + point.lng;
+    el('mapsLink').classList.remove('hidden');
+    el('directionsLink').href = 'https://www.google.com/maps/dir/?api=1&destination='
+      + point.lat + ',' + point.lng;
+    el('directionsLink').classList.remove('hidden');
+  } else {
+    el('mapsLink').classList.add('hidden');
+    el('directionsLink').classList.add('hidden');
+  }
+
+  var stale = hasPoint && point.updatedAt
+    && (Date.now() - new Date(point.updatedAt).getTime() > 60000);
+  el('staleAlert').textContent = s.stale;
+  el('staleAlert').classList.toggle('hidden', !stale);
+
+  if (ended) {
+    el('waitingTitle').textContent = state === 'stopped' ? s.stoppedTitle
+      : state === 'expired' ? s.expiredTitle : s.notFoundTitle;
+    el('waitingBody').textContent = state === 'stopped' ? s.stoppedBody
+      : state === 'expired' ? s.expiredBody : s.notFoundBody;
+  }
+  el('errorAlert').textContent = s.loadError;
+  el('errorAlert').classList.toggle('hidden', state !== 'error');
+
+  el('valueUpdated').textContent = point && !ended ? agoText(point.updatedAt) : '—';
+  el('valueAccuracy').textContent = point && !ended && point.accuracy !== null
+    ? '±' + Math.round(point.accuracy) + ' m' : '—';
+  el('valueBattery').textContent = point && !ended && point.battery !== null
+    ? point.battery + '%' : '—';
+  el('valueExpires').textContent = point && !ended ? expiresText(point.expiresAt) : '—';
+}
+
+function stopPolling() {
+  if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function poll() {
+  if (!token) { state = 'notfound'; render(); stopPolling(); return; }
+  fetch('/api/live-sos/view/' + encodeURIComponent(token), {
+    headers: { 'X-Language': lang },
+    cache: 'no-store'
+  }).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (data) {
+      if (res.status === 200 && data.active) {
+        point = data;
+        state = (data.lat === null || data.lng === null) ? 'waiting' : 'live';
+      } else if (res.status === 410) {
+        // Distinguish stopped vs expired by the server message language-
+        // independently: expiresAt in the past means expired.
+        var exp = data.expiresAt ? new Date(data.expiresAt).getTime() : 0;
+        state = exp && exp <= Date.now() ? 'expired' : 'stopped';
+        point = null;
+        stopPolling();
+      } else if (res.status === 404) {
+        state = 'notfound';
+        point = null;
+        stopPolling();
+      } else {
+        state = 'error';
+      }
+      render();
+    });
+  }).catch(function () {
+    if (state !== 'stopped' && state !== 'expired' && state !== 'notfound') state = 'error';
+    render();
+  });
+}
+
+el('langBtn').addEventListener('click', function () {
+  lang = lang === 'ta' ? 'en' : 'ta';
+  try { window.localStorage.setItem('uyir_lang', lang); } catch (e) { /* ignore */ }
+  render();
+});
+
+render();
+poll();
+pollTimer = setInterval(poll, 10000);
+// Tick the "x sec ago" / expiry text every second without a network call.
+setInterval(function () { if (state === 'live' || state === 'waiting') render(); }, 1000);
+</script>
+</body>
+</html>

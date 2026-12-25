@@ -9,7 +9,7 @@ const help = require('../lib/help');
 const randPw = () => `Pw${crypto.randomBytes(9).toString('hex')}7`;
 const A = { email: 'user-a@test.example', password: randPw(), cookie: null, id: null };
 const B = { email: 'user-b@test.example', password: randPw(), cookie: null, id: null };
-let server; let base; let contactId; let requestId; let tripId;
+let server; let base; let contactId; let tripId;
 
 async function start(options = {}) {
   const srv = await createServer({ dbPath: ':memory:', ...options });
@@ -66,7 +66,15 @@ test('guest emergency data: numbers, situations, accident guide', async () => {
   const r = await get('/api/emergency');
   assert.equal(r.status, 200);
   const numbers = r.json.numbers.map((n) => n.number);
-  for (const n of ['112', '108', '181', '1098', '1930', '14416']) assert.ok(numbers.includes(n), n);
+  assert.deepEqual(numbers.slice(0, 5), ['112', '1091', '181', '108', '104'],
+    '112 first, then Singappen 1091, 181, 108, 104');
+  for (const n of ['112', '1091', '181', '108', '104', '1098', '1930', '14416']) assert.ok(numbers.includes(n), n);
+  const singappen = r.json.numbers.find((n) => n.number === '1091');
+  assert.match(singappen.label_en, /Singappen Force/);
+  assert.match(singappen.label_ta, /சிங்கப்பெண் படை/);
+  const health = r.json.numbers.find((n) => n.number === '104');
+  assert.match(health.label_en, /TN Health Helpline/);
+  assert.match(health.label_ta, /தமிழ்நாடு சுகாதார உதவி எண்/);
   const ids = r.json.situations.map((s) => s.id);
   for (const id of ['accident', 'women_danger', 'fire', 'child', 'fraud', 'feeling_low']) assert.ok(ids.includes(id), id);
   const low = r.json.situations.find((s) => s.id === 'feeling_low');
@@ -91,12 +99,10 @@ test('compatible blood groups logic (full matrix spot checks)', () => {
 
 test('auth guards: protected routes 401 for guest, guest reads allowed', async () => {
   for (const [method, p] of [['GET', '/api/contacts'], ['GET', '/api/mood'],
-    ['GET', '/api/trips'], ['GET', '/api/admin/stats'], ['GET', '/api/donor/me']]) {
+    ['GET', '/api/trips'], ['GET', '/api/admin/stats'], ['GET', '/api/profile/export']]) {
     assert.equal((await req(method, p)).status, 401, p);
   }
-  assert.equal((await post('/api/blood-requests', {})).status, 401);
-  assert.equal((await get('/api/blood-requests')).status, 200);
-  assert.equal((await get('/api/donors')).status, 200);
+  assert.equal((await post('/api/profile/delete', { password: 'Whatever9' })).status, 401);
   assert.equal((await get('/api/auth/me')).json.user, null);
 });
 
@@ -153,61 +159,33 @@ test('emergency contacts CRUD + ownership isolation', async () => {
   assert.equal((await del(`/api/contacts/${contactId}`, { cookie: B.cookie })).status, 404);
 });
 
-test('donor opt-in: consent required, phone hidden without consent', async () => {
-  assert.equal((await put('/api/donor',
-    { blood_group: 'O+', area: 'Tambaram', phone: '9876543210' }, { cookie: A.cookie })).status, 400);
-  const d = await put('/api/donor', {
-    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
-    consent: true, phone_visible: false, last_donation_date: '2026-09-01',
-  }, { cookie: A.cookie });
-  assert.equal(d.status, 200);
-  // Guest search: donor visible, phone absent from JSON
-  const search = await get('/api/donors?group=A%2B&area=Tambaram');
-  assert.equal(search.status, 200);
-  assert.equal(search.json.donors.length, 1, 'O+ compatible for A+ recipient');
-  assert.ok(!('phone' in search.json.donors[0]), 'phone hidden without consent');
-  assert.ok(!search.text.includes('9876543210'));
-  // Incompatible recipient does not see O+ donor
-  assert.equal((await get('/api/donors?group=O-')).json.donors.length, 0);
-  assert.equal((await get('/api/donors?group=X%2B')).status, 400);
-  // Turn phone visibility on
-  await put('/api/donor', {
-    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
-    consent: true, phone_visible: true,
-  }, { cookie: A.cookie });
-  const search2 = await get('/api/donors?group=O%2B');
-  assert.equal(search2.json.donors[0].phone, '9876543210');
-});
-
-test('blood request board: create/list/filter/fulfil/ownership/admin remove', async () => {
-  assert.equal((await post('/api/blood-requests',
-    { blood_group: 'O+', units: 0, hospital: 'H', area: 'Tambaram', contact_phone: '9876543210' },
-    { cookie: B.cookie })).status, 400);
-  const r = await post('/api/blood-requests', {
-    blood_group: 'O+', units: 2, hospital: 'Test Hospital', area: 'Tambaram',
-    contact_phone: '9876543222', urgency: 'critical', note: 'Surgery',
-  }, { cookie: B.cookie });
-  assert.equal(r.status, 201);
-  requestId = r.json.request.id;
-  const board = await get('/api/blood-requests?group=O%2B&area=Tambaram');
-  assert.equal(board.json.requests.length, 1);
-  assert.equal((await get('/api/blood-requests?group=B-')).json.requests.length, 0);
-  // Non-owner non-admin cannot fulfil/delete: use a third user via A=admin so register C
-  const cPw = randPw();
-  const rc = await post('/api/auth/register', { name: 'User C', email: 'user-c@test.example', password: cPw });
-  assert.equal((await patch(`/api/blood-requests/${requestId}/fulfil`, {}, { cookie: rc.cookie })).status, 403);
-  assert.equal((await del(`/api/blood-requests/${requestId}`, { cookie: rc.cookie })).status, 403);
-  // Owner fulfils
-  const f = await patch(`/api/blood-requests/${requestId}/fulfil`, {}, { cookie: B.cookie });
-  assert.equal(f.json.request.status, 'fulfilled');
-  assert.equal((await get('/api/blood-requests')).json.requests.length, 0);
-  // Admin removes another request
-  const r2 = await post('/api/blood-requests', {
-    blood_group: 'A+', units: 1, hospital: 'Spam Hospital', area: 'Nowhere',
-    contact_phone: '9876543333', urgency: 'normal',
-  }, { cookie: B.cookie });
-  assert.equal((await del(`/api/blood-requests/${r2.json.request.id}`, { cookie: A.cookie })).status, 200);
-  assert.equal((await get('/api/blood-requests?status=all')).json.requests.length, 1);
+test('removed donor list + blood request board: every route 410 Gone', async () => {
+  const gone = [
+    ['GET', '/api/donors'], ['GET', '/api/donors?group=O%2B&area=Tambaram'],
+    ['GET', '/api/donor/me'], ['PUT', '/api/donor'], ['DELETE', '/api/donor'],
+    ['GET', '/api/blood-requests'], ['GET', '/api/blood-requests?status=all'],
+    ['POST', '/api/blood-requests'],
+    ['POST', '/api/blood-requests/some-id/renew'],
+    ['POST', '/api/blood/requests/some-id/renew'],
+    ['PATCH', '/api/blood-requests/some-id/fulfil'],
+    ['DELETE', '/api/blood-requests/some-id'],
+    ['GET', '/api/admin/donors'],
+    ['PATCH', '/api/admin/donors/some-id/verify'],
+    ['PATCH', '/api/admin/donors/some-id/deactivate'],
+    ['GET', '/api/admin/blood-requests'],
+  ];
+  for (const [method, p] of gone) {
+    for (const opts of [{}, { cookie: A.cookie }]) {
+      const r = await req(method, p, { ...opts, body: method === 'GET' || method === 'DELETE' ? undefined : {} });
+      assert.equal(r.status, 410, `${method} ${p}`);
+      assert.match(r.json.error, /removed/);
+      assert.match(r.json.error, /104/);
+      assert.ok(!JSON.stringify(r.json).includes('9876543210'), 'no personal data in 410 body');
+    }
+  }
+  const ta = await get('/api/donors?lang=ta');
+  assert.equal(ta.status, 410);
+  assert.match(ta.json.error, /[\u0B80-\u0BFF]/, '410 message in Tamil when asked');
 });
 
 test('mood check-in: save, same-day update, history, streak, low-mood support', async () => {
@@ -235,16 +213,15 @@ test('trips CRUD + ownership', async () => {
   assert.equal((await del(`/api/trips/${tripId}`, { cookie: B.cookie })).status, 200);
 });
 
-test('admin stats + donor deactivate; non-admin blocked', async () => {
+test('admin stats: no donor/request counts; non-admin blocked', async () => {
   assert.equal((await get('/api/admin/stats', { cookie: B.cookie })).status, 403);
   const stats = await get('/api/admin/stats', { cookie: A.cookie });
   assert.equal(stats.status, 200);
-  assert.ok(stats.json.stats.users >= 3);
-  assert.equal(stats.json.stats.donors_active, 1);
-  const donors = await get('/api/admin/donors', { cookie: A.cookie });
-  assert.ok(!JSON.stringify(donors.json).includes('9876543210'), 'admin list has no donor phone');
-  assert.equal((await patch(`/api/admin/donors/${A.id}/deactivate`, {}, { cookie: A.cookie })).status, 200);
-  assert.equal((await get('/api/donors?group=O%2B')).json.donors.length, 0);
+  assert.ok(stats.json.stats.users >= 2);
+  for (const k of ['donors', 'donors_active', 'verifiedDonors', 'verified_donors',
+    'openRequests', 'blood_requests_open', 'blood_requests_total']) {
+    assert.ok(!(k in stats.json.stats), `stats must not expose ${k}`);
+  }
 });
 
 test('validation: malformed JSON, injection treated literally', async () => {
@@ -253,8 +230,7 @@ test('validation: malformed JSON, injection treated literally', async () => {
   const inj = await post('/api/auth/login', { email: "' OR 1=1 --", password: 'x' });
   assert.equal(inj.status, 401);
   const search = await get(`/api/donors?area=${encodeURIComponent("' OR 1=1 --")}`);
-  assert.equal(search.status, 200);
-  assert.equal(search.json.donors.length, 0);
+  assert.equal(search.status, 410, 'removed route, injection attempt changes nothing');
 });
 
 test('CSRF origin guard + secret rejection in free text', async () => {
@@ -297,9 +273,8 @@ test('ADMIN_EMAIL promotes matching account', async () => {
   } finally { await stop(srv); }
 });
 
-// ---------- real-world upgrade: verified donors, expiry, reports, feedback ----------
+// ---------- official-only blood help, reports gone, feedback ----------
 const daysAgoDate = (n) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10);
-let D = { cookie: null, id: null };
 
 test('nearby categories: static templates, guest, no location needed', async () => {
   const r = await get('/api/nearby/categories');
@@ -316,193 +291,38 @@ test('nearby categories: static templates, guest, no location needed', async () 
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 });
 
-test('donor verified flag + eligibility hint + admin verify endpoint', async () => {
-  // A was deactivated by the admin test above; re-list with a recent donation.
-  const putA = await put('/api/donor', {
-    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
-    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
-  }, { cookie: A.cookie });
-  assert.equal(putA.status, 200);
-  assert.equal(putA.json.donor.verified, false, 'new/re-listed donor starts unverified');
-  await put('/api/donor', {
-    blood_group: 'B+', area: 'Chromepet', city: 'Chennai', phone: '9876543222',
-    consent: true, phone_visible: true, last_donation_date: daysAgoDate(100),
-  }, { cookie: B.cookie });
-  // Future donation date is rejected.
-  assert.equal((await put('/api/donor', {
-    blood_group: 'O+', area: 'Tambaram', phone: '9876543210', consent: true,
-    last_donation_date: daysAgoDate(-5),
-  }, { cookie: A.cookie })).status, 400);
-
-  let donors = (await get('/api/donors')).json.donors;
-  const aDonor = donors.find((d) => d.user_id === A.id);
-  const bDonor = donors.find((d) => d.user_id === B.id);
-  assert.equal(aDonor.verified, false);
-  assert.equal(aDonor.eligible90, false, 'donated 10 days ago');
-  assert.ok(aDonor.daysSinceLastDonation >= 9 && aDonor.daysSinceLastDonation <= 11);
-  assert.equal(bDonor.eligible90, true, 'donated 100 days ago');
-  assert.ok(bDonor.days_since_last_donation >= 99);
-
-  const rd = await post('/api/auth/register',
-    { name: 'User D', email: 'user-d@test.example', password: randPw() });
-  D = { cookie: rd.cookie, id: rd.json.user.id };
-  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: true })).status, 401);
-  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: true },
-    { cookie: B.cookie })).status, 403, 'non-admin cannot verify');
-  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: 'yes' },
-    { cookie: A.cookie })).status, 400, 'verified must be boolean');
-  assert.equal((await patch('/api/admin/donors/no-such-id/verify', { verified: true },
-    { cookie: A.cookie })).status, 404);
-  const v = await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
-  assert.equal(v.status, 200);
-  assert.equal(v.json.donor.verified, true);
-  donors = (await get('/api/donors')).json.donors;
-  assert.equal(donors.find((d) => d.user_id === A.id).verified, true, 'badge visible in search');
-  assert.equal(donors.find((d) => d.user_id === B.id).verified, false);
-  // Unverify then re-verify (leave verified for stats test).
-  assert.equal((await patch(`/api/admin/donors/${A.id}/verify`, { verified: false },
-    { cookie: A.cookie })).json.donor.verified, false);
-  await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
-  // Changing blood group drops the verified badge until re-verified.
-  const changed = await put('/api/donor', {
-    blood_group: 'A+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
-    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
-  }, { cookie: A.cookie });
-  assert.equal(changed.json.donor.verified, false, 'group change resets verification');
-  await put('/api/donor', {
-    blood_group: 'O+', area: 'Tambaram', city: 'Chennai', phone: '9876543210',
-    consent: true, phone_visible: false, last_donation_date: daysAgoDate(10),
-  }, { cookie: A.cookie });
-  await patch(`/api/admin/donors/${A.id}/verify`, { verified: true }, { cookie: A.cookie });
-});
-
-test('blood request expiry default 7 days + renew (owner/admin only)', async () => {
-  const before = Date.now();
-  const r = await post('/api/blood-requests', {
-    blood_group: 'O+', units: 1, hospital: 'Expiry Hospital', area: 'Tambaram',
-    contact_phone: '9876543222', urgency: 'urgent',
-  }, { cookie: B.cookie });
-  assert.equal(r.status, 201);
-  const reqRow = r.json.request;
-  assert.equal(reqRow.expired, false);
-  assert.equal(reqRow.expiresAt, reqRow.expires_at);
-  const ttlDays = (Date.parse(reqRow.expiresAt) - before) / 86400e3;
-  assert.ok(ttlDays > 6.9 && ttlDays < 7.1, `default TTL ~7d, got ${ttlDays}`);
-
-  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {})).status, 401);
-  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {},
-    { cookie: D.cookie })).status, 403, 'non-owner cannot renew');
-  assert.equal((await post('/api/blood/requests/nope/renew', {},
-    { cookie: B.cookie })).status, 404);
-  const renewed = await post(`/api/blood/requests/${reqRow.id}/renew`, {}, { cookie: B.cookie });
-  assert.equal(renewed.status, 200);
-  const gained = (Date.parse(renewed.json.request.expiresAt) - Date.parse(reqRow.expiresAt)) / 86400e3;
-  assert.ok(gained > 6.9 && gained < 7.1, `renew extends 7d, got ${gained}`);
-  // Admin can renew via the blood-requests spelling too.
-  const renewed2 = await post(`/api/blood-requests/${reqRow.id}/renew`, {}, { cookie: A.cookie });
-  assert.equal(renewed2.status, 200);
-  assert.ok(Date.parse(renewed2.json.request.expiresAt) > Date.parse(renewed.json.request.expiresAt));
-
-  // Optional expiry window is validated.
-  for (const badDays of [0, 31, 1.5]) {
-    assert.equal((await post('/api/blood-requests', {
-      blood_group: 'O+', units: 1, hospital: 'H', area: 'Tambaram',
-      contact_phone: '9876543222', expiry_days: badDays,
-    }, { cookie: B.cookie })).status, 400, `expiry_days=${badDays}`);
+test('reports endpoint gone for donor/blood targets; admin queue empty', async () => {
+  for (const targetType of ['donor', 'blood_request', 'blood-request', 'request']) {
+    const r = await post('/api/reports',
+      { target_type: targetType, target_id: 'some-id', reason: 'fake_request' });
+    assert.equal(r.status, 410, targetType);
+    assert.match(r.json.error, /removed/);
   }
-  // Fulfilled requests cannot be renewed.
-  await patch(`/api/blood-requests/${reqRow.id}/fulfil`, {}, { cookie: B.cookie });
-  assert.equal((await post(`/api/blood/requests/${reqRow.id}/renew`, {},
-    { cookie: B.cookie })).status, 400);
-});
-
-test('reports: guest -> admin queue -> resolve/dismiss/remove_target', async () => {
-  const target = await post('/api/blood-requests', {
-    blood_group: 'A+', units: 1, hospital: 'Report Hospital', area: 'Tambaram',
-    contact_phone: '9876543999', urgency: 'normal',
-  }, { cookie: B.cookie });
-  const targetId = target.json.request.id;
-
+  const ta = await post('/api/reports?lang=ta',
+    { target_type: 'donor', target_id: 'some-id', reason: 'spam' });
+  assert.equal(ta.status, 410);
+  assert.match(ta.json.error, /[\u0B80-\u0BFF]/);
   assert.equal((await post('/api/reports',
-    { target_type: 'user', target_id: targetId, reason: 'fake_request' })).status, 400);
-  assert.equal((await post('/api/reports',
-    { target_type: 'blood_request', target_id: targetId, reason: 'whatever' })).status, 400);
-  assert.equal((await post('/api/reports',
-    { target_type: 'blood_request', target_id: 'missing-id', reason: 'fake_request' })).status, 404);
+    { target_type: 'user', target_id: 'some-id', reason: 'spam' })).status, 400,
+    'unknown target type still 400');
   assert.equal((await post('/api/reports', {
-    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
+    target_type: 'donor', target_id: 'some-id', reason: 'spam',
     details: 'aadhaar 1234 5678 9012',
-  })).status, 400, 'Aadhaar rejected in report details');
-  assert.equal((await post('/api/reports', {
-    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
-    details: 'pan ABCDE1234F',
-  })).status, 400, 'PAN rejected in report details');
+  })).status, 400, 'Aadhaar still rejected before anything is stored');
   const evil = await fetch(`${base}/api/reports`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
-    body: JSON.stringify({ target_type: 'blood_request', target_id: targetId, reason: 'spam' }),
+    body: JSON.stringify({ target_type: 'donor', target_id: 'some-id', reason: 'spam' }),
   });
-  assert.equal(evil.status, 403, 'CSRF origin guard on guest report');
-
-  const guest = await post('/api/reports', {
-    target_type: 'blood_request', target_id: targetId, reason: 'Fake request',
-    details: 'Phone off iruku',
-  });
-  assert.equal(guest.status, 201);
-  assert.equal(guest.json.report.status, 'open');
-  assert.equal(guest.json.report.reporter_user_id, null, 'guest reporter is null');
-  assert.equal(guest.json.report.reason, 'fake_request', 'reason normalised');
-  // Duplicate guard: same target + reason while open.
-  assert.equal((await post('/api/reports', {
-    target_type: 'blood_request', target_id: targetId, reason: 'fake_request',
-  })).status, 409);
-  const money = await post('/api/reports', {
-    target_type: 'blood-request', target_id: targetId, reason: 'money_asked',
-  }, { cookie: D.cookie });
-  assert.equal(money.status, 201);
-  assert.equal(money.json.report.reporter_user_id, D.id);
+  assert.equal(evil.status, 403, 'CSRF origin guard still applies');
 
   assert.equal((await get('/api/admin/reports')).status, 401);
   assert.equal((await get('/api/admin/reports', { cookie: B.cookie })).status, 403);
-  const queue = await get('/api/admin/reports', { cookie: A.cookie });
+  const queue = await get('/api/admin/reports?status=all', { cookie: A.cookie });
   assert.equal(queue.status, 200);
-  const queued = queue.json.reports.filter((x) => x.target_id === targetId);
-  assert.equal(queued.length, 2);
-  assert.equal(queued[0].target.hospital, 'Report Hospital');
-  assert.ok(!queue.text.includes('9876543999'), 'admin queue hides contact phone');
-
-  assert.equal((await patch(`/api/admin/reports/${money.json.report.id}`,
-    { action: 'delete' }, { cookie: A.cookie })).status, 400);
+  assert.deepEqual(queue.json.reports, [], 'legacy reports purged, queue empty');
   assert.equal((await patch('/api/admin/reports/nope',
     { action: 'resolve' }, { cookie: A.cookie })).status, 404);
-  const resolved = await patch(`/api/admin/reports/${money.json.report.id}`,
-    { action: 'resolve' }, { cookie: A.cookie });
-  assert.equal(resolved.json.report.status, 'resolved');
-  assert.equal((await patch(`/api/admin/reports/${money.json.report.id}`,
-    { action: 'dismiss' }, { cookie: A.cookie })).status, 409, 'already handled');
-  const dismissed = await patch(`/api/admin/reports/${guest.json.report.id}`,
-    { action: 'dismiss' }, { cookie: A.cookie });
-  assert.equal(dismissed.json.report.status, 'dismissed');
-
-  // remove_target on a donor deactivates them.
-  const donorReport = await post('/api/reports',
-    { target_type: 'donor', target_id: B.id, reason: 'spam' });
-  assert.equal(donorReport.status, 201);
-  const removed = await patch(`/api/admin/reports/${donorReport.json.report.id}`,
-    { action: 'remove_target' }, { cookie: A.cookie });
-  assert.equal(removed.json.report.status, 'removed');
-  assert.ok(!(await get('/api/donors')).json.donors.some((d) => d.user_id === B.id),
-    'reported donor removed from search');
-
-  // remove_target on a blood request deletes it from the board.
-  const reqReport = await post('/api/reports',
-    { target_type: 'blood_request', target_id: targetId, reason: 'wrong_number' });
-  await patch(`/api/admin/reports/${reqReport.json.report.id}`,
-    { action: 'remove_target' }, { cookie: A.cookie });
-  assert.ok(!(await get('/api/blood-requests?status=all')).json.requests
-    .some((x) => x.id === targetId), 'reported request removed');
-  const allReports = await get('/api/admin/reports?status=all', { cookie: A.cookie });
-  assert.ok(allReports.json.reports.length >= 4);
   assert.equal((await get('/api/admin/reports?status=bogus', { cookie: A.cookie })).status, 400);
 });
 
@@ -528,6 +348,11 @@ test('feedback: guest submit -> admin list + status patch', async () => {
   const idea = await post('/api/feedback',
     { category: 'idea', message: 'Tamil voice help add pannunga' });
   assert.equal(idea.status, 201);
+  // Legacy blood_report category maps to other (board removed, no error).
+  const legacy = await post('/api/feedback',
+    { category: 'blood_report', message: 'Old blood page feedback' });
+  assert.equal(legacy.status, 201);
+  assert.equal(legacy.json.feedback.category, 'other');
   // A UUID in free text must not false-positive as a PAN.
   assert.equal((await post('/api/feedback', {
     category: 'other',
@@ -549,13 +374,15 @@ test('feedback: guest submit -> admin list + status patch', async () => {
   assert.ok(readOnly.json.feedback.every((f) => f.status === 'read'));
 });
 
-test('admin stats extended fields', async () => {
+test('admin stats extended fields (no donor/request counts)', async () => {
   const stats = (await get('/api/admin/stats', { cookie: A.cookie })).json.stats;
-  for (const k of ['users', 'donors', 'verifiedDonors', 'openRequests', 'openReports',
-    'feedback', 'feedbackCount', 'donors_active', 'blood_requests_open']) {
+  for (const k of ['users', 'openReports', 'reports_open',
+    'feedback', 'feedbackCount', 'feedback_new', 'mood_checkins', 'trips', 'contacts']) {
     assert.equal(typeof stats[k], 'number', k);
   }
-  assert.ok(stats.verifiedDonors >= 1);
+  for (const k of ['donors', 'verifiedDonors', 'openRequests', 'blood_requests_open']) {
+    assert.ok(!(k in stats), k);
+  }
   assert.ok(stats.feedbackCount >= 2);
   assert.equal(stats.feedback, stats.feedbackCount);
 });
@@ -563,21 +390,13 @@ test('admin stats extended fields', async () => {
 test('rate limits on reports + feedback (separate server, low limits)', async () => {
   const { srv, url } = await start({ rateLimits: { auth: 100, write: 100, report: 2, feedback: 2 } });
   try {
-    const pw = randPw();
-    const reg = await req('POST', '/api/auth/register',
-      { body: { name: 'RL Admin', email: 'rl@test.example', password: pw } }, url);
-    const br = await req('POST', '/api/blood-requests', {
-      cookie: reg.cookie,
-      body: { blood_group: 'O+', units: 1, hospital: 'H', area: 'Tambaram', contact_phone: '9876543210' },
-    }, url);
-    const tid = br.json.request.id;
     for (const reason of ['fake_request', 'spam']) {
       assert.equal((await req('POST', '/api/reports',
-        { body: { target_type: 'blood_request', target_id: tid, reason } }, url)).status, 201);
+        { body: { target_type: 'donor', target_id: 'some-id', reason } }, url)).status, 410);
     }
     assert.equal((await req('POST', '/api/reports',
-      { body: { target_type: 'blood_request', target_id: tid, reason: 'wrong_number' } }, url)).status,
-      429, 'report rate limit');
+      { body: { target_type: 'donor', target_id: 'some-id', reason: 'wrong_number' } }, url)).status,
+      429, 'report rate limit still applies');
     for (const message of ['first feedback message', 'second feedback message']) {
       assert.equal((await req('POST', '/api/feedback',
         { body: { category: 'idea', message } }, url)).status, 201);
@@ -588,7 +407,7 @@ test('rate limits on reports + feedback (separate server, low limits)', async ()
   } finally { await stop(srv); }
 });
 
-test('legacy sqlite migration: additive columns, expiry backfill, restart persistence', async () => {
+test('legacy sqlite: startup purge deletes donor/request/report rows, account survives', async () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -598,7 +417,6 @@ test('legacy sqlite migration: additive columns, expiry backfill, restart persis
   const file = path.join(dir, 'app.db');
   const pw = randPw();
   const oldCreated = new Date(Date.now() - 10 * 86400e3).toISOString();
-  const freshCreated = new Date().toISOString();
   const raw = new DatabaseSync(file);
   raw.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
@@ -613,64 +431,117 @@ test('legacy sqlite migration: additive columns, expiry backfill, restart persis
     area TEXT NOT NULL, contact_phone TEXT NOT NULL,
     urgency TEXT NOT NULL DEFAULT 'urgent' CHECK (urgency IN ('normal','urgent','critical')),
     note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open'
-    CHECK (status IN ('open','fulfilled')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL);`);
+    CHECK (status IN ('open','fulfilled')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE reports (id TEXT PRIMARY KEY,
+    target_type TEXT NOT NULL CHECK (target_type IN ('donor','blood_request')),
+    target_id TEXT NOT NULL, reason TEXT NOT NULL, details TEXT NOT NULL DEFAULT '',
+    reporter_user_id TEXT REFERENCES users(id),
+    status TEXT NOT NULL DEFAULT 'open'
+      CHECK (status IN ('open','resolved','dismissed','removed')),
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL);`);
   raw.prepare('INSERT INTO users VALUES (?,?,?,?,?,?,?,?)')
     .run('legacy-admin', 'Legacy Admin', 'legacy@test.example', auth.hashPassword(pw),
       'admin', 'O+', 'Tambaram', oldCreated);
   raw.prepare('INSERT INTO donors VALUES (?,?,?,?,?,?,?,?,?,?)')
     .run('legacy-admin', 'O+', 'Tambaram', 'Chennai', '9876543210', 0,
       daysAgoDate(100), 1, oldCreated, oldCreated);
-  const insReq = raw.prepare('INSERT INTO blood_requests VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-  insReq.run('legacy-old-req', 'legacy-admin', 'O+', 1, 'Old Hospital', 'Tambaram',
-    '9876543210', 'urgent', '', 'open', oldCreated, oldCreated);
-  insReq.run('legacy-fresh-req', 'legacy-admin', 'O+', 1, 'Fresh Hospital', 'Tambaram',
-    '9876543210', 'urgent', '', 'open', freshCreated, freshCreated);
+  raw.prepare('INSERT INTO blood_requests VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+    .run('legacy-req', 'legacy-admin', 'O+', 1, 'Old Hospital', 'Tambaram',
+      '9876543210', 'urgent', '', 'open', oldCreated, oldCreated);
+  raw.prepare('INSERT INTO reports VALUES (?,?,?,?,?,?,?,?,?)')
+    .run('legacy-report', 'donor', 'legacy-admin', 'spam', 'call 9876543210',
+      null, 'open', oldCreated, oldCreated);
   raw.close();
 
   let srv; let url;
   try {
     ({ srv, url } = await start({ dbPath: file }));
-    const donors = (await req('GET', '/api/donors', {}, url)).json.donors;
-    assert.equal(donors.length, 1);
-    assert.equal(donors[0].verified, false, 'legacy donor defaults unverified');
-    assert.equal(donors[0].eligible90, true);
-    const board = (await req('GET', '/api/blood-requests', {}, url)).json.requests;
-    assert.deepEqual(board.map((x) => x.id), ['legacy-fresh-req'],
-      'expired legacy request excluded from public board');
-    const expired = (await req('GET', '/api/blood-requests?status=expired', {}, url)).json.requests;
-    assert.deepEqual(expired.map((x) => x.id), ['legacy-old-req']);
-    assert.equal(expired[0].expired, true);
-    assert.equal(Date.parse(expired[0].expiresAt) - Date.parse(oldCreated), 7 * 86400e3,
-      'legacy expiry backfilled as created_at + 7d');
-    // Renew revives the expired legacy request.
+    assert.equal((await req('GET', '/api/donors', {}, url)).status, 410);
+    assert.equal((await req('GET', '/api/blood-requests?status=all', {}, url)).status, 410);
     const login = await req('POST', '/api/auth/login',
       { body: { email: 'legacy@test.example', password: pw } }, url);
-    assert.equal(login.status, 200);
-    const renewed = await req('POST', '/api/blood/requests/legacy-old-req/renew',
-      { cookie: login.cookie, body: {} }, url);
-    assert.equal(renewed.status, 200);
-    assert.equal(renewed.json.request.expired, false);
-    assert.equal((await req('GET', '/api/blood-requests', {}, url)).json.requests.length, 2);
-    // New tables work on the migrated file; verify persists across restart.
-    await req('PATCH', '/api/admin/donors/legacy-admin/verify',
-      { cookie: login.cookie, body: { verified: true } }, url);
+    assert.equal(login.status, 200, 'account itself survives the purge');
+    const queue = await req('GET', '/api/admin/reports?status=all',
+      { cookie: login.cookie }, url);
+    assert.deepEqual(queue.json.reports, [], 'legacy report purged');
+    assert.ok(!queue.text.includes('9876543210'));
     await req('POST', '/api/feedback',
       { body: { category: 'idea', message: 'legacy feedback message' } }, url);
-    await stop(srv);
+    await stop(srv); srv = null;
+    // Rows are really gone from the file; tables remain (empty) for rollback.
+    const check = new DatabaseSync(file, { readOnly: true });
+    for (const table of ['donors', 'blood_requests', 'reports']) {
+      assert.equal(check.prepare(`SELECT COUNT(*) AS c FROM ${table}`).get().c, 0, table);
+    }
+    assert.equal(check.prepare('SELECT COUNT(*) AS c FROM users').get().c, 1);
+    check.close();
+    // Restart: feedback persists, purge is idempotent, stats stay clean.
     ({ srv, url } = await start({ dbPath: file }));
-    const donors2 = (await req('GET', '/api/donors', {}, url)).json.donors;
-    assert.equal(donors2[0].verified, true, 'verified survives restart');
     const login2 = await req('POST', '/api/auth/login',
       { body: { email: 'legacy@test.example', password: pw } }, url);
     const fb = await req('GET', '/api/admin/feedback', { cookie: login2.cookie }, url);
     assert.equal(fb.json.feedback.length, 1, 'feedback survives restart');
     const stats = await req('GET', '/api/admin/stats', { cookie: login2.cookie }, url);
-    assert.equal(stats.json.stats.openRequests, 2);
-    assert.equal(stats.json.stats.verifiedDonors, 1);
+    assert.equal(stats.json.stats.users, 1);
+    assert.ok(!('donors' in stats.json.stats) && !('openRequests' in stats.json.stats));
   } finally {
     if (srv) await stop(srv);
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('account export + self-serve deletion (password-confirmed)', async () => {
+  const pw = randPw();
+  const reg = await post('/api/auth/register',
+    { name: 'User E', email: 'user-e@test.example', password: pw, blood_group: 'A+', area: 'Tambaram' });
+  assert.equal(reg.status, 201);
+  const cookie = reg.cookie;
+  await post('/api/contacts', { name: 'Amma', relation: 'Amma', phone: '9876543210' }, { cookie });
+  await post('/api/mood', { mood_score: 4, note: 'Export check', sleep_hours: 7 }, { cookie });
+  await post('/api/trips', { from_place: 'Tambaram', to_place: 'Chromepet', vehicle_number: 'TN11AB1234' }, { cookie });
+
+  assert.equal((await get('/api/profile/export')).status, 401, 'guest cannot export');
+  const exp = await get('/api/profile/export', { cookie });
+  assert.equal(exp.status, 200);
+  assert.match(exp.headers.get('content-disposition') || '', /attachment.*uyir-nanban-my-data\.json/);
+  assert.equal(exp.json.user.email, 'user-e@test.example');
+  assert.equal(exp.json.contacts.length, 1);
+  assert.equal(exp.json.mood.length, 1);
+  assert.equal(exp.json.mood[0].note, 'Export check');
+  assert.equal(exp.json.trips.length, 1);
+  assert.ok(exp.json.exported_at);
+  assert.ok(!/password|scrypt|token/i.test(exp.text), 'no password hash or session in export');
+  // Another user exports only their own data.
+  const expB = await get('/api/profile/export', { cookie: B.cookie });
+  assert.equal(expB.json.user.email, B.email);
+  assert.ok(!expB.text.includes('user-e@test.example'));
+
+  // Wrong / missing password: nothing is deleted.
+  assert.equal((await post('/api/profile/delete', {}, { cookie })).status, 400);
+  const wrong = await post('/api/profile/delete', { password: 'WrongPass9' }, { cookie });
+  assert.equal(wrong.status, 401);
+  assert.match(wrong.json.error, /not deleted/);
+  const wrongTa = await post('/api/profile/delete?lang=ta', { password: 'WrongPass9' }, { cookie });
+  assert.equal(wrongTa.status, 401);
+  assert.match(wrongTa.json.error, /[\u0B80-\u0BFF]/);
+  assert.equal((await get('/api/auth/me', { cookie })).json.user.email, 'user-e@test.example',
+    'still logged in after wrong password');
+
+  const delRes = await post('/api/profile/delete', { password: pw }, { cookie });
+  assert.equal(delRes.status, 200);
+  assert.equal(delRes.json.ok, true);
+  assert.match(delRes.setCookie, /Max-Age=0/, 'session cookie cleared');
+  assert.equal((await get('/api/auth/me', { cookie })).json.user, null,
+    'old session no longer works');
+  assert.equal((await get('/api/profile/export', { cookie })).status, 401);
+  assert.equal((await post('/api/auth/login',
+    { email: 'user-e@test.example', password: pw })).status, 401, 'cannot log in after deletion');
+  // Other accounts are untouched; the email can register again (row is gone).
+  assert.equal((await get('/api/auth/me', { cookie: B.cookie })).json.user.email, B.email);
+  const again = await post('/api/auth/register',
+    { name: 'User E2', email: 'user-e@test.example', password: randPw() });
+  assert.equal(again.status, 201);
+  assert.equal(again.json.user.role, 'user');
 });
 
 
@@ -717,18 +588,22 @@ test('i18n: emergency + nearby API return English/Tamil only, no tanglish fields
 });
 
 test('i18n: API errors in selected language (?lang, X-Language), English default', async () => {
-  const en = await get('/api/donors?group=X%2B');
-  assert.equal(en.status, 400);
-  assert.match(en.json.error, /Blood group is not valid/);
-  const ta = await get('/api/donors?group=X%2B&lang=ta');
+  const en = await get('/api/donors');
+  assert.equal(en.status, 410);
+  assert.match(en.json.error, /donor list and blood request board have been removed/);
+  const ta = await get('/api/donors?lang=ta');
+  assert.equal(ta.status, 410);
   assert.match(ta.json.error, TAMIL_RE);
   assert.ok(!TANGLISH_WORDS.test(ta.json.error));
-  const hdr = await req('GET', '/api/donors?group=X%2B',
-    { headers: { 'X-Language': 'ta' } });
+  const hdr = await req('GET', '/api/blood-requests', { headers: { 'X-Language': 'ta' } });
+  assert.equal(hdr.status, 410);
   assert.match(hdr.json.error, TAMIL_RE);
   const guestTa = await get('/api/contacts?lang=ta');
   assert.equal(guestTa.status, 401);
   assert.match(guestTa.json.error, TAMIL_RE);
+  const badGroup = await patch('/api/profile?lang=ta', { blood_group: 'X+' }, { cookie: A.cookie });
+  assert.equal(badGroup.status, 400);
+  assert.match(badGroup.json.error, TAMIL_RE);
 });
 
 test('i18n: low-mood support message has message_ta/message_en only', async () => {
@@ -762,4 +637,195 @@ test('i18n: homepage, manifest and app.js show English/Tamil only', async () => 
     'மாணவர் மனம்', 'இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?', 'Student Mind']) {
     assert.ok(app.text.includes(t), t);
   }
+  // v1.2 web: direct call, Women SOS, Singappen Nearby, fake call, Live SOS.
+  for (const t of ['Version 1.2', 'Tap 1091 / 181 / 108 = straight call', 'dialer opens ready', 'liveSosStatus', 'location_denied', 'WhatsApp SOS', 'SMS SOS',
+    'Nearby Police Station', 'Nearby Singappen / Help', 'NOT auto-sent to Singappen',
+    'Ringtone even in silent', 'Start Fake Call', 'scheduleFakeCall', 'cancelFakeCall',
+    'openWhatsApp', 'openMapsQuery', 'directCall', 'setLang',
+    'One-time pin', 'Live location', 'Start Live SOS', 'Stop Live SOS', 'startLiveSos',
+    'Live SOS server is not ready yet', '/api/live-sos', 'uyir_guest_trusted',
+    'நீங்கள் தான் அனுப்ப வேண்டும்', 'அமைதி நிலையிலும் ரிங்டோன் ஒலிக்கும்']) {
+    assert.ok(app.text.includes(t), t);
+  }
+});
+
+// ---------- Live SOS (v1.2, guest live location) ----------
+const liveCreate = (o, origin) => req('POST', '/api/live-sos', { body: {}, ...(o || {}) }, origin || base);
+const livePoint = (s, body, token, origin) => req('POST', `/api/live-sos/${s.sessionId}/point`,
+  { body, headers: token ? { 'x-live-owner': token } : {} }, origin || base);
+const liveStop = (s, token, origin) => req('POST', `/api/live-sos/${s.sessionId}/stop`,
+  { body: {}, headers: token ? { 'x-live-owner': token } : {} }, origin || base);
+
+test('live sos: guest create, view before first point, hashes only stored', async () => {
+  const before = Date.now();
+  const r = await liveCreate();
+  assert.equal(r.status, 201);
+  const s = r.json;
+  assert.deepEqual(Object.keys(s).sort(), ['expiresAt', 'ownerToken', 'sessionId', 'viewerToken']);
+  for (const tok of [s.ownerToken, s.viewerToken]) {
+    assert.match(tok, /^[A-Za-z0-9_-]{43}$/, '32 random bytes, base64url');
+  }
+  assert.notEqual(s.ownerToken, s.viewerToken);
+  const ttl = new Date(s.expiresAt).getTime() - before;
+  assert.ok(ttl > 2 * 3600e3 - 5000 && ttl <= 2 * 3600e3 + 5000, `2h expiry, got ${ttl}ms`);
+
+  const view = await get(`/api/live-sos/view/${s.viewerToken}`);
+  assert.equal(view.status, 200);
+  assert.deepEqual(view.json, {
+    active: true, lat: null, lng: null, accuracy: null, battery: null,
+    updatedAt: null, expiresAt: s.expiresAt,
+  });
+  assert.ok(!view.text.includes(s.sessionId), 'viewer never sees sessionId');
+  assert.ok(!view.text.includes(s.ownerToken), 'viewer never sees owner token');
+
+  const row = await server.db.getLiveSosById(s.sessionId);
+  assert.equal(row.owner_hash, crypto.createHash('sha256').update(s.ownerToken).digest('hex'));
+  assert.equal(row.viewer_hash, crypto.createHash('sha256').update(s.viewerToken).digest('hex'));
+  assert.ok(!JSON.stringify(row).includes(s.ownerToken), 'raw owner token not stored');
+  assert.ok(!JSON.stringify(row).includes(s.viewerToken), 'raw viewer token not stored');
+});
+
+test('live sos: point update replaces latest only, viewer sees it', async () => {
+  const s = (await liveCreate()).json;
+  const p1 = await livePoint(s, { lat: 13.0827, lng: 80.2707, accuracy: 12.5, battery: 64 }, s.ownerToken);
+  assert.equal(p1.status, 200);
+  assert.equal(p1.json.active, true);
+  assert.ok(p1.json.updatedAt);
+  let view = await get(`/api/live-sos/view/${s.viewerToken}`);
+  assert.equal(view.json.lat, 13.0827);
+  assert.equal(view.json.lng, 80.2707);
+  assert.equal(view.json.accuracy, 12.5);
+  assert.equal(view.json.battery, 64);
+  assert.equal(view.json.updatedAt, p1.json.updatedAt);
+
+  // Second point overwrites the first (no trail is kept anywhere).
+  const p2 = await livePoint(s, { lat: 13.09, lng: 80.28 }, s.ownerToken);
+  assert.equal(p2.status, 200);
+  view = await get(`/api/live-sos/view/${s.viewerToken}`);
+  assert.equal(view.json.lat, 13.09);
+  assert.equal(view.json.accuracy, null, 'omitted accuracy clears to null');
+  assert.equal(view.json.battery, null);
+  const row = await server.db.getLiveSosById(s.sessionId);
+  assert.equal(row.lat, 13.09);
+});
+
+test('live sos: viewer isolation — wrong/viewer token cannot update or stop', async () => {
+  const s = (await liveCreate()).json;
+  await livePoint(s, { lat: 13.08, lng: 80.27 }, s.ownerToken);
+  assert.equal((await get('/api/live-sos/view/not-a-real-token')).status, 404);
+  assert.equal((await get(`/api/live-sos/view/${s.ownerToken}`)).status, 404,
+    'owner token is not a viewer token');
+  const pt = { lat: 1, lng: 1 };
+  assert.equal((await livePoint(s, pt, s.viewerToken)).status, 401, 'viewer cannot post point');
+  assert.equal((await liveStop(s, s.viewerToken)).status, 401, 'viewer cannot stop');
+  assert.equal((await livePoint(s, pt, 'wrong-owner-token')).status, 401);
+  assert.equal((await livePoint(s, pt, null)).status, 401, 'missing owner header');
+  assert.equal((await liveStop(s, null)).status, 401);
+  const unknown = { sessionId: crypto.randomUUID() };
+  assert.equal((await livePoint(unknown, pt, s.ownerToken)).status, 404);
+  assert.equal((await liveStop(unknown, s.ownerToken)).status, 404);
+  // Nothing changed by the rejected calls.
+  const view = await get(`/api/live-sos/view/${s.viewerToken}`);
+  assert.equal(view.json.active, true);
+  assert.equal(view.json.lat, 13.08);
+});
+
+test('live sos: point validation rejects bad coordinates/accuracy/battery', async () => {
+  const s = (await liveCreate()).json;
+  const badPoints = [
+    { lat: 90.0001, lng: 80 }, { lat: -91, lng: 80 },
+    { lat: 13, lng: 180.5 }, { lat: 13, lng: -181 },
+    { lat: '13.08', lng: 80.27 }, { lat: 13.08 },
+    { lng: 80.27 }, {},
+    { lat: 13, lng: 80, accuracy: -1 },
+    { lat: 13, lng: 80, accuracy: 'high' },
+    { lat: 13, lng: 80, battery: 101 },
+    { lat: 13, lng: 80, battery: -1 },
+    { lat: 13, lng: 80, battery: 50.5 },
+    { lat: true, lng: 80 },
+  ];
+  for (const body of badPoints) {
+    assert.equal((await livePoint(s, body, s.ownerToken)).status, 400, JSON.stringify(body));
+  }
+  const ta = await req('POST', `/api/live-sos/${s.sessionId}/point?lang=ta`,
+    { body: { lat: 999, lng: 80 }, headers: { 'x-live-owner': s.ownerToken } });
+  assert.equal(ta.status, 400);
+  assert.match(ta.json.error, TAMIL_RE, 'validation error in Tamil when asked');
+  // Edge values are valid.
+  assert.equal((await livePoint(s, { lat: 90, lng: 180, accuracy: 0, battery: 0 }, s.ownerToken)).status, 200);
+  assert.equal((await livePoint(s, { lat: -90, lng: -180, battery: 100 }, s.ownerToken)).status, 200);
+});
+
+test('live sos: stop purges location, viewer + point get 410, stop idempotent', async () => {
+  const s = (await liveCreate()).json;
+  await livePoint(s, { lat: 13.0827, lng: 80.2707, accuracy: 9, battery: 55 }, s.ownerToken);
+  const stop = await liveStop(s, s.ownerToken);
+  assert.equal(stop.status, 200);
+  assert.deepEqual(stop.json, { ok: true, active: false });
+
+  const view = await get(`/api/live-sos/view/${s.viewerToken}`);
+  assert.equal(view.status, 410);
+  assert.equal(view.json.active, false);
+  assert.ok(!view.text.includes('13.0827'), 'no location after stop');
+  assert.equal((await livePoint(s, { lat: 13, lng: 80 }, s.ownerToken)).status, 410);
+  assert.equal((await liveStop(s, s.ownerToken)).status, 200, 'second stop still ok (retry-safe)');
+  const ta = await get(`/api/live-sos/view/${s.viewerToken}?lang=ta`);
+  assert.equal(ta.status, 410);
+  assert.match(ta.json.error, TAMIL_RE);
+
+  const row = await server.db.getLiveSosById(s.sessionId);
+  assert.ok(row.stopped_at, 'tombstone kept for 410');
+  assert.equal(row.lat, null); assert.equal(row.lng, null);
+  assert.equal(row.accuracy, null); assert.equal(row.battery, null);
+});
+
+test('live sos: expiry answers 410 and purges location (short-TTL server)', async () => {
+  const { srv, url } = await start({ liveSosTtlMs: 60 });
+  try {
+    const s = (await liveCreate(null, url)).json;
+    assert.equal((await livePoint(s, { lat: 13.08, lng: 80.27, battery: 40 }, s.ownerToken, url)).status, 200);
+    await new Promise((r) => setTimeout(r, 120));
+    const view = await req('GET', `/api/live-sos/view/${s.viewerToken}`, {}, url);
+    assert.equal(view.status, 410);
+    assert.equal(view.json.active, false);
+    assert.ok(!view.text.includes('13.08'), 'no location after expiry');
+    assert.equal((await livePoint(s, { lat: 13, lng: 80 }, s.ownerToken, url)).status, 410);
+    assert.equal((await liveStop(s, s.ownerToken, url)).status, 410);
+    const row = await srv.db.getLiveSosById(s.sessionId);
+    assert.equal(row.lat, null, 'location purged on expired access');
+    assert.equal(row.battery, null);
+  } finally { await stop(srv); }
+});
+
+test('live sos: create rate limit (separate server, low limit)', async () => {
+  const { srv, url } = await start({ rateLimits: { liveSos: 2 } });
+  try {
+    assert.equal((await liveCreate(null, url)).status, 201);
+    assert.equal((await liveCreate(null, url)).status, 201);
+    assert.equal((await liveCreate(null, url)).status, 429);
+  } finally { await stop(srv); }
+});
+
+test('live sos: viewer page serves live.html, CSP scoped to that route only', async () => {
+  const s = (await liveCreate()).json;
+  const page = await get(`/live/${s.viewerToken}`);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Live SOS location/);
+  assert.match(page.text, /நேரடி SOS இருப்பிடம்/);
+  assert.match(page.text, /tel:112/);
+  assert.match(page.text, /maps\.google\.com\/maps\?q=/); assert.ok(!/openstreetmap|leaflet/i.test(page.text), 'viewer uses Google Maps only');
+  assert.match(page.text, /setInterval\(poll, 10000\)/, 'polls view API every 10s');
+  assert.ok(!TANGLISH_WORDS.test(page.text), 'no Tanglish in viewer page');
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+  const csp = page.headers.get('content-security-policy');
+  assert.match(csp, /frame-src https:\/\/maps\.google\.com/);
+  assert.match(csp, /script-src 'self' 'unsafe-inline'/, 'inline viewer JS allowed here');
+  // Every other page keeps the strict CSP (no inline, no framing).
+  const home = await get('/');
+  const homeCsp = home.headers.get('content-security-policy');
+  assert.ok(!homeCsp.includes('unsafe-inline'), 'homepage CSP unchanged');
+  assert.ok(!homeCsp.includes('maps.google'), 'homepage CSP has no map frame allowance');
+  // Unknown token still gets the page (it shows not-found from the API).
+  assert.equal((await get('/live/definitely-not-a-token')).status, 200);
+  assert.equal((await get('/live')).status, 404);
 });

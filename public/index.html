@@ -4,37 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uyir Nanban by CodeQor — Emergency, Women Safe, Blood, Student Mind Help</title>
-<meta name="description" content="One app: emergency call 112, road accident first help, women safe trip, nearby help, blood donor help, student mind support. No login for emergency help. அவசர உதவிக்கு உள்நுழைவு தேவையில்லை.">
-<meta name="theme-color" content="#F6F5FB">
+<meta name="description" content="One app: emergency call 112, Singappen Force 1091, road accident first help, women safe trip, nearby help, official blood help 104, student mind support. No login for emergency help. அவசர உதவிக்கு உள்நுழைவு தேவையில்லை.">
+<meta name="theme-color" content="#0D0B1E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-route="home">
 <a class="skip-link" href="tel:112" id="skipLink">Skip to emergency call — 112 · அவசர அழைப்பு 112</a>
 
+<!-- Approved design header: title + Tamil subtitle + தமிழ் toggle pill.
+     Account lives in the bottom nav; dark-mode switch lives in Account > Settings. -->
 <header class="topbar">
   <a class="brand" href="#/home" aria-label="Uyir Nanban — Home">
-    <span class="brand-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5L12 3z"/><path d="M12 17s-3.4-2.2-3.4-4.4c0-1.2.9-2.1 2-2.1.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8 1.1 0 2 .9 2 2.1C15.4 14.8 12 17 12 17z"/></svg></span>
-    <span class="brand-text"><strong>Uyir Nanban</strong><small>by CodeQor</small></span>
+    <span class="brand-text"><strong>Uyir Nanban</strong><small>உயிர் நண்பன் · CodeQor</small></span>
   </a>
   <div class="top-actions">
-    <button id="langToggle" class="chip-btn" type="button" aria-label="Language: தமிழ்">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+    <button id="langToggle" class="chip-btn lang-pill" type="button" aria-label="Language: தமிழ்">
       <span id="langLabel">தமிழ்</span>
     </button>
-    <button id="themeToggle" class="chip-btn" type="button" aria-label="Dark mode">
-      <span id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></span>
-      <span id="themeLabel">Dark</span>
-    </button>
-    <a id="accountChip" class="chip-btn" href="#/account">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
-      <span id="accountLabel">Login</span>
-    </a>
   </div>
 </header>
 
@@ -57,25 +49,36 @@
 <main id="app" class="wrap">
   <!-- Static emergency home: works before JS, with JS disabled, and offline. JS enhances/replaces it. -->
   <section id="staticHome" aria-label="Emergency">
-    <p class="guest-strip">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5L12 3z"/><path d="M9 11.5l2 2 4-4.5"/></svg>
-      <span>No login needed. Emergency help is for everyone, always. · உள்நுழைவு தேவையில்லை. அவசர உதவி எல்லோருக்கும், எப்போதும்.</span>
-    </p>
-    <a class="sos-hero" href="tel:112" aria-label="Call 112 — Police, Fire, Ambulance · 112-ஐ அழைக்கவும்">
-      <span class="sos-hero-main">
-        <span class="sos-eyebrow">IN DANGER · ஆபத்தில் இருந்தால்</span>
-        <span class="sos-number">112</span>
-        <span class="sos-label">Police / Fire / Ambulance — tap to call · அழைக்கத் தட்டவும்</span>
-      </span>
-      <span class="sos-phone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg></span>
-    </a>
-    <p class="sos-micro">112 is the first number. Free, 24 hours. · 112 தான் முதல் எண். இலவசம், 24 மணி நேரமும்.</p>
+    <div class="home-top">
+      <a class="sos-hero home-sos" href="tel:112" aria-label="Call 112 — Police, Fire, Ambulance · 112-ஐ அழைக்கவும்">
+        <span class="sos-hero-main">
+          <span class="sos-eyebrow">IN DANGER? CALL FIRST</span>
+          <span class="sos-number">112</span>
+          <span class="sos-label">Police · Fire</span>
+        </span>
+        <span class="sos-call-btn">CALL NOW</span>
+      </a>
+      <h2 class="home-help-heading">What help do you need?</h2>
+      <div class="home-tiles">
+        <a class="home-tile" href="#/accident"><span class="home-dot dot-amber" aria-hidden="true"></span><strong>Road Accident</strong><small>First 10 minutes · CPR</small></a>
+        <a class="home-tile" href="#/women"><span class="home-dot dot-cyan" aria-hidden="true"></span><strong>Women Safe</strong><small>Check-in · Fake call</small></a>
+        <a class="home-tile" href="#/blood"><span class="home-dot dot-pink" aria-hidden="true"></span><strong>Blood Help</strong><small>104 · Blood bank · Hospital</small></a>
+        <a class="home-tile" href="#/manasu"><span class="home-dot dot-lavender" aria-hidden="true"></span><strong>Student Mind</strong><small>Breathing · Support</small></a>
+      </div>
+      <div class="home-strip">
+        <a href="tel:1091" aria-label="Call Singappen Force 1091">Singappen Force 1091</a>
+        <a href="tel:181" aria-label="Call 181 Women Helpline">181 Women</a>
+        <a href="tel:108" aria-label="Call 108 Ambulance">108 Ambulance</a>
+        <a href="tel:14416" aria-label="Call 14416 Tele-MANAS mental health helpline">14416</a>
+      </div>
+      <p class="tap-call-note">Tap 1091 / 181 / 108 = straight call (permission first time only). 112: dialer opens ready, you tap Call — Android rule. · 1091 / 181 / 108 தட்டினால் நேரடி அழைப்பு (முதல் முறை மட்டும் அனுமதி). 112: டயலர் தயாராகத் திறக்கும், நீங்கள் அழைப்பைத் தட்ட வேண்டும் — Android விதி.</p>
+      <p class="home-safety">No login needed · 112 free, 24 hours · This app does not replace emergency services</p>
+    </div>
     <div class="call-grid">
-      <a class="call-card" href="tel:108"><span class="call-num">108</span><span class="call-label">Ambulance (accident / life threat) · ஆம்புலன்ஸ்</span></a>
-      <a class="call-card" href="tel:181"><span class="call-num">181</span><span class="call-label">Women Helpline — danger or harassment · பெண்கள் உதவி எண்</span></a>
+      <a class="call-card" href="tel:1091"><span class="call-num">1091</span><span class="call-label">Singappen Force — Tamil Nadu Police women safety · சிங்கப்பெண் படை</span></a>
+      <a class="call-card" href="tel:104"><span class="call-num">104</span><span class="call-label">TN Health Helpline — medical / blood help guidance · தமிழ்நாடு சுகாதார உதவி எண்</span></a>
       <a class="call-card" href="tel:1098"><span class="call-num">1098</span><span class="call-label">Child Helpline — child in danger · குழந்தைகள் உதவி எண்</span></a>
       <a class="call-card" href="tel:1930"><span class="call-num">1930</span><span class="call-label">Cyber fraud — money lost online, call at once · இணைய மோசடி</span></a>
-      <a class="call-card" href="tel:14416"><span class="call-num">14416</span><span class="call-label">Tele-MANAS — mental distress, stress, loneliness · மனக் கஷ்டம்</span></a>
     </div>
     <noscript><p class="card">The full app needs JavaScript, but the emergency numbers above work — tap to call. In danger, call 112 first. · முழுச் செயலிக்கு JavaScript தேவை, ஆனால் மேலுள்ள அவசர எண்கள் வேலை செய்யும் — அழைக்கத் தட்டவும். ஆபத்தில் முதலில் 112-ஐ அழைக்கவும்.</p></noscript>
   </section>
@@ -110,7 +113,7 @@
   </a>
   <a href="#/manasu" data-route="manasu" class="nav-item">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8C4 7 6 5 8.4 5c1.5 0 2.9.8 3.6 2 .7-1.2 2.1-2 3.6-2C18 5 20 7 20 9.8c0 5.7-8 10.7-8 10.7z"/><path d="M6.5 12h3l1.3-2.6 2 4.4 1.3-1.8h3.4"/></svg></span>
-    <span class="nav-label" data-nav-label="manasu">Student Mind</span>
+    <span class="nav-label" data-nav-label="manasu">Mind</span>
   </a>
   <a href="#/account" data-route="account" class="nav-item">
     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>
