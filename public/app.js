@@ -1056,13 +1056,24 @@ function sendWomenSos(channel) {
 }
 /* ---- Live SOS ---- */
 let liveWatchId = null; let liveLastPostAt = 0; let liveTickTimer = null;
-async function liveApi(path, { method = 'POST', body, owner } = {}) {
+function uyirDeviceId() {
+  let id = store.get('uyir_device_id', '');
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    store.set('uyir_device_id', id);
+  }
+  return id;
+}
+async function liveApi(path, { method = 'POST', body, owner, timeoutMs = 15000 } = {}) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
     const res = await fetch(`${liveApiBase()}${path}`, {
       method, signal: ctrl ? ctrl.signal : undefined,
       headers: { 'Content-Type': 'application/json', 'X-Language': state.lang,
+        'x-device-id': uyirDeviceId(),
         ...(owner ? { 'x-live-owner': owner } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -1120,8 +1131,13 @@ function renderLiveSos() {
             'On the website you must keep this page open — closing it stops the updates.')}</p>
       <button type="button" class="btn sos block" id="liveSosStart">${L('Live SOS தொடங்கவும்', 'Start Live SOS')}</button>
       <p class="small sos-status" id="liveSosStatus" aria-live="polite"></p>
+      <p class="small sos-dim">${L('சேவையகம் இணைய நேரம் ஆனால் காத்திருக்க வேண்டாம் — ஒரு முறை இருப்பிடத்தை உடனே அனுப்பவும்:',
+        'If the server takes time to connect, do not wait — send a one-time pin right away:')}</p>
+      <button type="button" class="btn whatsapp block" id="livePinFallback">${icon('message')} ${L('ஒரு முறை இருப்பிடம் — WhatsApp SOS', 'One-time pin — WhatsApp SOS')}</button>
     </div>`;
     $('#liveSosStart').addEventListener('click', startLiveSosFlow);
+    const pinFb = $('#livePinFallback');
+    if (pinFb) pinFb.addEventListener('click', () => { setWomenSosMode('pin'); sendWomenSos('wa'); });
   }
   refreshWomenSos();
 }
@@ -1171,9 +1187,17 @@ function stopLiveWatch() {
 }
 async function startLiveSosFlow() {
   const btn = $('#liveSosStart'); const status = $('#liveSosStatus');
-  setBusy(btn, true, L('தொடங்குகிறது…', 'Starting…'));
+  setBusy(btn, true, L('சேவையகம் இணைகிறது…', 'Connecting to server…'));
+  if (status) status.textContent = L(
+    'சேவையகம் இணைகிறது — சிறிது காத்திருக்கவும். முதல் முறை சேவையகம் விழித்தெழ 30-60 வினாடிகள் ஆகலாம். காத்திருக்க முடியாவிட்டால் கீழே உள்ள ஒரு முறை இருப்பிட WhatsApp SOS-ஐப் பயன்படுத்தவும்.',
+    'Connecting to server — please wait. First time the server may wake up and take 30-60 seconds. If you cannot wait, use the one-time pin WhatsApp SOS below.');
+  const wakeTimer = setTimeout(() => {
+    if (status) status.textContent = L(
+      'இன்னும் சேவையகம் இணைகிறது… இந்தப் பக்கத்தை மூடாதீர்கள். அவசரம் என்றால் ஒரு முறை இருப்பிட WhatsApp SOS-ஐ இப்போதே அனுப்பவும், பிறகு Live SOS-ஐ மீண்டும் முயலவும்.',
+      'Still connecting to the server… do not close this page. If it is urgent, send the one-time pin WhatsApp SOS now, then try Live SOS again.');
+  }, 12000);
   try {
-    const data = await liveApi('/api/live-sos', { body: { lang: state.lang } });
+    const data = await liveApi('/api/live-sos', { body: { lang: state.lang }, timeoutMs: 75000 });
     if (!data.sessionId || !data.ownerToken || !data.viewerToken) throw new Error('bad response');
     const live = { sessionId: data.sessionId, ownerToken: data.ownerToken, viewerToken: data.viewerToken,
       expiresAt: data.expiresAt || new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
@@ -1184,9 +1208,11 @@ async function startLiveSosFlow() {
     startLiveWatch(live);
     ensureWomenSosLocation(() => refreshWomenSos());
     renderLiveSos();
+    clearTimeout(wakeTimer);
     setWomenSosStatus(L('Live SOS தொடங்கியது. இப்போது WhatsApp SOS / SMS SOS தட்டி இணைப்பை அனுப்பவும் — Send நீங்கள் தான் தட்ட வேண்டும், அதன் பிறகு இருப்பிடம் தானாகப் புதுப்பிக்கும்.',
       'Live SOS started. Now tap WhatsApp SOS / SMS SOS to send the link — you tap Send once, then the location updates automatically.'));
   } catch {
+    clearTimeout(wakeTimer);
     setBusy(btn, false);
     const msg = L('Live SOS சேவையகம் இன்னும் தயாராக இல்லை (Live SOS server innum ready illa). பொய் live காட்ட மாட்டோம் — ஒரு முறை இருப்பிடத்தை WhatsApp-இல் அனுப்பவும்.',
       'Live SOS server is not ready yet (Live SOS server innum ready illa). We will not fake a live location — send a one-time WhatsApp pin instead.');

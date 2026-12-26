@@ -47,6 +47,13 @@ const STATIC_FILES = {
   '/manifest.webmanifest': { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
   '/sw.js': { file: 'sw.js', type: 'text/javascript; charset=utf-8' },
   '/icon.svg': { file: 'icon.svg', type: 'image/svg+xml' },
+  // Clean public legal routes (Play privacy + account-deletion URLs).
+  '/privacy': { file: 'privacy.html', type: 'text/html; charset=utf-8' },
+  '/privacy.html': { file: 'privacy.html', type: 'text/html; charset=utf-8' },
+  '/delete-account': { file: 'delete-account.html', type: 'text/html; charset=utf-8' },
+  '/delete-account.html': { file: 'delete-account.html', type: 'text/html; charset=utf-8' },
+  '/delete-account.js': { file: 'delete-account.js', type: 'text/javascript; charset=utf-8' },
+  '/legal.css': { file: 'legal.css', type: 'text/css; charset=utf-8' },
 };
 const MAX_BODY = 32 * 1024;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -224,14 +231,32 @@ async function createServer(options = {}) {
     ? Number(options.liveSosTtlMs) : 2 * 60 * 60 * 1000;
 
   const buckets = new Map();
-  function rateLimited(req, kind, limit) {
-    const key = `${kind}:${req.socket.remoteAddress || 'unknown'}`;
+  function bucketHit(key, limit) {
     const nowMs = Date.now();
-    let arr = (buckets.get(key) || []).filter((t) => nowMs - t < 60_000);
+    let arr = (buckets.get(key) || []).filter((ts) => nowMs - ts < 60_000);
     if (arr.length >= limit) { buckets.set(key, arr); return true; }
     arr.push(nowMs); buckets.set(key, arr);
     if (buckets.size > 5000) buckets.clear();
     return false;
+  }
+  // Rate limits are per user / session / device first, NOT per IP: a
+  // whole hostel or college shares one WiFi IP, and one person's limit
+  // must not block everyone else's Live SOS or login. The IP bucket is
+  // only a much higher backstop against abuse from one address.
+  // identity: stable per-person key (user id, account email, Live SOS
+  // session id, viewer token hash, or the app's device id). Without an
+  // identity (guest feedback/report) the IP bucket is the limit.
+  function rateLimited(req, kind, limit, identity) {
+    const ip = req.socket.remoteAddress || 'unknown';
+    if (identity) {
+      if (bucketHit(`${kind}:id:${identity}`, limit)) return true;
+      return bucketHit(`${kind}:ip:${ip}`, Math.max(limit * 10, limit + 60));
+    }
+    return bucketHit(`${kind}:ip:${ip}`, limit);
+  }
+  function deviceIdentity(req) {
+    const id = String(req.headers['x-device-id'] || '');
+    return /^[A-Za-z0-9-]{8,64}$/.test(id) ? `device:${id}` : null;
   }
   async function currentUser(req) {
     const token = auth.parseCookies(req)[auth.COOKIE_NAME];
@@ -398,7 +423,7 @@ async function createServer(options = {}) {
       // 410 stopped/expired, 429 rate limited. Tokens are shown once here;
       // only their SHA-256 hashes are stored.
       if (method === 'POST' && pathname === '/api/live-sos') {
-        if (rateLimited(req, 'live-sos-create', limits.liveSos)) {
+        if (rateLimited(req, 'live-sos-create', limits.liveSos, deviceIdentity(req))) {
           throw httpError(429, msg('Too many live SOS sessions. Wait 1 minute.', 'அதிக நேரடி SOS அமர்வுகள். 1 நிமிடம் காத்திருக்கவும்.'));
         }
         await db.cleanupLiveSos();
@@ -415,7 +440,8 @@ async function createServer(options = {}) {
         return sendJson(res, 201, { sessionId, ownerToken, viewerToken, expiresAt });
       }
       if (method === 'GET' && seg[1] === 'live-sos' && seg[2] === 'view' && seg[3] && !seg[4]) {
-        if (rateLimited(req, 'live-sos-view', limits.liveSosView)) {
+        if (rateLimited(req, 'live-sos-view', limits.liveSosView,
+          `viewer:${auth.hashToken(seg[3]).slice(0, 24)}`)) {
           throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         }
         let viewerToken = seg[3];
@@ -441,7 +467,7 @@ async function createServer(options = {}) {
         });
       }
       if (method === 'POST' && seg[1] === 'live-sos' && seg[2] && seg[3] === 'point' && !seg[4]) {
-        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint)) {
+        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint, `session:${seg[2]}`)) {
           throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         }
         const row = await db.getLiveSosById(seg[2]);
@@ -457,7 +483,7 @@ async function createServer(options = {}) {
         return sendJson(res, 200, { ok: true, active: true, updatedAt, expiresAt: row.expires_at });
       }
       if (method === 'POST' && seg[1] === 'live-sos' && seg[2] && seg[3] === 'stop' && !seg[4]) {
-        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint)) {
+        if (rateLimited(req, 'live-sos-point', limits.liveSosPoint, `session:${seg[2]}`)) {
           throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         }
         const row = await db.getLiveSosById(seg[2]);
@@ -474,7 +500,7 @@ async function createServer(options = {}) {
 
       // ----- auth -----
       if (method === 'POST' && pathname === '/api/auth/register') {
-        if (rateLimited(req, 'auth', limits.auth)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'auth', limits.auth, `email:${String(body.email || '').trim().toLowerCase()}`)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
         const name = stringField(body, 'name', { required: true, min: 2, max: 80, label: 'Name' });
         const email = stringField(body, 'email', { required: true, max: 160, label: 'Email' }).toLowerCase();
         if (!EMAIL_RE.test(email)) bad(msg('Email is not valid.', 'மின்னஞ்சல் சரியில்லை.'));
@@ -490,7 +516,7 @@ async function createServer(options = {}) {
         return sendJson(res, 201, { user: created }, await startSession(created.id));
       }
       if (method === 'POST' && pathname === '/api/auth/login') {
-        if (rateLimited(req, 'auth', limits.auth)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'auth', limits.auth, `email:${String(body.email || '').trim().toLowerCase()}`)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
         const email = stringField(body, 'email', { required: true, max: 160, label: 'Email' }).toLowerCase();
         if (typeof body.password !== 'string' || !body.password) bad(msg('Password is required.', 'கடவுச்சொல் தேவை.'));
         const row = await db.getUserByEmail(email);
@@ -522,7 +548,7 @@ async function createServer(options = {}) {
       }
       if (method === 'GET' && pathname === '/api/profile/export') {
         requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'write', limits.write, user ? `user:${user.id}` : null)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         const data = await db.exportUserData(user.id);
         if (!data) throw httpError(404, msg('Account not found.', 'கணக்கு கிடைக்கவில்லை.'));
         return sendJson(res, 200, data,
@@ -530,7 +556,7 @@ async function createServer(options = {}) {
       }
       if (method === 'POST' && pathname === '/api/profile/delete') {
         requireUser(user);
-        if (rateLimited(req, 'auth', limits.auth)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'auth', limits.auth, `user:${user.id}`)) throw httpError(429, msg('Too many attempts. Wait 1 minute.', 'அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
         if (typeof body.password !== 'string' || !body.password) {
           bad(msg('Enter your password to delete your account.', 'கணக்கை நீக்க உங்கள் கடவுச்சொல்லை உள்ளிடவும்.'));
         }
@@ -554,7 +580,7 @@ async function createServer(options = {}) {
       }
       if (pathname === '/api/contacts' && method === 'POST') {
         requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'write', limits.write, user ? `user:${user.id}` : null)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         if ((await db.listContacts(user.id)).length >= 20) bad(msg('You can keep at most 20 contacts.', 'அதிகபட்சம் 20 தொடர்புகளை மட்டுமே வைக்க முடியும்.'));
         const contact = await db.createContact(user.id, {
           name: stringField(body, 'name', { required: true, max: 80, label: 'Name' }),
@@ -582,7 +608,7 @@ async function createServer(options = {}) {
       // ----- mood -----
       if (method === 'POST' && pathname === '/api/mood') {
         requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'write', limits.write, user ? `user:${user.id}` : null)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         const score = Number(body.mood_score);
         if (!Number.isInteger(score) || score < 1 || score > 5) bad(msg('Mood score must be 1-5.', 'மனநிலை மதிப்பெண் 1-5 ஆக இருக்க வேண்டும்.'));
         let sleep = null;
@@ -616,7 +642,7 @@ async function createServer(options = {}) {
       }
       if (method === 'POST' && pathname === '/api/trips') {
         requireUser(user);
-        if (rateLimited(req, 'write', limits.write)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
+        if (rateLimited(req, 'write', limits.write, user ? `user:${user.id}` : null)) throw httpError(429, msg('Please wait a while.', 'சிறிது நேரம் காத்திருக்கவும்.'));
         const trip = await db.createTrip(user.id, {
           fromPlace: stringField(body, 'from_place', { required: true, max: 120, label: 'From' }),
           toPlace: stringField(body, 'to_place', { required: true, max: 120, label: 'To' }),

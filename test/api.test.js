@@ -829,3 +829,42 @@ test('live sos: viewer page serves live.html, CSP scoped to that route only', as
   assert.equal((await get('/live/definitely-not-a-token')).status, 200);
   assert.equal((await get('/live')).status, 404);
 });
+
+test('privacy + delete-account pages are public', async () => {
+  const privacy = await get('/privacy');
+  assert.equal(privacy.status, 200);
+  assert.match(privacy.text, /Uyir Nanban — Privacy Policy/);
+  const del = await get('/delete-account');
+  assert.equal(del.status, 200);
+  assert.match(del.text, /Delete your account/);
+  assert.equal((await get('/legal.css')).status, 200);
+  assert.equal((await get('/delete-account.js')).status, 200);
+});
+
+test('live sos create rate limit is per device, not per shared IP', async () => {
+  const { srv, url } = await start({ rateLimits: { liveSos: 2 } });
+  try {
+    const create = (device) => req('POST', '/api/live-sos',
+      { body: {}, headers: { 'x-device-id': device } }, url);
+    assert.equal((await create('device-aaaa-1')).status, 201);
+    assert.equal((await create('device-aaaa-1')).status, 201);
+    assert.equal((await create('device-aaaa-1')).status, 429, 'same device limited');
+    // Another phone on the same (hostel/college) IP is NOT blocked.
+    assert.equal((await create('device-bbbb-2')).status, 201, 'other device on same IP ok');
+  } finally { await stop(srv); }
+});
+
+test('auth rate limit is per account email, not per shared IP', async () => {
+  const { srv, url } = await start({ rateLimits: { auth: 3, write: 100 } });
+  try {
+    let last;
+    for (let i = 0; i < 5; i += 1) {
+      last = await req('POST', '/api/auth/login',
+        { body: { email: 'victim@test.example', password: 'WrongPass9' } }, url);
+    }
+    assert.equal(last.status, 429, 'same account limited');
+    const other = await req('POST', '/api/auth/login',
+      { body: { email: 'other@test.example', password: 'WrongPass9' } }, url);
+    assert.equal(other.status, 401, 'other account on same IP not blocked');
+  } finally { await stop(srv); }
+});
